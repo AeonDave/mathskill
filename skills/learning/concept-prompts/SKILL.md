@@ -1,17 +1,49 @@
 ---
 name: concept-prompts
-description: "Produce a focused set of mathematical questions for studying a concept, probing a claim or choosing a research experiment."
+description: "Generate research questions from a known result, or a short set of questions that separates rival explanations, tests understanding of a concept or decides which experiment to run next."
 license: MIT
 metadata:
   author: AeonDave
 ---
 
-# Select questions that change a decision
+# Questions that change a decision
 
-Identify the intended use of the questions. A teaching question should expose a particular misunderstanding. A research question should separate explanations, unlock a lemma or decide whether a line of investigation deserves more work.
+A question earns its place when its possible answers lead to different actions: a new lemma, a dropped line, a computation, a paper to read. Write, next to each question, what each answer would change. Drop questions whose every answer leaves the plan unchanged.
 
-If the requester supplies a question bank, read its current contents. Preserve the wording or identifiers they ask to retain and tailor the mathematical objects to the case at hand. Distinguish your additions if provenance matters. When building a question set from scratch, load the [question bank](references/question-bank.md) for patterns matched to the difficulty.
+## Triage by what the questions are for
 
-Choose prompts with distinct possible outcomes. For instance, ask for a pair of objects with the same proposed invariant and different outcomes; a construction at the first parameter where a restriction disappears; or the hypothesis that would allow a finite computation to imply the desired bound. Check that the question makes sense under the definitions. Prefer a question the recipient can answer or investigate now.
+| Goal | Move | Watch for |
+|---|---|---|
+| New research question from a theorem | Apply one operator from the [move table](references/question-bank.md): change one hypothesis, dualize, quantify, make effective, go to the extremal case, pass to a limit | The variant is often a known theorem or known-false: run the novelty check below before investing |
+| Two explanations fit the data | Ask for an object where the explanations predict different outcomes; compute it | Check that the test object really has the distinguishing feature before scoring |
+| A pattern holds on every computed case | Ask where the cases are biased (small, smooth, abelian, low-dimensional) and test outside that family | Late failures are common: `math-research` (discovery-from-data reference) lists patterns that broke at 10⁹ and beyond |
+| A learner or reviewer must show understanding | Ask for the smallest object satisfying one reading of a definition but not the other; ask which hypothesis a step consumes | Recall questions ("state the theorem") test nothing that matters |
+| Choose the next experiment | Ask which single computation has the most unequal outcome probabilities times payoffs; run that first | A computation whose outcome you can already predict confidently is not an experiment |
+| Supplied question bank | Keep the requested wording and identifiers; tailor objects; mark your additions if provenance matters | Respect the requested count and whether answers are shown |
 
-Respect the requested count and whether solutions should be shown. For a research agenda, put the decisive question first and say what each possible answer would change. In a quiz, retain a checkable answer key separately when requested.
+## Make a generated question worth asking
+
+1. **State it as a decidable claim with quantifiers**: object class, parameter regime, the conclusion and its strength (exists / for all sufficiently large / with explicit constant). "Does X generalize?" is not a question until X's variant is written.
+2. **Locate the boundary**: find one instance where the answer is known yes and one where it is known no or open. A question with no known instances on either side is usually mis-posed.
+3. **Kill it cheaply first**: try the smallest case by computation (`experimental-mathematics`, `math-research` finite-search reference). A counterexample at n = 5 is a result too, but a short one.
+4. **Check it is not already answered** before claiming it is open or new: follow `math-research-conduct` (source-check reference) for the arXiv/zbMATH/OEIS/LMFDB protocol. Question-specific extras:
+   - MathOverflow through the Stack Exchange API (no key needed; the response reported a daily `quota_max: 300` on 2026-12-09): `https://api.stackexchange.com/2.3/search/advanced?site=mathoverflow&q=TERMS&sort=votes&order=desc&pagesize=20` (send `--compressed`; titles come HTML-escaped). Search by the *object* and by the *conclusion*, in both the original and dualized vocabulary.
+   - Problem lists: [erdosproblems.com](https://www.erdosproblems.com) (status per problem, check the date line on each page), [Open Problem Garden](http://www.openproblemgarden.org), the problem sections of the domain skills (`number-theory`, `combinatorics`, `group-theory`, ...).
+   - Search for the *strengthening* you would prove next: a paper answering a stronger question answers yours without mentioning it.
+   - "No hit" is evidence about the searched corpus and terms only; record both.
+5. **Price it**: name the barrier the obvious approach meets (`math-research`, barriers-and-triage reference). A question whose natural attack is a known barrier needs a reason to expect a new idea.
+
+## Questions that separate explanations
+
+Design the question so the rival explanations disagree on it. Templates, each with a known instance:
+
+- **Isolate the feature**: is the behaviour due to property A or to property B that co-occurs with it in your examples? Find an object with B but not A. Example: "primes behave randomly" (Cramér model) versus "primes are equidistributed in residue classes"; the Cramér model's prediction for primes in intervals (x, x + (log x)^λ] fails for every fixed λ > 1: the normalized count has limsup > 1 and liminf < 1 ([Maier 1985](https://doi.org/10.1307/mmj/1029003189)), because the model ignores divisibility by small primes. A model that sieves out small primes first is the one to test against.
+- **Change the scale**: an explanation that predicts the right order of magnitude can predict the wrong constant or the wrong second term; ask for the constant.
+- **Perturb the hypothesis minimally**: if the proof "uses only" property P, find an impostor object with P where the conclusion is false (barrier test; see `math-research`).
+- **Count obligations**: ask which earlier fact each step consumes; an unused hypothesis signals either a misread statement or a stronger theorem. Map it with `dependency-map`.
+
+## Load on demand
+
+- Load [question-bank.md](references/question-bank.md) when generating research questions from a theorem (the six operators with worked examples and their failure modes) or building a teaching or audit question set by obstruction type.
+
+Siblings, optional: `generalization-ladder` (testing the generalized statement once asked), `concept-reconstruction` (when the question is "why this definition"), `math-research` (running the investigation), `math-research-conduct` (novelty and source checks).

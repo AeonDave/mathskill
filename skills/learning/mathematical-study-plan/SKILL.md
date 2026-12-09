@@ -1,19 +1,50 @@
 ---
 name: mathematical-study-plan
-description: "Design a sequence of mathematical study or worked chapters around a task the reader wants to perform, or decide which prerequisite is worth learning next."
+description: "Plan how to get up to speed in a research area or in a target paper: which surveys and texts to read in what order, which prerequisites a paper actually needs, how to read a hard paper, and checkpoints with checkable answers."
 license: MIT
 metadata:
   author: AeonDave
 ---
 
-# Design study around an actual task
+# Plan study toward a research task
 
-Ask what the learner should be able to produce unaided: an argument, a construction, a computation, or a judgment about whether a theorem applies. Use a representative problem to find the earliest point at which their current methods stop. If the goal and audience are already clear, start there.
+Define the task the learner must perform unaided at the end (follow the proof of Theorem 1.2 of a named paper, compute an invariant, decide whether a method applies) and the time available. Every unit of the plan must feed that task; background that no step consumes is cut.
 
-For a **single learning decision**, demonstrate how one prerequisite unlocks that step. Give a short exercise with a checkable answer. If several topics could help, explain which first exercise distinguishes the useful prerequisite from the optional background.
+## Triage by goal
 
-For a **course**, work backwards from the final task. Place each prerequisite before the first task that consumes it. Make each unit produce an intermediate result the learner will reuse. Identify a diagnostic problem for skipping material the learner already knows. Give the sequence, expected deliverables and a realistic stopping point for the available time.
+| Goal | Method | Watch for |
+|---|---|---|
+| Enter an unfamiliar area in weeks | Survey-first ladder: map of the area → one survey of the current frontier → one canonical text for the toolkit → the two or three papers that set the current record | Starting with a 600-page text; a survey older than the last breakthrough |
+| Understand one target paper | Reverse prerequisites: list what its proofs cite, separate black boxes from methods, recurse only on methods | Learning a cited result's proof when only its statement is used |
+| Read a hard paper | Passes by purpose: statement and comparison with prior work, dependency structure, key lemma in a model case, adversarial reading | Reading linearly; checking every routine estimate before knowing which one matters |
+| Choose the next prerequisite | A diagnostic exercise the learner fails exactly when that prerequisite is missing | Recommending broad background without a discriminating test |
+| Design a course or worked chapter | Work backwards from the final task; place each prerequisite just before its first use; compare two methods on the same input when the difficulty is choosing between them ([Rittle-Johnson and Star](https://dash.harvard.edu/entities/publication/73120378-9609-6bd4-e053-0100007fdf3b)) | Units that produce nothing the next unit reuses |
 
-For a **worked chapter**, deliver the reasoning for its key example, then change a feature that forces a new choice of method. When the sticking point is choosing between two procedures, compare them on the same input so the effect of the choice is visible. Supply a solution or grading criterion that distinguishes an arithmetic slip from a mistaken premise. [Rittle-Johnson and Star on comparing solution methods](https://dash.harvard.edu/entities/publication/73120378-9609-6bd4-e053-0100007fdf3b)
+## Survey-first ladder
 
-When producing math or diagrams in a requested document format, check the rendered artifact with its intended renderer and report any unchecked diagrams.
+1. **Map.** The relevant article of *The Princeton Companion to Mathematics* (Gowers ed., 2008, [Zbl 1242.00016](https://zbmath.org/?q=an:1242.00016)); a Notices AMS "WHAT IS…?" column on the central object.
+2. **Frontier survey.** In rough order of currency: a Séminaire Bourbaki exposé on the breakthrough (titles read "… (after X)"; recent ones are on arXiv, back volumes on [Numdam](https://archive.numdam.org/issues/SB_1948-1951__1_)); an ICM section or plenary lecture ([proceedings 1893–2022](https://www.mathunion.org/icm/proceedings)); Bulletin AMS survey articles; *Current Developments in Mathematics* (International Press, roughly yearly); field series such as *Surveys in Combinatorics* (LMS Lecture Notes, biennial), *Acta Numerica*, *Probability Surveys*, *EMS Surveys in Mathematical Sciences*, *Russian Mathematical Surveys*.
+3. **Toolkit.** One canonical graduate text, read only in the chapters the frontier survey uses. A per-area list with the reason for each is in the reference.
+4. **Record papers.** The paper holding the current best result and the one it improved; their introductions state the state of the art at their date. Check later citations before calling it current.
+
+Find recent survey material through the arXiv comment field (tested 2026-12-09):
+
+```text
+export.arxiv.org/api/query?search_query=co:Bourbaki&sortBy=submittedDate&sortOrder=descending&max_results=2
+-> totalResults 86; 2606.13313 "Sphere Packings in Higher Dimension (after Boaz Klartag)";
+   2606.06024 "Recent Progress around Cohen-Lenstra Heuristics" (comment: "notes for a Seminaire Bourbaki talk #1251, delivered March 2026")
+co:"lecture notes" AND cat:math.AG -> 72 hits, mostly papers appearing in a "Lecture Notes in ..." series
+```
+
+The phrase matches book-series names; add a topic word or `ti:` term, or search `co:"lectures"`, `co:"minicourse"`, `co:"summer school"`.
+
+## Trust flags
+
+- A survey states the frontier at its date only. Before reporting a bound as current, search for papers citing the record paper (Semantic Scholar, zbMATH; `math-research-conduct`, `source-check.md`).
+- Lecture notes and arXiv surveys are often unrefereed; when a lemma from notes carries weight, find it in a refereed source or prove it.
+- A plan is checked by its checkpoints. "Read chapter 3" is not a checkpoint; "compute the maximum cap in F₃³ and get 9" is.
+
+## Resources
+
+- Load [entering-a-field.md](references/entering-a-field.md) for canonical texts per area with the reason for each, the reverse-prerequisite procedure, the reading passes for a hard paper with their sources, and a plan template with runnable checkpoints.
+- Sibling skills, optional: `dependency-map` (draw the prerequisite graph), `theorem-dissection` (the key lemma of the target), `concept-reconstruction`, `math-research` (when study turns into investigation), `lean-formalization` (formal checkpoints), and the domain skill of the area for its machinery and current barriers.

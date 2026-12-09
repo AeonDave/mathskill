@@ -1,0 +1,72 @@
+# Generalization moves, their true forms, and the witnesses against the naive forms
+
+For each move: the version that is a theorem, the tool it needs, and the smallest witness against the version that drops that tool. Use the witness as the first test of any new candidate along the same move.
+
+## Moves
+
+| Move | True generalization (tool it needs) | Naive form | Witness |
+|---|---|---|---|
+| Finite → compact | Maschke → complete reducibility of finite-dimensional continuous representations of compact groups (average with Haar probability measure) | Same for locally compact groups | ℝ acting on ℂ² by t ↦ [[1, t], [0, 1]]: span(e₁) is invariant, no invariant complement. Haar measure on ℝ is infinite |
+| Finite group order → characteristic | Maschke over fields of characteristic not dividing \|G\| (divide by \|G\|) | Any field | ℤ/2 swapping coordinates of 𝔽₂²: the diagonal is invariant, no invariant complement |
+| Finite dimension → infinite dimension | Closed bounded sets compact in the weak-* topology (Banach–Alaoglu); weakly sequentially compact in reflexive spaces (Eberlein–Šmulian) | Closed unit ball compact (Riesz lemma forbids it); injective ⇒ surjective for operators | The right shift on ℓ² is injective, not surjective. In ℓ¹ the unit vectors eₙ have no weakly convergent subsequence (weakly convergent sequences in ℓ¹ converge in norm) |
+| Fields → commutative rings | Cayley–Hamilton, adjugate formula, Cramer's rule with det a unit (determinant identities); structure theorem over a PID | Submodules of free modules are free; unique factorization in rings of integers | The ideal (2, x) ⊂ ℤ[x] is not free (two elements of an ideal are always dependent, and it is not principal). ℤ[√−5]: 6 = 2·3 = (1+√−5)(1−√−5), all four irreducible, checked below |
+| Commutative → noncommutative | Wedderburn: a finite division ring is a field; statements that are identities in free algebras; Dieudonné determinant for division rings | A degree-n polynomial has ≤ n roots; det multiplicative over any ring | x² + 1 = 0 has every unit pure quaternion as a root (checked below); no multiplicative determinant on M₂(ℍ) with values in ℍ |
+| Smooth → real analytic, or the reverse | Identity theorem needs analyticity | Smooth functions vanishing on an open set vanish | Bump function exp(−1/(1 − x²)) on (−1, 1), 0 outside |
+| Euclidean → Riemannian | Local statements in normal coordinates; Gauss–Bonnet: angle sum of a geodesic triangle = π + ∫ K dA; Hopf–Rinow for complete metrics | Unique geodesic between two points; spectrum determines the shape | Antipodal points on S²; Milnor's isospectral non-isometric flat 16-dimensional tori ([PNAS 1964](https://doi.org/10.1073/pnas.51.4.542)) |
+| Deterministic → random | Linearity of expectation; LLN and CLT under the stated moment hypotheses | Sample means of i.i.d. variables converge | Mean of n standard Cauchy variables is standard Cauchy for every n. Also "almost surely", "with high probability" and "in expectation" are different strengths; say which |
+| Groups → groupoids | Seifert–van Kampen for the fundamental groupoid on a set of base points meeting every path component of U, V and U ∩ V (R. Brown) | One base point suffices | S¹ = union of two open arcs whose intersection has two components: the one-base-point theorem does not apply, the groupoid version with one point per component gives π₁(S¹) ≅ ℤ |
+| Sets → categories | Statements proved from universal properties transfer along equivalences and adjoints | Every pair of objects has a product; mono + epi ⇒ iso | Fields: no product of 𝔽₂ and 𝔽₃ (homomorphisms preserve characteristic). Rings: ℤ → ℚ is mono and epi, not iso |
+| Existence → effective | Effective finiteness via linear forms in logarithms (Baker) for Thue equations; `number-theory` | Every finiteness proof yields a bound | Siegel's lower bound for L(1, χ), hence for class numbers, has an ineffective constant (`analytic-number-theory`); ineffectivity comes from the possible exceptional zero, not from carelessness |
+| Qualitative → quantitative | Szemerédi with explicit bounds via Gowers norms ([Gowers, GAFA 2001](https://doi.org/10.1007/s00039-001-0332-9)) | Rewriting the ergodic proof with constants | Furstenberg's correspondence proof ([1977](https://doi.org/10.1007/BF02813304)) gives no bound; quantitative versions came from new proofs |
+| Low → high dimension | Jordan curve theorem → Jordan–Brouwer separation in every dimension (homology) | Schoenflies: the bounded component is a ball | Alexander horned sphere in ℝ³: its exterior is not simply connected |
+| Planar dynamics → higher dimension | Poincaré–Bendixson in the plane and on S² | Bounded orbits of smooth flows tend to equilibria or periodic orbits | Lorenz system in ℝ³ (chaotic attractor) |
+| Dimension 1, 2 → 3 for measures | Finitely additive isometry-invariant measures on all subsets exist in dimensions 1 and 2 (amenable isometry groups) | Same in ℝ³ | Banach–Tarski paradox, from a free subgroup of SO(3) |
+
+## Famous naive generalizations that are false
+
+Statuses and records below are as reported by the cited sources; re-check for later improvements before quoting a "smallest" or "first".
+
+| Naive statement | Status | Witness and source |
+|---|---|---|
+| Converse of Lagrange: a group of order n has a subgroup of each order dividing n | False | A₄, order 12, no subgroup of order 6 (checked below) |
+| Euler: for k ≥ 3, a sum of k − 1 k-th powers is never a k-th power | False for k = 5 and k = 4 | 27⁵ + 84⁵ + 110⁵ + 133⁵ = 144⁵ ([Lander–Parkin 1966](https://doi.org/10.1090/S0002-9904-1966-11654-3)); 2682440⁴ + 15365639⁴ + 18796760⁴ = 20615673⁴ ([Elkies 1988](https://doi.org/10.1090/S0025-5718-1988-0930224-9)) |
+| Hedetniemi: χ(G × H) = min(χ(G), χ(H)) for the tensor product | False (2019) | [Shitov, arXiv 1905.02167](https://arxiv.org/abs/1905.02167) |
+| Borsuk: every bounded set in ℝᵈ splits into d + 1 parts of smaller diameter | True in the plane; false in high dimension | f(d) ≥ 1.2^√d for large d ([Kahn–Kalai 1993](https://arxiv.org/abs/math/9307229)); a counterexample in dimension 64 ([Jenrich–Brouwer, arXiv 1308.0206](https://arxiv.org/abs/1308.0206)), the lowest dimension that paper reports |
+| Keller: every tiling of ℝⁿ by unit cubes has two cubes sharing a full face | True for n ≤ 7, false for n = 8 (and above) | Dimension 7 settled by SAT with symmetry breaking; a face-share-free tiling of ℝ⁸ verified in the same paper ([Brakensiek–Heule–Mackey–Narváez, arXiv 1910.03740](https://arxiv.org/abs/1910.03740)) |
+| Fermat's little theorem characterizes primes (aⁿ ≡ a mod n for all a ⇒ n prime) | False, infinitely often | Carmichael numbers, 561 the least; infinitely many ([Alford–Granville–Pomerance 1994](https://doi.org/10.2307/2118576)) |
+
+## Witness checks
+
+```python
+from fractions import Fraction as F
+from itertools import combinations
+from sympy.combinatorics.named_groups import AlternatingGroup
+
+# Commutative -> noncommutative: x^2 + 1 has infinitely many quaternion roots
+# (every unit pure quaternion); here 49 rational ones from the stereographic parametrization of S^2.
+def qmul(p, q):
+    a1, b1, c1, d1 = p; a2, b2, c2, d2 = q
+    return (a1*a2 - b1*b2 - c1*c2 - d1*d2, a1*b2 + b1*a2 + c1*d2 - d1*c2,
+            a1*c2 - b1*d2 + c1*a2 + d1*b2, a1*d2 + b1*c2 - c1*b2 + d1*a2)
+roots = {(0, F(s*s + t*t - 1, s*s + t*t + 1), F(2*s, s*s + t*t + 1), F(2*t, s*s + t*t + 1))
+         for s in range(-3, 4) for t in range(-3, 4)}
+assert len(roots) == 49 and all(qmul(q, q) == (-1, 0, 0, 0) for q in roots)
+
+# Converse of Lagrange: A4 has order 12 and no subgroup of order 6.
+A4 = list(AlternatingGroup(4).elements)
+closed = lambda S: all(a * b in S for a in S for b in S)
+assert len(A4) == 12 and not any(closed(set(S)) for S in combinations(A4, 6))
+
+# Euler's sum-of-powers conjecture fails at k = 5 and k = 4.
+assert 27**5 + 84**5 + 110**5 + 133**5 == 144**5
+assert 2682440**4 + 15365639**4 + 18796760**4 == 20615673**4
+
+# Fields -> rings: unique factorization fails in Z[sqrt(-5)], norm N(a + b sqrt(-5)) = a^2 + 5 b^2.
+N = lambda a, b: a*a + 5*b*b
+mul = lambda x, y: (x[0]*y[0] - 5*x[1]*y[1], x[0]*y[1] + x[1]*y[0])
+assert mul((1, 1), (1, -1)) == mul((2, 0), (3, 0)) == (6, 0)
+# no element has norm 2 or 3, so 2, 3 (norms 4, 9) and 1 +- sqrt(-5) (norm 6) are irreducible
+assert not any(N(a, b) in (2, 3) for a in range(-3, 4) for b in range(-2, 3))
+```
+
+A finite subset-closure check like the A₄ one costs C(|G|, k) closure tests; for real orders use GAP's subgroup lattice or `SmallGroups` (`group-theory`), which covers every group of order up to 2000 except 1024.
