@@ -25,7 +25,7 @@ The first column of the [move table](references/moves-and-counterexamples.md) ha
 | Sets → categories | Statements proved by universal properties | Existence of limits; mono + epi ⇒ iso | ℤ → ℚ in rings is mono and epi, not iso; fields have no product F₂ × F₃ |
 | Existence → effective | Proofs by explicit construction or descent | Compactness, contradiction from a hypothetical exception, choice | Siegel's class number bound (ineffective constant) |
 | Qualitative → quantitative | Proofs with explicit finitary steps | Ergodic, ultrafilter, compactness proofs (give no bound) | Furstenberg's proof of Szemerédi gives no bound; quantitative ones need new proofs |
-| Low → high dimension | Homological statements, local statements | Planar topology and dynamics; geometric partitions | Alexander horned sphere; Lorenz attractor; Borsuk false in dimension 64 |
+| Low → high dimension | Homological statements, local statements | Planar topology and dynamics; geometric partitions | Alexander horned sphere; Lorenz attractor; Borsuk false in dimension 64 (refereed record; unrefereed 2026 preprints claim 63 and 9) |
 
 ## Procedure
 
