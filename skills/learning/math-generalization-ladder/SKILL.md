@@ -46,4 +46,4 @@ The first column of the [move table](references/moves-and-counterexamples.md) ha
 
 - Load [moves-and-counterexamples.md](references/moves-and-counterexamples.md) when choosing a move or checking a proposed generalization: per move, the repaired statement that is true and the witness against the naive one; a dated table of famous naive generalizations that are false; runnable witness checks.
 
-Siblings, optional: `math-concept-prompts` (generating the variant questions), `math-theorem-dissection` (which hypothesis each step uses), `math-method-transfer` (moving a proof technique, not a statement), the domain skill of the field.
+Siblings, optional: `math-research` (research-questions reference: generating the variant questions), `math-theorem-dissection` (which hypothesis each step uses), `math-method-transfer` (moving a proof technique, not a statement), the domain skill of the field.
