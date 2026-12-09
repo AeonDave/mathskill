@@ -266,6 +266,7 @@ class TerminalContractTests(unittest.TestCase):
             fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
 
         master, slave = pty.openpty()
+        slave_name = os.ttyname(slave)
         original_mode = termios.tcgetattr(slave)
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 12, 60, 0, 0))
         process = None
@@ -293,7 +294,16 @@ class TerminalContractTests(unittest.TestCase):
                 self.assertEqual(process.returncode, 0)
                 self.assertEqual(stdout, b"coding/own\ncoding/own/child\n")
                 self.assertEqual(stderr, b"")
-                self.assertEqual(termios.tcgetattr(slave), original_mode)
+                try:
+                    final_mode = termios.tcgetattr(slave)
+                except termios.error:
+                    # macOS revokes the slave descriptors when the session leader exits; reopen by name.
+                    reopened = os.open(slave_name, os.O_RDWR | os.O_NOCTTY)
+                    try:
+                        final_mode = termios.tcgetattr(reopened)
+                    finally:
+                        os.close(reopened)
+                self.assertEqual(final_mode, original_mode)
                 while select.select([master], [], [], 0)[0]:
                     visible += os.read(master, 8192)
                 self.assertIn(b"[.]", visible)

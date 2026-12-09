@@ -208,7 +208,7 @@ function Select-Skills([object[]]$Skills) {
         $previousEncoding = [Console]::OutputEncoding
         [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
         try {
-            $selectedPaths = @(& $PythonInvocation.Exe @($PythonInvocation.PrefixArgs + @($SelectorScript, '--skills-file', $skillsFile)))
+            $selectedPaths = @(& $PythonInvocation.Exe @($PythonInvocation.PrefixArgs + @('-X', 'utf8', $SelectorScript, '--skills-file', $skillsFile)))
         } finally {
             [Console]::OutputEncoding = $previousEncoding
         }
