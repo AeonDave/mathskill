@@ -27,7 +27,7 @@ Start from the exact sentence the reader must be able to use, and the first expr
 3. **Pin it down with boundary examples**: one example everyone knows, one surprising example the definition admits on purpose, and one non-example violating exactly one axiom. Non-examples that violate several axioms teach nothing.
 4. **Match the equivalent forms to their scope**: textbooks give several characterizations; each equivalence has hypotheses (sequential compactness equals compactness for metrizable spaces, not in general; weak and strong Sobolev definitions agree by Meyers–Serrin). Use the form that the target proof consumes and check the equivalence hypothesis holds.
 5. **Look for the universal property**: a definition by construction (completion, sheafification, Stone–Čech, localization, stabilization) usually satisfies a universal property, and proofs use the property, not the construction.
-6. **Separate historical from logical route**: the original definition (Leray's sheaves on closed sets, for instance) may differ from the modern one; route etymology and history to `math-term-origins`.
+6. **Separate historical from logical route**: the original definition (Leray's sheaves on closed sets, for instance) may differ from the modern one; for who first stated it, see the attribution rule in `math-research-conduct` (source check).
 
 Finish with a fresh instance that separates the reconstructed rule from its most plausible misreading, with its solution or a check.
 
@@ -43,4 +43,4 @@ Finish with a fresh instance that separates the reconstructed rule from its most
 
 - Load [worked-reconstructions.md](references/worked-reconstructions.md) when reconstructing a definition from its uses and you want a model run (sheaf, ultrafilter, Sobolev space, stable homotopy group), with runnable checks and the resource locators for each.
 
-Siblings, optional: `math-theorem-dissection` (taking a theorem apart hypothesis by hypothesis), `math-generalization-ladder` (how the definition behaves when generalized), `math-term-origins` (history of the name), the domain skill of the field for machinery.
+Siblings, optional: `math-theorem-dissection` (taking a theorem apart hypothesis by hypothesis), `math-generalization-ladder` (how the definition behaves when generalized), the domain skill of the field for machinery.
