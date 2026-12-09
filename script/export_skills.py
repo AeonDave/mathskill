@@ -14,8 +14,14 @@ HELPERS = {
     "math-dependency-map": "check_map.py",
     "math-proof-siege": "proof_archive.py",
     "math-tools": "math_calculator.py",
-    "math-research-paper": "tex_build.py",
+    "math-research-paper": ["tex_build.py", "bib_check.py"],
 }
+
+
+def helper_files(name):
+    """The helper scripts shipped with a skill: one filename or a list of them."""
+    files = HELPERS.get(name, ())
+    return (files,) if isinstance(files, str) else tuple(files)
 
 
 def publish(staged, destination):
@@ -79,9 +85,8 @@ def export(destination, names, root=ROOT):
             for data in ("references", "assets"):
                 if (source / data).is_dir():
                     shutil.copytree(source / data, output / data)
-            if name in HELPERS:
-                filename = HELPERS[name]
-                (output / "script").mkdir()
+            for filename in helper_files(name):
+                (output / "script").mkdir(exist_ok=True)
                 shutil.copy2(root / "script" / filename, output / "script" / filename)
         publish(staged, destination)
     return len(selected)

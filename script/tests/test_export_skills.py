@@ -14,8 +14,22 @@ spec.loader.exec_module(exporter)
 
 class SkillExportTests(unittest.TestCase):
     def test_every_helper_mapping_names_a_script(self):
-        for name, filename in exporter.HELPERS.items():
-            self.assertTrue((SCRIPT.parent / filename).is_file(), f"{name}: {filename}")
+        for name in exporter.HELPERS:
+            for filename in exporter.helper_files(name):
+                self.assertTrue((SCRIPT.parent / filename).is_file(), f"{name}: {filename}")
+
+    def test_a_skill_can_ship_several_helpers(self):
+        self.assertEqual(exporter.helper_files("math-research-paper"), ("tex_build.py", "bib_check.py"))
+        self.assertEqual(exporter.helper_files("math-tools"), ("math_calculator.py",))
+        self.assertEqual(exporter.helper_files("math-number-theory"), ())
+        with tempfile.TemporaryDirectory() as work:
+            destination = Path(work) / "export"
+            subprocess.run([sys.executable, SCRIPT, destination, "math-research-paper"], check=True,
+                           capture_output=True)
+            helpers = destination / "math-research-paper" / "script"
+            self.assertEqual(sorted(item.name for item in helpers.iterdir()), ["bib_check.py", "tex_build.py"])
+            subprocess.run([sys.executable, "-I", helpers / "bib_check.py", "--help"], cwd=work, check=True,
+                           capture_output=True)
 
     def test_selected_skill_runs_with_its_own_helper(self):
         with tempfile.TemporaryDirectory() as work:
