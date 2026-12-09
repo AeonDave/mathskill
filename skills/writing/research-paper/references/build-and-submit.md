@@ -23,12 +23,12 @@ Real run on the skill's template from Windows (2026-12-09, TeX Live 2023 in WSL)
 
 ```text
 {"ok": true, "pdf": "...\\paper.pdf", "log": "...\\paper.build.log", "host": "wsl", "engine": "pdflatex",
- "bib": "bibtex", "passes": 6, "pages": 2, "errors": [], "undefined_references": [],
+ "bib": "bibtex", "passes": 3, "pages": 2, "errors": [], "undefined_references": [],
  "undefined_citations": [], "duplicate_labels": [], "overfull": {"count": 0, "worst_pt": 0.0},
  "missing_characters": [], "bib_warnings": []}
 ```
 
-The same source with one `\cref` to a missing label: `FAILED: no PDF published (2 pages, pdflatex+bibtex, 6 passes, wsl)`, `undefined references: lem:typo`, exit 1. When the summary notes that auxiliary files were still changing at the pass limit, grep the log for `Rerun to get` before trusting the cross-references.
+The same source with one `\cref` to a missing label: `FAILED: no PDF published (2 pages, pdflatex+bibtex, 3 passes, wsl)`, `undefined references: lem:typo`, exit 1; an older `paper.pdf` is left untouched. When the summary notes that auxiliary files were still changing at the pass limit, grep the log for `Rerun to get` before trusting the cross-references.
 
 ## Build without the helper
 

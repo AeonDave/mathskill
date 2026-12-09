@@ -19,7 +19,7 @@ arXiv's TeX Live 2023 package list includes `llncs` 2.22, `acmart` 1.90, `ieeetr
 
 - Only packages from TeX Live, or files shipped in the upload; no absolute paths; no file names with spaces ([arXiv common mistakes](https://info.arxiv.org/help/faq/mistakes.html)).
 - No `\today` in `\date`: arXiv rebuilds PDFs and the date changes ([arXiv TeX submissions](https://info.arxiv.org/help/submit_tex.html)).
-- No package that needs `-shell-escape` at build time. `minted` works only if the `_minted` cache directory is uploaded; hidden files and directories (names starting with `.`) are deleted at announcement ([arXiv TeX Live page](https://info.arxiv.org/help/faq/texlive.html)).
+- No package that needs `-shell-escape` at build time. `minted` works only if the `_minted` cache directory is uploaded; hidden files and directories (names starting with `.`) are deleted at announcement (arXiv TeX Live page for minted; [TeX submissions, "Hidden files"](https://info.arxiv.org/help/submit_tex.html#hidden-files-will-be-deleted-upon-announcement)).
 - Do not force drivers (`[pdftex]`) for `graphicx` or `hyperref`; do not set `\pdfoutput` (arXiv TeX submissions).
 - `hyperxmp` must come after `hyperref`, with options moved to `\hypersetup`; `\usepackage` inside a group fails on TeX Live 2025, so use `\doublespacing`, not a bare `\doublespace` (arXiv TeX Live page, TeX Live 2025 notes).
 - Set PDF metadata with `\hypersetup{pdftitle={...},pdfauthor={...}}`: `amsart` with plain `hyperref` leaves Title and Author empty in `pdfinfo` (lab run).
