@@ -23,7 +23,7 @@ Define the task the learner must perform unaided at the end (follow the proof of
 ## Survey-first ladder
 
 1. **Map.** The relevant article of *The Princeton Companion to Mathematics* (Gowers ed., 2008, [Zbl 1242.00016](https://zbmath.org/?q=an:1242.00016)); a Notices AMS "WHAT IS…?" column on the central object.
-2. **Frontier survey.** In rough order of currency: a Séminaire Bourbaki exposé on the breakthrough (titles read "… (after X)"; recent ones are on arXiv, back volumes on [Numdam](https://archive.numdam.org/issues/SB_1948-1951__1_)); an ICM section or plenary lecture ([proceedings 1893–2022](https://www.mathunion.org/icm/proceedings)); Bulletin AMS survey articles; *Current Developments in Mathematics* (International Press, roughly yearly); field series such as *Surveys in Combinatorics* (LMS Lecture Notes, biennial), *Acta Numerica*, *Probability Surveys*, *EMS Surveys in Mathematical Sciences*, *Russian Mathematical Surveys*.
+2. **Frontier survey.** In rough order of currency: a Séminaire Bourbaki exposé on the breakthrough (titles read "… (after X)"; recent ones are on arXiv, back volumes on [Numdam](https://www.numdam.org/issues/SB_1948-1951__1_)); an ICM section or plenary lecture ([proceedings 1893–2022](https://www.mathunion.org/icm/proceedings)); Bulletin AMS survey articles; *Current Developments in Mathematics* (International Press, roughly yearly); field series such as *Surveys in Combinatorics* (LMS Lecture Notes, biennial), *Acta Numerica*, *Probability Surveys*, *EMS Surveys in Mathematical Sciences*, *Russian Mathematical Surveys*.
 3. **Toolkit.** One canonical graduate text, read only in the chapters the frontier survey uses. A per-area list with the reason for each is in the reference.
 4. **Record papers.** The paper holding the current best result and the one it improved; their introductions state the state of the art at their date. Check later citations before calling it current.
 
@@ -33,10 +33,11 @@ Find recent survey material through the arXiv comment field (tested 2026-12-09):
 export.arxiv.org/api/query?search_query=co:Bourbaki&sortBy=submittedDate&sortOrder=descending&max_results=2
 -> totalResults 86; 2606.13313 "Sphere Packings in Higher Dimension (after Boaz Klartag)";
    2606.06024 "Recent Progress around Cohen-Lenstra Heuristics" (comment: "notes for a Seminaire Bourbaki talk #1251, delivered March 2026")
-co:"lecture notes" AND cat:math.AG -> 72 hits, mostly papers appearing in a "Lecture Notes in ..." series
+co:"lecture notes" AND cat:math.AG -> 72 hits; of the first 25, 16 call themselves notes, 9 only name a notes series or proceedings, median year 2009
+co:"summer school" AND cat:math.AG -> 39 hits (5 newest: 3 are lectures at the IHES 2022 school)
 ```
 
-The phrase matches book-series names; add a topic word or `ti:` term, or search `co:"lectures"`, `co:"minicourse"`, `co:"summer school"`.
+Hits come in relevance order, not by date ([arXiv API manual](https://info.arxiv.org/help/api/user-manual.html)), so old course notes dominate. Add a topic word or `ti:` term and `sortBy=submittedDate`, or search `co:"lectures"`, `co:"minicourse"`.
 
 ## Trust flags
 
