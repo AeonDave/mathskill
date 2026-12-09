@@ -67,13 +67,13 @@ Expected: `26 True`. The interval test, not shortness, accepts the candidate. Wi
 1. Build the modular lattice L⊥ = {v ∈ Zᵐ : ⟨v, s⟩ ≡ 0 mod M}. Represent it as the rows of the (m+1)×(m+1) matrix [Iₘ | s; 0 | M] and reduce with LLL. Short rows whose last coordinate is 0 mod M lie in ker(X^T) over Z when M is large enough that no short vector accidentally satisfies ⟨v, s⟩ ≡ 0 mod M via wraparound.
 2. Compute the integer kernel of the orthogonal vectors found in step 1. This kernel is the column space of X, an n-dimensional sublattice of Zᵐ with entries in {0,1}. Reduce it with BKZ to recover the binary column vectors. The required block size grows with n; for large n this step takes time exponential in n.
 
-**Parameter regime.** The attack requires M ≫ n^{n/2} (heuristically, M prime of about n² bits suffices) and m ≥ 2n samples. When it succeeds, the weights α are recovered by solving s = Xα mod M.
+**Parameter regime.** Step 1 is proved when M is prime of at least 2mn·log m bits and the lattice of X has rank n (Nguyen–Stern, Theorem 1, restated as Theorem 1 in [Coron–Gini 2021](https://journals.flvc.org/mathcryptology/article/view/130558), §3.1; probability ≥ 1/2 over α). For m = 2n that is 4n²·log n bits; heuristically log M = O(n²) suffices, concretely about 0.07·n² + n·log n bits. Nguyen–Stern take m = 2n samples (the theorem needs only m > n). When it succeeds, the weights α are recovered by solving s = Xα mod M.
 
-**Polynomial-time improvement.** [Coron–Gini, Crypto 2020](https://doi.org/10.1007/978-3-030-56880-1_1) replace step 2: instead of BKZ, a multivariate technique recovers the short lattice vectors in heuristic polynomial time, reaching n ≈ 250 in a few hours. [Coron–Gini, Mathematical Cryptology 1(2), 2021](https://journals.flvc.org/mathcryptology/article/view/130558) give a provably polynomial-time variant using statistical learning (FastICA).
+**Polynomial-time improvements.** Both Coron–Gini variants keep step 1, replace step 2, and need far more samples, m ≃ n² instead of 2n. [Coron–Gini, Crypto 2020](https://doi.org/10.1007/978-3-030-56880-1_1): a multivariate technique, heuristic polynomial time, n = 250 in a few hours on one PC (abstract). [Coron–Gini, Mathematical Cryptology 1(2), 2021, pp. 70–84](https://journals.flvc.org/mathcryptology/article/view/130558): a proven polynomial-time algorithm based on statistical learning; its FastICA step took 76 s at n = 250 where the multivariate step took 45 minutes (§6.2).
 
-**Cost.** Step 1 is O(m² log M) via LLL. The original step 2 needs BKZ with block size growing with n (exponential). The Coron–Gini multivariate step is polynomial but with a large constant. For n ≤ 50 the original BKZ approach is practical.
+**Cost.** Step 1 is polynomial in m and log M (LLL on the (m+1)-row basis). The original step 2 needs a BKZ approximation factor 2^(ιn) ≤ √n/2, which heuristically costs time 2^(Ω(n/log n)) with block size ω(n/log n); the 2021 authors did not solve instances with n > 170 this way (§6.2).
 
-Self-checking example (Sage 10.10, seed 2; runs in seconds):
+Self-checking example (Sage 10.10, seed 2; ran in the lab 2026-12-09 in a few seconds):
 
 ```sage
 from sage.all import *

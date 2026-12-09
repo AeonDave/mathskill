@@ -50,7 +50,7 @@ A function's presence in a manual does not mean it finishes on your input. Befor
 
 ## Jacobian: optional exact-operation backend
 
-[Jacobian](https://github.com/morluto/jacobian) (MIT, v0.23.0, 2026-12-02) is a typed catalog of 1791 atomic mathematical operations with explicit result status. It wraps SymPy, NetworkX, Z3, python-flint, cypari and pplpy under a uniform CLI and Python API. Install: `pip install jacobian` (CPython 3.12–3.13, glibc Linux tested; on Windows pplpy may fail to build). CLI: `jacobian catalog` (full JSON), `jacobian inspect <operation_id>`, `jacobian run <operation_id> --json '{...}'`.
+[Jacobian](https://github.com/morluto/jacobian) (MIT; v0.23.0 on PyPI since 2026-10-03, repository last pushed 2026-12-02) is a typed catalog of 1791 atomic mathematical operations with explicit result status. It wraps SymPy, NetworkX, Z3, python-flint, cypari and pplpy under a uniform CLI and Python API. Install: `pip install jacobian` (CPython 3.12–3.13, glibc Linux tested; on Windows pplpy may fail to build). CLI: `jacobian catalog` (full JSON), `jacobian inspect <operation_id>`, `jacobian run <operation_id> --json '{...}'`.
 
 **Discovery → inspect → run flow.** There is no `search` or `find` subcommand. Pipe `jacobian catalog` through `jq` or Python to grep `operation_id` fields, then `jacobian inspect <id>` for the schema and examples, then `jacobian run`.
 
