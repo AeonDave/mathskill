@@ -91,7 +91,10 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`probability-theory`](skills/domains/probability-theory/SKILL.md) | Limit theorems with rates, concentration, processes, random structures, trustworthy simulation |
 | [`numerical-methods`](skills/domains/numerical-methods/SKILL.md) | Floating-point error, approximation and quadrature, root finding, method selection |
 | [`optimization`](skills/domains/optimization/SKILL.md) | LP and SDP certificates, integer programming, global optimization, first-order complexity |
-| [`mathematical-modeling`](skills/domains/mathematical-modeling/SKILL.md) | Formulate, identify and validate a model |
+| [`mathematical-modeling`](skills/domains/mathematical-modeling/SKILL.md) | Identifiability and calibration, scaling and model classes, validation and uncertainty |
+| [`mathematical-statistics`](skills/domains/mathematical-statistics/SKILL.md) | What an inference procedure guarantees: optimality and lower bounds, multiple testing, high-dimensional and nonparametric rates, bootstrap, Bayes, causal identification |
+| [`game-theory`](skills/domains/game-theory/SKILL.md) | Equilibria and their computation, mechanism design and auctions, combinatorial and evolutionary games |
+| [`quantum-computation`](skills/domains/quantum-computation/SKILL.md) | Quantum algorithms and their exact speedups, dequantization, error correction and resource estimates |
 
 ### Cryptography
 
