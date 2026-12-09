@@ -8,12 +8,31 @@ metadata:
 
 # Contest solutions
 
-Determine what earns a complete answer: an exact value, every solution, a sharp bound, or a construction satisfying the whole statement. Keep separate problems and their notation independent. Respect any restriction on calculators, external theorems, or permissible methods.
+Find out what earns full marks: an exact value with proof of completeness, every solution of an equation, a sharp bound together with an object attaining it, or a construction satisfying every condition at once. Respect restrictions on calculators and external theorems; check whether citing Zsigmondy, Muirhead or another heavy result without proof is accepted.
 
-Search first where the constraints are tight. Work out the smallest admissible cases by hand. Examine when an inequality becomes an equality, a congruence loses information, or a geometric construction degenerates. Use a pattern to choose a lemma, then prove it at the stated level of generality. Load [tactical choices](references/tactical-choices.md) when the first approach stalls.
+## Triage by problem shape
 
-For an extremum give a bound and an object attaining it, or settle nonattainment if the requested quantity is a supremum. For an equation, preserve exception cases through division, squaring, and changes of variables; test each returned solution in the initial equation. For a counting argument, recover the original object from the encoding or account for each fiber's size.
+| Shape | First move | Watch for |
+|---|---|---|
+| Find all n / all f | Small cases by hand or by brute force, then guess the answer set | Checking a candidate is not completeness. Every division, squaring or substitution in the derivation needs its exception case |
+| Extremum, "least k such that" | Bound plus a construction attaining it | A supremum may not be attained. The construction must meet every constraint together |
+| Symmetric or cyclic inequality | Equality cases first, then SOS, uvw/pqr or the tangent line trick | Cyclic is not symmetric: only "a is the maximum" may be assumed. Degree-6 uvw needs the sign of the w⁶ coefficient |
+| Functional equation | Substitute x = y, x = 0 and swaps; prove injectivity or surjectivity; then the candidate | Cauchy over ℝ without a regularity hypothesis has wild solutions |
+| Process, game, coloring | Invariant or monovariant; extremal object | An invariant excludes states. Reaching a state needs a construction. An extremal element needs finiteness or well-ordering |
+| Divisibility, exponent equations | Orders, LTE, Zsigmondy, a modulus that kills the residues | LTE at p = 2 has its own formula |
+| Geometry | Synthetic first; bash (complex, barycentric) when the configuration hangs on one circle or one triangle | Degenerate and order cases. Groebner/Wu certifies only over ℂ and generically |
 
-Read the proposed solution as a marker. Try to break its most general subclaim on a permitted instance. If an objection targets an auxiliary claim, explain its consequence for the proof and for the final answer separately. In a multiple-problem set, mark the exact point reached on each unfinished item without assigning an unofficial score.
+## Checking a solution
 
-Write the shortest proof that retains the crucial construction and its verification. If the user asks for TeX or a PDF, load [the submission workflow](references/submission.md). If the question develops into an open-ended investigation, route the new work to `math-research` when available.
+- Look for the first unjustified step, not the final answer. Answer-correct proofs fail step checks at high rates (`math-research-conduct`, `references/proof-failure-modes.md`).
+- Brute force over small cases to test the answer set and the extremal construction. Exact arithmetic, a SymPy identity, or an exact SOS Gram matrix can certify an algebraic step. A float search is a lead.
+- A Lean-checked solution certifies its formal statement. Compare that statement with the official wording: answer set, domain, ℕ including 0. `lean-formalization` owns the workflow. `nlinarith` with the right squares closes many olympiad inequalities.
+- When marking, separate an error in an auxiliary claim from its effect on the final answer. On an unfinished problem, state the exact point reached; do not assign an unofficial score.
+
+## Load on demand
+
+- Load [tactical-choices.md](references/tactical-choices.md) when the first approach stalls: a bound that is loose, an invariant to find, a construction family, an induction that almost closes, an analytic shortcut to check.
+- Load [resources-and-benchmarks.md](references/resources-and-benchmarks.md) to locate a problem in an archive (IMO, shortlists, AoPS, Kalva copy), to get the exact hypotheses of SOS, uvw, pqr, the tangent line trick, LTE, Zsigmondy and the bashing systems with discriminating examples, or to judge an AI-produced or benchmark solution (IMO 2025 results, miniF2F statement errors).
+- Load [submission.md](references/submission.md) when the solution must be written up for submission as text, TeX or PDF.
+
+Siblings, optional: `euclidean-geometry` (synthetic, coordinate and automated proofs), `number-theory`, `combinatorics`, `real-analysis` (inequality machinery), `math-proof-solo` (a lemma that outgrows contest scope), `math-research` (an open-ended variant).
