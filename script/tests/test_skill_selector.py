@@ -284,6 +284,11 @@ class TerminalContractTests(unittest.TestCase):
                 self.assertIn(b"Choose skills", visible)
                 # Own leaf -> partial branch -> clear -> select full branch -> accept.
                 os.write(master, b"\r\r \x1b[D  c")
+                # Keep draining the terminal: a small pty buffer (macOS) blocks the selector's redraws.
+                deadline = time.monotonic() + 10
+                while process.poll() is None and time.monotonic() < deadline:
+                    if select.select([master], [], [], 0.05)[0]:
+                        visible += os.read(master, 8192)
                 stdout, stderr = process.communicate(timeout=5)
                 self.assertEqual(process.returncode, 0)
                 self.assertEqual(stdout, b"coding/own\ncoding/own/child\n")
