@@ -4,13 +4,13 @@ Theorem numbers for Riehl, *Category Theory in Context* refer to the author's PD
 
 ## Limits and colimits in concrete categories
 
-Compute in Set (or another base) and lift: a monadic functor creates all limits and the colimits the monad preserves ([nLab, monadic functor](https://ncatlab.org/nlab/show/monadic+functor); Riehl Thm 5.6.5); a reflective subcategory has the limits of the ambient category and colimits obtained by reflecting the ambient colimit (Riehl Cor 5.6.6).
+Compute in Set (or another base) and lift: a monadic functor creates all limits, and the colimits that the base has and the monad preserves ([nLab, monadic functor](https://ncatlab.org/nlab/show/monadic+functor); Riehl Thm 5.6.5 states the colimit half with the stronger hypothesis that the monad *and its square* preserve them); a reflective subcategory has the limits of the ambient category, created by the inclusion, and colimits obtained by applying the reflector to the ambient colimit (Riehl Prop. 4.5.14; Cor. 5.6.6 is the limit half).
 
 | Category | Has | Lacks, and the witness | Repair |
 |---|---|---|---|
-| Field | connected limits, multicolimits (locally multipresentable) | finite products and coproducts, initial and terminal object; no maps between characteristics ([nLab, Field](https://ncatlab.org/nlab/show/Field), citing Riehl p. 126) | Work in Field_p (initial object F_p or Q), or in rings/algebras |
+| Field | connected limits, multicolimits (locally multipresentable) | finite products and coproducts, initial and terminal object; no maps between characteristics ([nLab, Field](https://ncatlab.org/nlab/show/Field); no adjoint and no initial field: Riehl Ex. 4.1.12, Ex. 6.5.14 in the author PDF, while nLab's "p. 126" there has no Field text) | Work in Field_p (initial object F_p or Q), or in rings/algebras |
 | Ban, short (norm ≤ 1) maps | all small limits and colimits; product = uniformly bounded tuples with sup norm, coproduct = completed ℓ¹ sum ([nLab, Ban](https://ncatlab.org/nlab/show/Ban)) | — | Monadic over complete metric spaces via the unit ball ([Rosický, arXiv 2011.07543](https://arxiv.org/abs/2011.07543)) |
-| Ban, bounded maps | finite products | infinite products: maps f_n: Z → X_n with ‖f_n‖ = n induce no bounded map to the sup-norm product (derivation from the universal property) | Use short maps (isomorphisms become isometries) or keep diagrams finite |
+| Ban, bounded maps | finite products | infinite products: a countable product P of k with projections p_n would give bounded T, T′: c0 → P (universal property for y ↦ y_n and y ↦ n y_n) with Te_k = e_k, T′e_k = k e_k, so k ≤ ‖T‖‖T′‖ for all k (derivation from the universal property; no source found) | Use short maps (isomorphisms become isometries) or keep diagrams finite |
 | Complete Boolean algebras | all limits, forgetful functor to Set preserves them | free object on ℵ₀ generators (Gaifman; [Hales, Fund. Math. 54 (1964) 45–66](https://doi.org/10.4064/fm-54-1-45-66)): no left adjoint, the solution set fails | Bound the arity: κ-complete Boolean algebras form a variety of κ-ary algebras, which has free objects |
 | Compact Hausdorff | limits, colimits; monadic over Set (bijective continuous maps between them are homeomorphisms, Riehl Cor 5.6.2) | — | Stone–Čech compactification is the left adjoint from Top, built by SAFT (Riehl Ex 4.7.12) |
 
@@ -28,12 +28,13 @@ The CBA row above is the witness that continuity alone is not enough. To prove *
 
 - Pointwise formula: Lan_K F(d) = colim((K ↓ d) → C → E), Ran dually (Riehl Thm 6.2.1). It exists when C is small and E cocomplete (complete for Ran) ([nLab, Kan extension](https://ncatlab.org/nlab/show/Kan+extension), §Pointwise). A Kan extension is pointwise iff representables preserve it (Riehl Thm 6.3.7); non-pointwise ones exist but are rare.
 - Along a fully faithful K a pointwise Lan restricts back to F (unit iso, Riehl Cor 6.2.16); a non-pointwise one need not (Riehl Ex 6.2.17), and along a non-full K the restriction differs from F (below).
-- Derived functors are absolute, hence pointwise, Kan extensions in homotopy categories (Riehl Prop 6.4.13) although those categories lack most colimits: "pointwise" does not require a cocomplete target.
+- The total left derived functor of a left deformable functor is an absolute, hence pointwise, *right* Kan extension along the localization (Riehl Prop 6.4.13), although those categories lack most colimits: "pointwise" does not require a cocomplete target.
 - Recognize the instances: induction G ×_H X (Lan along BH → BG), nerve/realization (Lan along Yoneda; density, Riehl Thm 6.5.10), left adjoints preserve Lan (Riehl Lemma 6.3.2), Σ/Δ/Π data migration (Catlab `migrate`, see `formal-and-computational.md`).
 
 ```python
 # Lan along K: BH -> BG (H <= G, one-object categories) via the pointwise colimit formula is
-# induction G x_H X. K is faithful but not full, so the unit X -> K* Lan_K X is not an isomorphism.
+# induction G x_H X. K is faithful but not full, so Riehl Cor 6.2.16 does not apply: the unit
+# X -> K* Lan_K X, x |-> (e, x), is injective but not surjective.
 from itertools import permutations
 G = list(permutations(range(3)))                      # S3
 comp = lambda p, q: tuple(p[q[i]] for i in range(3))  # p after q
@@ -52,14 +53,15 @@ for g in G:
             parent[find((comp(g, h), x))] = find((g, act(h, x)))
 classes = {find(e) for e in parent}
 assert len(classes) == len(G) // len(H) * len(X) == 6  # |G x_H X| = [G:H] |X|
-assert len(classes) != len(X)                          # restriction back to H is not X: no "extension"
+unit = {find(((0, 1, 2), x)) for x in X}              # image of X -> K* Lan_K X, x |-> (e, x)
+assert len(unit) == len(X) and unit != classes        # injective, not surjective: no "extension"
 ```
 
 ## Monads and monadicity
 
 - Beck (precise): a right adjoint U: D → C is monadic iff it creates coequalizers of U-split pairs (Riehl Thm 5.5.1). Equivalent form: U is conservative, and every pair whose U-image has a split coequalizer has a coequalizer in D preserved by U ([nLab, monadicity theorem](https://ncatlab.org/nlab/show/monadicity+theorem)). Mac Lane's 1971 statement uses strict creation and concludes an isomorphism of categories; use the equivalence form.
 - Crude (sufficient, not necessary): U conservative right adjoint, D has and U preserves reflexive coequalizers. Duskin: between finitely complete categories, coequalizers of congruences suffice (same page).
-- Composites: monadic∘monadic need not be monadic. Cat → reflexive graphs → Set are both monadic, Cat is monadic over Set via no functor at all, since a category is monadic over Set iff it is Barr exact, cocomplete and has a projective generator (Vitale 1994; [nLab, monadic functor](https://ncatlab.org/nlab/show/monadic+functor)). Crude-monadic followed by monadic is monadic (Barr–Wells Prop 3.5.1, cited there).
+- Composites: monadic∘monadic need not be monadic. Cat → reflexive graphs → Set are both monadic, Cat is monadic over Set via no functor at all, since a category is monadic over Set iff it is Barr exact, cocomplete and has a projective generator (Vitale 1994; [nLab, monadic functor](https://ncatlab.org/nlab/show/monadic+functor)). Crude-monadic followed by monadic is monadic (Barr–Wells Prop 3.5.1, cited on the nLab [monadicity theorem](https://ncatlab.org/nlab/show/monadicity+theorem) page). Composite criterion: if U′ is monadic with left adjoint F′, then U′U is monadic iff U is monadic relative to F′ (Arkor–McDermott, *Relative monadicity*, [arXiv 2305.10405](https://arxiv.org/abs/2305.10405), Thm 6.5 in J. Algebra 663, 2025; via the nLab monadic functor page).
 - Quick refutations: a monadic functor is conservative, so Top → Set is not monadic (a continuous bijection need not be a homeomorphism); Field → Set is not, since Field lacks products and monadic categories over Set are complete (Riehl Cor 5.6.7).
 - Cocompleteness of algebras: for a finitary monad on a complete, cocomplete, locally small category the algebras are complete and cocomplete (Riehl Thm 5.6.12); for non-finitary monads coequalizers of algebras need an argument.
 - The Eilenberg–Moore algebras of the powerset monad are complete lattices (sup-lattices); an enumeration check is in `formal-and-computational.md`.

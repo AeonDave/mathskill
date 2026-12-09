@@ -9,7 +9,7 @@ Lean workflow, search and statement fidelity belong to `math-lean-formalization`
 | Adjunction, hom bijection | `F ⊣ G`, `Adjunction.homEquiv : (F.obj X ⟶ Y) ≃ (X ⟶ G.obj Y)` |
 | General / special AFT | `isRightAdjoint_of_preservesLimits_of_solutionSetCondition`, `isRightAdjoint_of_preservesLimits_of_isCoseparating` (needs `WellPowered`, `LocallySmall`, a small coseparating `ObjectProperty`) |
 | Locally presentable | `IsLocallyPresentable`, `IsAccessibleCategory`, `IsCardinalLocallyPresentable` (`Mathlib/CategoryTheory/Presentable/`) |
-| Kan extensions | `Functor.LeftExtension`, `Functor.lan`, `LeftExtension.IsPointwiseLeftKanExtension` (colimit at each `Y`) |
+| Kan extensions | `Functor.LeftExtension`, `Functor.lan`, `Functor.LeftExtension.IsPointwiseLeftKanExtension` (an `IsColimit` of the cocone at each `Y`; the short name `LeftExtension.…` needs `open Functor`) |
 | Monads, Beck | `Monad.Algebra`, `Monad.monadicOfHasPreservesReflectsGSplitCoequalizers`, crude form `Monad.monadicOfHasPreservesReflexiveCoequalizersOfReflectsIsomorphisms` |
 | Monoidal, bicategory, abelian | `MonoidalCategory`, `BraidedCategory`, `Bicategory`, `Abelian` |
 | Sheaves, condensed | `Sheaf J A`, `CondensedSet : Type (u+2)`, `Mathlib/Condensed/Light/` |
@@ -17,10 +17,10 @@ Lean workflow, search and statement fidelity belong to `math-lean-formalization`
 
 Universe rules that change statements:
 - `Category.{v, u} C`: objects in `Type u`, homs in `Type v`. `SmallCategory C` means `v = u` with C : Type u; `LargeCategory` means homs in `Type u` and objects in `Type (u+1)`.
-- `Type u` has `HasLimitsOfSize.{u, u}` and `HasColimitsOfSize.{u, u}` (both found by `inferInstance`), not limits indexed by `Type (u+1)`; the exact criterion is `Types.hasLimit_iff_small_sections : HasLimit F ↔ Small.{u} F.sections`.
-- `Monad.monadicOfHasPreservesReflectsGSplitCoequalizers` takes `C` and `D` with the same hom universe `u_1`; Beck for functors between categories of different hom universes needs a `ULift`/`ShrinkHoms` step first.
+- `Type u` has `HasLimitsOfSize.{u, u}` and `HasColimitsOfSize.{u, u}` (both found by `inferInstance`), not limits indexed by `Type (u+1)`; the exact criterion is `Limits.Types.hasLimit_iff_small_sections : HasLimit F ↔ Small.{u} F.sections` (`Types.` alone resolves only after `open Limits`).
+- `Monad.monadicOfHasPreservesReflectsGSplitCoequalizers` takes `C` and `D` with the same hom universe `u_1`; Beck for functors between categories of different hom universes needs a `ULift`/`ShrinkHoms` step first (a natural suggestion: `ShrinkHoms.{u} : Type u → Type u` exists; that use of it is untested).
 - The AFT lemmas are parametrized by a size `w`: `HasLimitsOfSize.{w, w} D`, `LocallySmall.{w}`. Instantiating `w` wrongly yields a true but useless statement.
-- (∞,1)-category theory at HTT level is not in mathlib (quasicategory definitions and homotopy category only, on the date above); the ∞-cosmos blueprint is a separate project (`higher-categories-and-toposes.md`).
+- (∞,1)-category theory at HTT level is not in mathlib on the date above: `AlgebraicTopology/Quasicategory/` holds the definition, inner fibrations, strict Segal, two-truncated quasi-categories and a homotopy category, and `AlgebraicTopology/ModelCategory/` the general model-category machinery; a grep of Mathlib finds no `JHom` (mapping spaces) and no `ModelQuasi` (Joyal model structure). The ∞-cosmos blueprint is a separate project (`higher-categories-and-toposes.md`).
 
 Coherence tactics: `monoidal` closes equations between structural morphisms (pentagon verified); `coherence` still closes them but warns "Usually, use `monoidal` or `bicategory` instead"; on `(β_ X X).hom = 𝟙 _` `monoidal` stops with an unsolved goal and `coherence` reports with "`coherence` tactic failed, non-structural morphisms don't match", the correct verdict (σ_{X,X} ≠ id in general).
 
@@ -42,7 +42,7 @@ Equational soundness and completeness for each doctrine (Selinger, [arXiv 0908.3
 | Doctrine | Diagrams equal up to | Selinger |
 |---|---|---|
 | Monoidal | planar isotopy | Thm 3.1; Caveat 3.2: proof covers progressive (recumbent) isotopy only |
-| Braided | isotopy in 3 dimensions | Thm 3.7 |
+| Braided | isotopy in 3 dimensions | Thm 3.7; Caveat 3.8: isotopies again progressive |
 | Symmetric | isomorphism of diagrams (ambient isotopy in 4D) | Thm 3.12 |
 | Compact closed, traced, dagger variants | listed per doctrine | Thms 4.33, 5.22, 7.3 ff. |
 
@@ -63,25 +63,30 @@ A finite check certifies the claim for that instance only; it refutes a general 
 from itertools import product
 def vecs(n): return list(product((0, 1), repeat=n))
 def add(u, v): return tuple((a + b) % 2 for a, b in zip(u, v))
-def linear_maps(n, m):                          # all linear maps F2^n -> F2^m, as dicts
-    out = []
-    for cols in product(vecs(m), repeat=n):
-        def f(x, cols=cols):
-            y = (0,) * m
-            for xi, c in zip(x, cols):
-                if xi: y = add(y, c)
-            return y
-        out.append({x: f(x) for x in vecs(n)})
-    return out
+def extend(phi):                                  # F(phi): the linear map F2^A -> V extending phi: A -> V
+    def f(x):
+        y = (0,) * len(phi[0])
+        for b, v in zip(x, phi):
+            if b:
+                y = add(y, v)
+        return y
+    return {x: f(x) for x in vecs(len(phi))}
 def basis(n): return [tuple(int(i == j) for j in range(n)) for i in range(n)]
-A, V = 2, 3                                      # |A| = 2 generators, V = F2^3
-lin = linear_maps(A, V)
-phi = lambda f: tuple(f[e] for e in basis(A))    # restrict along the unit A -> U F A
-assert len(lin) == len({phi(f) for f in lin}) == len(vecs(V)) ** A == 64   # bijection
-g = linear_maps(V, 2)[37]                        # naturality in V for a linear g: V -> F2^2
-for f in lin:
-    assert phi({x: g[f[x]] for x in f}) == tuple(g[y] for y in phi(f))
-assert len(lin) < len(vecs(V)) ** len(vecs(A))   # 64 < 8^4: Hom(FA, V) is not Set(UFA, UV)
+A, V, W = 2, 3, 2                                 # |A| = 2 generators, V = F2^3, W = F2^2
+phis = list(product(vecs(V), repeat=A))           # all functions A -> V
+lin = [extend(p) for p in phis]                   # their linear extensions F2^A -> V
+assert len(lin) == len({tuple(f[e] for e in basis(A)) for f in lin}) == len(vecs(V)) ** A == 64   # bijection
+for hcols in list(product(vecs(W), repeat=V))[::13]:   # some linear h: V -> F2^W, by their columns
+    h = extend(hcols)
+    for p in phis:                               # naturality in V: F(h phi) = h F(phi)
+        f = extend(p)
+        assert extend([h[v] for v in p]) == {x: h[f[x]] for x in f}
+e1, e3 = (1, 0, 0), (0, 0, 1)
+s = {v: v for v in vecs(V)}
+s[e1], s[(1, 1, 0)] = (1, 1, 0), e1               # swap e1 and e1+e2: a bijection fixing 0, not linear
+assert s[add(e1, e3)] != add(s[e1], s[e3])
+assert any(extend([s[v] for v in p]) != {x: s[extend(p)[x]] for x in vecs(A)} for p in phis)
+assert len(lin) < len(vecs(V)) ** len(vecs(A))    # 64 < 8^4: Hom(FA, V) is not Set(UFA, UV)
 ```
 
 ```python

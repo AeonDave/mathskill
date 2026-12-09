@@ -30,8 +30,8 @@ Siblings, optional: `math-homological-algebra` (abelian, triangulated, derived a
 - A diagram that commutes in a hand or LLM proof by "coherence" is proved only if every arrow is structural (associators, unitors) in a *free* setting. mathlib's `monoidal` tactic proves the pentagon and leaves `(β_ X X).hom = 𝟙 _` unsolved; `coherence` rejects it with "non-structural morphisms don't match" and warns to use `monoidal`/`bicategory` (lab run 2026-12-09).
 - "G preserves limits, so G has a left adjoint" is unproved until a solution set, a cogenerator plus well-poweredness, or accessibility between locally presentable categories is shown. mathlib names the first two: `isRightAdjoint_of_preservesLimits_of_solutionSetCondition`, `isRightAdjoint_of_preservesLimits_of_isCoseparating`.
 - Monadicity in Mac Lane (1971) uses strict creation and yields an isomorphism; state Beck's theorem up to equivalence. mathlib's `Monad.monadicOfHasPreservesReflectsGSplitCoequalizers` requires both categories to share the hom universe.
-- `Type u` has limits of size u only: `Types.hasLimit_iff_small_sections` (a limit exists iff the sections are u-small). `CondensedSet` lives in `Type (u+2)`.
-- String-diagram reasoning is sound and complete for monoidal categories up to planar isotopy (Joyal–Street), but the published proof covers progressive ("recumbent") isotopies only; Selinger (2009) marks the general case conjectural. Braided: 3D isotopy; symmetric: isomorphism of diagrams.
+- `Type u` has limits of size u only: `Limits.Types.hasLimit_iff_small_sections` (a limit exists iff the sections are u-small). `CondensedSet` lives in `Type (u+2)`.
+- String-diagram reasoning is sound and complete for monoidal categories up to planar isotopy (Joyal–Street), but the published proof covers progressive ("recumbent") isotopies only; Selinger (2009) marks the general case conjectural. Braided: 3D isotopy, same caveat; symmetric: isomorphism of diagrams (no such caveat).
 - nLab locates a statement; cite the primary source or Kerodon/Stacks tag. Kerodon has no topos theory yet (chapters 1–10 on 2026-12-09): use HTT for ∞-toposes.
 
 ## Load on demand
