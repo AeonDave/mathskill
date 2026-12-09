@@ -57,8 +57,9 @@ Soliton resolution says a bounded solution decouples into modulated solitons plu
 | Same, nonradial, d = 3, 4, 5 | Along a sequence of times only | [Duyckaerts–Jia–Kenig–Merle 2016](https://arxiv.org/abs/1601.01871) |
 | Equivariant wave maps R^{1+2} → S², every class k | Yes, continuous in time | [Jendrej–Lawrie 2021](https://arxiv.org/abs/2106.10738) |
 | Focusing cubic NLS in 1D (integrable) | Multi-soliton in each space-time cone, error O(t^{-3/4}); needs one L² moment and derivative and no spectral singularities | [Borghese–Jenkins–McLaughlin 2016](https://arxiv.org/abs/1604.07436) |
+| 3D energy-critical wave, nonradial, forward-global, bounded | Preprint, unverified: a single sign-changing core with two subsequential limits in distinct similarity orbits of one conformal class, claimed to disprove the fixed-profile statement; the authors propose a reformulation with the profile free to move in a conformal class | [Chen–Holmer–Shen 2026-11, 2611.17291](https://arxiv.org/abs/2611.17291), [2612.11685](https://arxiv.org/abs/2612.11685) |
 
-The full nonradial continuous-in-time statement is not among these abstracts; search arXiv before citing it as proved or open.
+As of 2026-12-09 no nonradial continuous-in-time proof is among these abstracts, and a November 2026 preprint (last row) claims the fixed-profile statement is false in 3D; treat it as unverified until it is refereed, and search arXiv before citing the nonradial case as proved or open.
 
 ## Integrable systems and inverse scattering
 
