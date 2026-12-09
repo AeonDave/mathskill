@@ -78,7 +78,7 @@ python script/check_snippets.py
 python -m unittest discover -s script/tests
 ```
 
-`check_snippets.py` executes every Python example. It lists an example skipped for an absent optional package and counts blocks in other languages as not run: neither has been verified by that command.
+`validate.py` checks frontmatter, licences and local links, and rejects a reference its entry point never links, a file more than a tenth over its ceiling and a section heading about permission. `check_snippets.py` executes every Python example. It lists an example skipped for an absent optional package and counts blocks in other languages as not run: neither has been verified by that command.
 
 For a changed procedure, exercise the decision on a fresh instance, including an outcome that would refute a plausible shortcut. For a solver or parser, check the original mathematical object or an independent certificate. For a new trigger, try a natural request and a nearby task that belongs elsewhere. Have a reader that did not write the text, preferably another model family, compare sampled claims with their sources and rerun the examples. State the difference between checks actually run and optional backends verified from documentation.
 

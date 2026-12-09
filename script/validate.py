@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check skill discovery, standalone resources, authorship and local documentation links."""
+"""Check skill discovery, standalone resources, authorship, package shape and local documentation links."""
 
 import re
 import sys
@@ -12,6 +12,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 LINK = re.compile(r"\[[^\]\n]*\]\((<[^>]+>|[^)\s]+)\)")
+# AGENTS.md gives about 6 KB for an entry point and about 12 KB for a reference; allow a tenth more.
+ENTRY_LIMIT = 6600
+REFERENCE_LIMIT = 13200
+GATE = re.compile(r"(?im)^#{1,6}[ \t]+(.*\b(?:authoriz\w*|permissions?|disclaimers?|legal|ethic\w*|misuse|"
+                  r"rules of engagement|responsible use)\b.*?)[ \t]*$")
 PRIVATE_PATH = re.compile(r"(?i)(?:\b[A-Z]:[\\/](?:Users|Sources)[\\/]|/mnt/[a-z]/Users/|/(?:Users|home)/[\w.-]+/)")
 
 
@@ -74,6 +79,31 @@ def check_markdown(path, boundary):
     return issues
 
 
+def check_package(skill):
+    """Check that the entry point routes to every reference and that no file outgrows a single context."""
+    entry = skill / "SKILL.md"
+    documents = [entry] + sorted((skill / "references").rglob("*.md"))
+    text = {path: path.read_text(encoding="utf-8") for path in documents}
+    routed = set()
+    for raw in LINK.findall(text[entry]):
+        link = urlsplit(raw.strip("<>"))
+        if not link.scheme and not link.netloc and link.path:
+            routed.add((skill / unquote(link.path)).resolve())
+    issues = []
+    for path in documents:
+        name = path.relative_to(skill).as_posix()
+        size = len(text[path].encode("utf-8"))
+        limit = ENTRY_LIMIT if path == entry else REFERENCE_LIMIT
+        if size > limit:
+            issues.append(f"{name}: {size} bytes, over the {limit} allowed; split by the task that loads it")
+        if path != entry and path.resolve() not in routed:
+            issues.append(f"{name}: not linked from SKILL.md")
+        # A skill carries knowledge; the agent and the project using it decide what is permitted.
+        for heading in GATE.findall(text[path]):
+            issues.append(f"{name}: section '{heading}' decides what the reader may do")
+    return issues
+
+
 def main():
     names = {}
     failures = []
@@ -93,6 +123,8 @@ def main():
         for doc in entry.parent.rglob("*.md"):
             for issue in check_markdown(doc, entry.parent):
                 failures.append(f"{doc.relative_to(ROOT)}: {issue}")
+        for issue in check_package(entry.parent):
+            failures.append(f"{entry.parent.relative_to(ROOT)}: {issue}")
     for doc in (ROOT / "AGENTS.md", ROOT / "README.md"):
         for issue in check_markdown(doc, ROOT):
             failures.append(f"{doc.name}: {issue}")
