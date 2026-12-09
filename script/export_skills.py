@@ -14,6 +14,7 @@ HELPERS = {
     "dependency-map": "check_map.py",
     "math-proof-siege": "proof_archive.py",
     "math-tools": "math_calculator.py",
+    "research-paper": "tex_build.py",
 }
 
 

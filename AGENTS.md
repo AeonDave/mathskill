@@ -45,6 +45,7 @@ A skill carries knowledge and method. It does not decide what its reader may do.
 | `skills/cryptography/` | Attacks, concrete security estimates and security proofs for cryptographic constructions |
 | `skills/computation/` | Executable calculations and their input/output contracts; the workflow of a proof assistant or computer algebra system |
 | `skills/learning/` | Reconstruction and explanation for a particular reader |
+| `skills/writing/` | Turning results into a document: structure, LaTeX source, bibliography, the built PDF and its submission |
 
 Read the closest skill before editing. Add depth there. Create a separate reference when the task can load it independently, and link it from the entry point with the condition that makes it worth reading. Create a skill only when an existing description would miss a distinct recurring task. Name a field as its researchers do. Keep each fact in one skill and name the sibling that owns the rest: a domain skill says which computation to run and how far to trust it, the computation skill owns the tool's workflow.
 
@@ -78,7 +79,7 @@ python script/check_snippets.py
 python -m unittest discover -s script/tests
 ```
 
-`validate.py` checks frontmatter, licences and local links, and rejects a reference its entry point never links, a file more than a tenth over its ceiling and a section heading about permission. `check_snippets.py` executes every Python example. It lists an example skipped for an absent optional package and counts blocks in other languages as not run: neither has been verified by that command.
+`validate.py` checks frontmatter, licences and local links, and rejects a reference its entry point never links, a file more than a tenth over its ceiling and a section heading about permission. The TeX build tests compile a document when a TeX engine is reachable, natively or through WSL, and are reported as skipped otherwise. `check_snippets.py` executes every Python example. It lists an example skipped for an absent optional package and counts blocks in other languages as not run: neither has been verified by that command.
 
 For a changed procedure, exercise the decision on a fresh instance, including an outcome that would refute a plausible shortcut. For a solver or parser, check the original mathematical object or an independent certificate. For a new trigger, try a natural request and a nearby task that belongs elsewhere. Have a reader that did not write the text, preferably another model family, compare sampled claims with their sources and rerun the examples. State the difference between checks actually run and optional backends verified from documentation.
 

@@ -13,6 +13,10 @@ spec.loader.exec_module(exporter)
 
 
 class SkillExportTests(unittest.TestCase):
+    def test_every_helper_mapping_names_a_script(self):
+        for name, filename in exporter.HELPERS.items():
+            self.assertTrue((SCRIPT.parent / filename).is_file(), f"{name}: {filename}")
+
     def test_selected_skill_runs_with_its_own_helper(self):
         with tempfile.TemporaryDirectory() as work:
             destination = Path(work) / "export"
