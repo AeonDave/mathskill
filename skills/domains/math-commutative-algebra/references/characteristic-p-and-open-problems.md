@@ -32,7 +32,7 @@ The E8 `false` is a proof because the hypersurface is normal and Gorenstein. `is
 
 ```python
 from fractions import Fraction
-from math import comb, factorial
+from math import factorial
 
 def fedder_cubic(p):
     """Fedder: k[x,y,z]/(f) is F-pure at the origin iff f^(p-1) is not in (x^p, y^p, z^p).
@@ -50,12 +50,18 @@ for p in [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]:
     assert fedder_cubic(p) == (p % 3 == 1)       # ordinary iff p = 1 mod 3
 # Macaulay2 isFPure agreed: false for p = 5, true for p = 7.
 
+def binom_nonzero_mod_p(r, k, p):        # Lucas: every base-p digit of k is at most that of r
+    while k:
+        if k % p > r % p: return False
+        r, k = r // p, k // p
+    return True
+
 def nu(p, e):
     """nu(p^e) = max r with (x^2+y^3)^r not in (x^q, y^q), q = p^e."""
     q = p**e
     best = 0
     for r in range(q + 1):
-        if any(comb(r, k) % p and 2*k < q and 3*(r - k) < q for k in range(r + 1)):
+        if any(binom_nonzero_mod_p(r, k, p) for k in range(max(0, r - (q - 1) // 3), min(r, (q - 1) // 2) + 1)):
             best = r
     return best
 
