@@ -16,7 +16,7 @@ metadata:
 | Class group, regulator, units | Buchmann subexponential | `bnfinit(T,1)`; Sage `class_group()`; Magma `ClassGroup` | PARI: GRH → `bnfcertify`; Sage: proved by default; Magma: proved by default (Minkowski) | [computation](references/number-field-computation.md) |
 | S-units, norm equations, principal ideals | S-unit lattice | `bnfunits(K,S)`, `bnfisintnorm`, `bnfisnorm`, `bnfisprincipal` | inherit the BNF; `bnfisnorm` needs Galois K or a large S | [computation](references/number-field-computation.md) |
 | Ray class group, conductor | idèle class group | `bnrinit(bnf,f,,cycmod)`, `bnrconductor`, `rnfconductor` | inherit the BNF | [CFT](references/class-field-theory.md) |
-| Construct a class field | CM, Stark units, Kummer | `quadhilbert`, `quadray`, `bnrstark`, `bnrclassfield` | Stark only guides; verify conductor and degree of the output | [CFT](references/class-field-theory.md) |
+| Construct a class field | CM, Stark units, Kummer | `quadhilbert`, `quadray`, `bnrstark`, `bnrclassfield` | Stark only guides; outputs are relative equations; verify conductor and degree of the output | [CFT](references/class-field-theory.md) |
 | Local structure, extensions of Q_p, jumps | Newton polygon, Krasner, Herbrand | `newtonpoly`, `padicfields`, LMFDB `lf_fields`, Sage `ramification_group` | proved; precision model matters | [local](references/local-fields.md) |
 | Existence of a field with local conditions | Grunwald–Wang | `nfgrunwaldwang` (prime degree) | check the special case (8 \| n over Q) | [CFT](references/class-field-theory.md) |
 | Frobenius search bound | effective Chebotarev | — | (log d_L)² only under GRH | [CFT](references/class-field-theory.md) |

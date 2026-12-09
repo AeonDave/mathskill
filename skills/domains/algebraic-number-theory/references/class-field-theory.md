@@ -6,8 +6,8 @@ Runs: GP/PARI 2.17.4 (December 2026); semantics from the [PARI 2.17.4 user's gui
 
 | Target | Call | Method | Status of the output |
 |---|---|---|---|
-| Hilbert class field of Q(√D), D < 0 | `quadhilbert(D)` | CM, Schertz's variant | the polynomial defines the field; check with `rnfdisc(bnf,pol)[1]==1` and degree h |
-| Ray class field of Q(√D), D < 0 | `quadray(D, f)` | σ-function, Schertz | as above |
+| Hilbert class field of Q(√D), D < 0 | `quadhilbert(D)` | CM, Schertz's variant | a **relative** equation over Q(√D) (§3.8.98), degree h; its coefficients may all be rational, so `x^3 - x^2 + 1` read over Q is the non-Galois cubic of disc −23, not the class field; check with `rnfdisc(bnf,pol)[1]==1` and degree h |
+| Ray class field of Q(√D), D < 0 | `quadray(D, f)` | σ-function, Schertz | relative equation (§3.8.100); as above |
 | Hilbert/ray class field of Q(√D), D > 0 | `quadhilbert(D)`, `quadray(D,f)` | Stark units | Stark's conjecture is used to *find* the polynomial; verify the output independently |
 | Class field over a totally real base, totally real target | `bnrstark(bnr,H)` | Stark units | conjecture-guided; can fail ("need ... coefficients in initzeta") |
 | Any abelian extension given by (bnr, H) | `bnrclassfield(bnr,H,flag)` | Kummer theory via adjoined roots of unity | proved given the BNF; flag 2 returns an absolute polynomial |
@@ -15,7 +15,7 @@ Runs: GP/PARI 2.17.4 (December 2026); semantics from the [PARI 2.17.4 user's gui
 | Hilbert class polynomial | `polclass(D, inv)` | modular j or class invariants | `inv=0` gives the classical H_D with huge coefficients |
 
 ```gp
-quadhilbert(-23)                 \\ x^3 - x^2 + 1
+quadhilbert(-23)                 \\ x^3 - x^2 + 1, relative over Q(√-23)
 polclass(-23)                    \\ x^3 + 3491750*x^2 - 5151296875*x + 12771880859375 (same field, j-invariants)
 quadhilbert(-47)                 \\ x^5 + 2*x^4 + 2*x^3 + x^2 - 1
 quadray(-23, 3)                  \\ x^6 + x^5 + x^4 + 2*x^3 + x^2 + 1
@@ -43,7 +43,7 @@ For L/K Galois with group G, class C, d_L = |disc L|, n_L = [L:Q]:
 |---|---|---|---|
 | Least prime with Frobenius C, degree 1 over Q | N𝔭 ≤ (4 log d_L + 2.5 n_L + 5)² | GRH for ζ_L | Bach–Sorenson, Math. Comp. 65 (1996) 1717–1735, as quoted with this constant by [Ahn–Kwon, Ann. Inst. Fourier 69 (2019)](https://www.numdam.org/item/10.5802/aif.3274.pdf) |
 | Same, order of magnitude | N𝔭 ≤ A₀ (log d_L)², A₀ effective | GRH | Lagarias–Odlyzko (1977) |
-| Least prime, unconditional | N𝔭 ≤ d_L^{16} for d_L sufficiently large | none | [Kadiri–Ng–Wong, Proc. AMS 147 (2019), Thm 1.1](https://www-math.nsysu.edu.tw/~pjwong/stuff/leastprime.pdf) |
+| Least prime, unconditional | N𝔭 ≤ d_L^{16} for d_L sufficiently large (improves Zaman's bound) | none | [Kadiri–Ng–Wong, Proc. AMS 147 (2019), Thm 1.1](https://www-math.nsysu.edu.tw/~pjwong/stuff/leastprime.pdf) |
 | Least prime, unconditional, fully explicit | N𝔭 ≤ d_L^{c} with explicit c (much larger) | none | Ahn–Kwon (2019), link above |
 | Lower-bound side | some fields need N𝔭 ≫ (log d_L · log log log d_L / log log d_L)² | — | [arXiv:1810.09566](https://arxiv.org/abs/1810.09566) |
 

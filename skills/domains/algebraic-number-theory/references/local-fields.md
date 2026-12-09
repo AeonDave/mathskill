@@ -31,7 +31,7 @@ The 59 agrees with the LMFDB count for p = 2, n = 4. Do not compare a Krasner-fo
 
 ```text
 https://www.lmfdb.org/api/lf_fields/?p=2&n=4&c=11&_fields=new_label,old_label,coeffs,galois_label,slopes&_format=json
--> new_label 2.1.4.11a1.1, old_label 2.4.11.5, coeffs [2,0,0,8,1] (x^4+8x+2), galois_label 4T3, slopes "[2, 3, 4]"
+-> (first of 20 records) new_label 2.1.4.11a1.1, old_label 2.4.11.5, coeffs [2,0,0,8,1] (x^4+8x+2), galois_label 4T3, slopes "[2, 3, 4]"
 ```
 
 Old labels in papers before 2025 must be translated (the site's Find box does it). Bulk API queries can return a reCAPTCHA page instead of JSON; check the first bytes before parsing.

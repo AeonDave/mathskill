@@ -6,7 +6,7 @@ Runs below: GP/PARI 2.17.4 and SageMath 10.10 (December 2026); function semantic
 
 | Object | PARI default | Upgrade | Sage | Magma |
 |---|---|---|---|---|
-| Z_K, disc K | `nfinit(T)` proved, except that factors of disc(T) above 2^64 are only BPSW-tested unless `default(factor_proven,1)`; `nfinit([T,listP])` is p-maximal only at listP | `nfcertify(nf)==[]` | `NumberField(T)`; `maximize_at_primes=` gives the partial version | `MaximalOrder` |
+| Z_K, disc K | `nfinit(T)` proved, except that factors of disc(T) above 2^64 are only BPSW-tested unless `default(factor_proven,1)` (status of `factorint`, §3.8.35; the `nfinit` entry itself is silent); `nfinit([T,listP])` is p-maximal only at listP | `nfcertify(nf)==[]` | `NumberField(T)`; `maximize_at_primes=` gives the partial version | `MaximalOrder` |
 | Class group, regulator, fundamental units | `bnfinit`: GRH. Manual §3.13.7: class number, structure, generators, regulator and units "may be wrong, independently of each other"; only guarantee: units of finite index | `bnfcertify(bnfinit(T,1))==1` | `proof=True` is the default (`proof.number_field()`), `proof=False` gives the GRH answer | Unconditional by default (Minkowski bound); `SetClassGroupBounds("GRH")` makes it conditional ([handbook, Class Groups](https://magma.maths.usyd.edu.au/magma/handbook/text/416)) |
 | S-units, `bnfisprincipal`, `bnfisintnorm`, `bnrinit` | inherit the BNF's status | certify the BNF | | |
 | `bnfisnorm(K,x,flag)` | under GRH, decisive only if S contains all primes < 4 log²(disc of the Galois closure); flag 0 is valid only when K/Q is Galois | — | | |
@@ -65,7 +65,7 @@ Kummer–Dedekind applies only when p ∤ [Z_K : Z[θ]]; for this field 2 divide
 K = bnfinit(x^3+257, 1); [K.cyc, bnfcertify(K)]   \\ [[], 1];  K.reg = 203.848...
 K = bnfinit(x^2-2305843005992468481, 1);
 [K.reg, K.cyc]                         \\ [14054016.227..., [4, 2, 2, 2]]
-u = bnfunits(K)[1][1]; matsize(u)      \\ [158, 2]: the fundamental unit as a product of 158 S-units
+u = bnfunits(K)[1][1]; matsize(u)      \\ [158, 2] on one machine, [142, 2] on another: the unit as a product of ~150 S-units (not canonical)
 exponent(u[,2])                        \\ 25: exponents fit in 26 bits; the expanded unit has ~6 million digits
 K = bnfinit(x^2+5,1); bnfsunit(K, idealprimedec(K,2))[1]   \\ [2]: fundamental S-unit, S = {p₂}
 ```
