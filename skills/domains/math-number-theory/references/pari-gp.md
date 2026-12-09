@@ -47,7 +47,7 @@ znstar(100)                                  \\ [40, [20, 2], [Mod(77,100), Mod(
 znorder(Mod(2,2^61-1))                       \\ 61
 znorder(Mod(3,1000003),[1000002,factor(1000002)])   \\ 333334; a factored multiple skips refactoring
 znprimroot(2*3^5)                            \\ Mod(245, 486)
-znprimroot(8)                                \\ error: domain error (group not cyclic)
+iferr(znprimroot(8),E,E)                     \\ error: domain error (group not cyclic)
 ```
 
 ## Discrete logarithms
