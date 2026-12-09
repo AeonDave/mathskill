@@ -13,7 +13,7 @@ Write r(N) = ∫₀¹ S₁(α)⋯S_s(α) e(−Nα) dα. Major arcs (α near a/q,
 | Cubic forms | any cubic: a nontrivial rational zero in ≥14 variables (Heath-Brown 2007); nonsingular: Hasse principle in 9 (Hooley), 8 under Hasse–Weil RH (Hooley 2014) | same, §1 |
 | Quartic forms, smooth Hasse principle | n − σ ≥ 30 (Marmon–Vishe) | same, §1 |
 | Ternary Goldbach | every odd n > 5 | [Helfgott, arXiv 1312.7748](https://arxiv.org/abs/1312.7748) |
-| Binary Goldbach | out of reach; verified for even 4 ≤ n ≤ 4·10^18 | [Oliveira e Silva–Herzog–Pardi, Math. Comp. 83 (2014), abstract](https://denisevellachemla.eu/empirical-verification-of-the-even-CG.pdf) |
+| Binary Goldbach | out of reach; verified for even 4 ≤ n ≤ 4·10^18 | [Oliveira e Silva–Herzog–Pardi, Math. Comp. 83 (2014), 2033–2060](https://doi.org/10.1090/S0025-5718-2013-02787-1) |
 
 **Square-root barrier.** For binary Goldbach with Λ weights, Parseval gives ∫₀¹|S|² = Σ_{n≤X}Λ(n)² ∼ X log X, versus a main term of order X for a typical even target. This is the **full** integral, not an evaluation on the minor arcs. A uniform square-root bound |S| ≪ √X there still gives only O(X) by absolute values; exploit the Fourier phase or average over targets. What the circle method gives instead is an exceptional-set bound: E(X) < X^{0.72} for Goldbach ([Pintz, arXiv 1804.09084](https://arxiv.org/abs/1804.09084)); X^{7/10} with ineffective constant is claimed in [Zhao, arXiv 2511.05631](https://arxiv.org/abs/2511.05631). Under a quasi-RH with every Dirichlet L-function zero-free for Re s > Θ, Θ < 11/12, E(N) ≪ N^{1/2}(log N)^{100} ([Li–Liu, arXiv 2610.26756](https://arxiv.org/abs/2610.26756)); combined with the unrefereed 7/8 claim, this would be unconditional. State it as a chain of two preprints.
 
@@ -24,7 +24,7 @@ Helfgott's proof uses a finite GRH verification (zeros of L(s,χ), q ≤ Q, up t
 | Sum | Tool | Exponent it gives | Use when |
 |---|---|---|---|
 | Σ_{n≤X} e(αn^k), reduced a/q with distance ≤ q^{−2} from α | Weyl differencing (k−1 times) | X^{1+ε}(1/q + 1/X + q/X^k)^{2^{1−k}} | small k, quick bound |
-| same | VMVT-based Weyl bound | exponent 1/(k(k−1)) in place of 2^{1−k} ([Bourgain, Thms 4–5](https://arxiv.org/abs/1601.08173)) | better than classical Weyl for k ≥ 6 (2^{k−1} > k(k−1)) |
+| same | VMVT-based Weyl bound | exponent 1/(k(k−1)) in place of 2^{1−k} ([Bourgain, Thms 4–5](https://arxiv.org/abs/1601.08173)) | better than classical Weyl exactly when k(k−1) < 2^{k−1}, i.e. for k ≥ 6 (30 < 32) |
 | Σ e(f(n)), f in the derivative class of Trudgian–Yang (1.1) | van der Corput A/B processes, exponent pairs | (κ, λ): Σ ≪ (F/N)^κ N^λ (their y=F ≥ N) | zeta and divisor problems |
 | Σ n^{it}, ζ(1/2+it) | Bourgain's decoupling exponent pair | μ(1/2) ≤ 13/84 | published bound (Trudgian–Yang §1) |
 | Kloosterman S(m,n;c) | Weil | \|S\| ≤ τ(c)(m,n,c)^{1/2} c^{1/2} | individual sums |

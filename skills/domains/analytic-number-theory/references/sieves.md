@@ -46,7 +46,7 @@ Use weights 1±λ(n) on n ≤ x. On multiples of d their sums are ⌊x/d⌋ ± �
 Getting past it requires input outside the axioms, almost always a Type II estimate:
 
 - **x² + y⁴**: Friedlander–Iwaniec add a bilinear axiom to the sieve ([asymptotic sieve, arXiv math/9811186](https://arxiv.org/abs/math/9811186); verification for a² + b⁴ in the companion paper).
-- **x³ + 2y³**: [Heath-Brown, Acta Math. 186 (2001), §§2–3](https://archive.ymsc.tsinghua.edu.cn/pacm_download/117/6604-11511_2006_Article_BF02392715.pdf), sieve on ideals in the cubic field.
+- **x³ + 2y³**: [Heath-Brown, Acta Math. 186 (2001), §§2–3](https://doi.org/10.1007/BF02392715), sieve on ideals in the cubic field.
 - **p² + nq², p, q prime**: for fixed positive n ≡ 0, 4 mod 6, with an asymptotic for representations (prime pairs); Type II through Gowers-norm inverse theorems ([Green–Sawhney, arXiv 2410.04189](https://arxiv.org/abs/2410.04189)).
 - **Bounded gaps under GEH**: H₁ ≤ 6 is the best "purely sieve-theoretic" bound ([Polymath8b, §8](https://arxiv.org/abs/1407.4897)).
 - **Unrefereed, 2026**: the [openai/math](https://github.com/openai/math) collection claims infinitely many primes p with μ(p−1) = 1 (family 011) and the ordinary two-point Chowla conjecture (family 007). Both statements are parity-sensitive. Check refereeing status before citing either.
