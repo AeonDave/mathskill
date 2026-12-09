@@ -5,7 +5,7 @@
 | Tool call | Domain and degree | Default status | Upgrade or cross-check |
 |---|---|---|---|
 | PARI `polgalois(T)` | irreducible T ∈ Q[x], deg ≤ 7; 8–11 only with the `galdata` package | Resolvent method on complex roots; the [manual (2.19)](https://pari.math.u-bordeaux.fr/dochtml/html/General_number_fields.html) warns that a wrong result is possible "in very rare cases" of insufficient precision | Frobenius witnesses (below), or a second system |
-| PARI `galoisinit(T)` | T defines a Galois extension of Q with a weakly super-solvable group | Explicit automorphisms, checkable by substitution | `galoissubfields`, `galoisfixedfield`, `galoisidentify` give `[order, SmallGroup id]` |
+| PARI `galoisinit(T)` | T defines a Galois extension of Q (else the integer 0; [manual](https://pari.math.u-bordeaux.fr/dochtml/html/Galois_theory_and_class_field_theory.html)); a weakly super-solvable group is a prerequisite for most `galoisxxx` routines, not for `galoisinit` itself | Explicit automorphisms, checkable by substitution | `galoissubfields`, `galoisfixedfield`, `galoisidentify` give `[order, SmallGroup id]` |
 | PARI `nfgaloisconj(T)` | any T | Flag 0 is complete: all Q-automorphisms of Q[x]/(T) | number of automorphisms = degree iff Galois |
 | Sage `K.galois_group()`, `f.galois_group()` | `algorithm='pari'` up to 11, then `'gap'`; `'magma'` | Inherits the backend; Sage's docstring notes GAP documents degrees up to 15 | `G.transitive_number()`, `G.is_solvable()` |
 | GAP `GaloisType(f)` | Q[x], documented to degree 15 | Transitive-group number only | needs TransGrp data for the degree |
@@ -15,7 +15,7 @@
 Pitfalls observed in the lab (PARI from the Sage 10.10 env, 2026-12-09):
 
 - `default(new_galois_format)` is `0`: for degree ≤ 7 the third entry is then the old index, not the transitive number. `polgalois(x^6-2)` returns `[12, -1, 1, "D(6) = S(3)[x]2"]`, but D6 is 6T3. Set `default(new_galois_format,1)` before reading k as nTk; for 8 ≤ d ≤ 11, k is the Butler–McKay number (`polgalois(x^8-2)` gives `[16,-1,8,...]`, Sage says 8T8).
-- `galoisinit(x^5-x-1)` returned the integer 0, not an error. Test `type(G)=="t_VEC"` before using it.
+- `galoisinit(x^5-x-1)` returned the integer 0, not an error: the field is not Galois. Test `type(G)=="t_VEC"` before using it.
 - `polgalois(x^12-x-1)`: `error("sorry, galois of degree higher than 11 is not yet implemented.")`.
 - GAP's TransGrp covers degrees up to 48 (degree 48 has 195,826,352 classes: [Holt–Royle–Tracey 2021](https://arxiv.org/abs/2102.07183)), but degrees 32 and 48 are separate downloads: in the lab `NrTransitiveGroups(32)` returns `fail`.
 
@@ -25,7 +25,7 @@ Over a number field K, PARI has no relative `polgalois`. Use Magma, or factor re
 
 - **Stauduhar descent** walks down the subgroup lattice of S_n with G-relative H-invariants evaluated at approximate roots; it determines the group once the root precision is provably sufficient (p-adic in Magma, complex in PARI). This is the only route that identifies the group in general.
 - **Dedekind**: for a prime p not dividing disc(f) and the leading coefficient, the degrees of the irreducible factors of f mod p form the cycle type of a Frobenius element. Each pattern proves an element of that cycle type exists in G. Chebotarev density makes the pattern frequencies converge to the class proportions; frequencies alone are a heuristic identification.
-- **Frequencies cannot always separate groups.** A GAP run over all transitive groups found identical cycle-type distributions for 8T10/8T11, 8T18/8T22, 8T32/8T33 and 9T12/9T13 (no collision in degree 10). Sampling cannot distinguish such pairs at any sample size; use resolvents.
+- **Cycle types cannot always separate groups.** A GAP run (`CycleStructurePerm` per conjugacy class, 2026-12-09) over all transitive groups of degrees 8–12: degrees 8–11 have no pair with identical cycle-type *distributions*, but 25 pairs in degree 8 (among them 8T10/8T11, 8T18/8T22, 8T32/8T33) and 9T12/9T13 share the *set* of occurring cycle types with different class sizes; degrees 10 and 11 have none. For those pairs no sample rules either group out by absence of a cycle type, and the frequencies separate them only heuristically (Chebotarev convergence). Degree 12 has pairs with identical distributions, 12T6/12T7 and 12T75/12T76: no sample distinguishes those at any size. Use resolvents.
 - **Closing S_n or A_n by witnesses** ([Conrad, Recognizing Galois groups S_n and A_n](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisSnAn.pdf), Thms 2.1, 2.2, 3.1): a transitive subgroup of S_n containing a transposition and a p-cycle with prime p > n/2 is S_n; with a 3-cycle instead of the transposition it is A_n or S_n; a transposition and an (n−1)-cycle force S_n. Transitivity follows from irreducibility over Q (e.g. irreducible mod one good prime). A factor pattern (2, odd, odd, ...) yields a transposition by taking an odd power. A_n versus S_n: disc(f) is a square in Q iff G ⊆ A_n.
 - **Proving a group is small** (not S_n) needs a factor of a resolvent or an explicit automorphism (`nfgaloisconj`), never the absence of a cycle type in a sample.
 

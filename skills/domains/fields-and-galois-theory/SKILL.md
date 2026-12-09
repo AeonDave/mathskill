@@ -15,7 +15,7 @@ metadata:
 | Galois group over Q, degree ≤ 11 | Resolvents (Stauduhar) | PARI `polgalois(T)` (degrees 8–11 need galdata) | Group label nTk; numerically sensitive | galois |
 | Galois group, degree ≥ 12 | Stauduhar with relative invariants | Sage `algorithm='gap'` (documented to 15), Magma `GaloisGroup` then `GaloisProof` | Magma default unproved | galois |
 | Show G = S_n or A_n | Dedekind cycle types mod p + discriminant | `factormod`, `poldisc` | A proof once the witnessing cycle types are found | galois |
-| Galois field: automorphisms, subfields | Galois descent | `galoisinit` (weakly super-solvable only; returns 0, not an error, otherwise), `nfgaloisconj` | Explicit automorphisms, checkable by substitution | galois |
+| Galois field: automorphisms, subfields | Galois descent | `galoisinit` (returns 0, not an error, when the field is not Galois; weakly super-solvable group needed by most `galoisxxx` routines), `nfgaloisconj` | Explicit automorphisms, checkable by substitution | galois |
 | Realize a group / inverse problem | Rigidity, Shafarevich, modular forms | LMFDB, Klüners–Malle tables | Status changes: M23 realized in a 2026 preprint | galois |
 | Irreducible over Q? | Factor, then criteria for families | `polisirreducible`, `factor`, `fmpz_poly.factor` | Proof by complete factorization | polys |
 | Factor over F_q, Z, number field | Cantor–Zassenhaus, van Hoeij, Trager | `factormod`, `nffactor`, `factor` | Factors multiply back; irreducibility of each factor is the claim | polys |
