@@ -5,3 +5,7 @@ numpy
 scipy
 python-flint
 networkx
+python-sat
+ortools
+z3-solver
+cvxpy
