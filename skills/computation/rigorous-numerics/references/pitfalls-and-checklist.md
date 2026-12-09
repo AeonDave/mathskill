@@ -63,7 +63,7 @@ factored = lambda X: X * (1 - X) + c                # same function
 
 for bits in (53, 1000):
     with ctx.workprec(bits):
-        assert not (naive(arb(0.5, 0.5)) > 0)       # [+/- 1.52] at every precision
+        assert not (naive(arb(0.5, 0.5)) > 0)       # [+/- 1.51] at every precision
 assert not (factored(arb(0.5, 0.5)) > 0)            # a ball product loses the sign: [+/- 1.01]
 Y = iv.mpf([0, 1])
 assert Y * (1 - Y) + iv.mpf("1e-6") > 0             # inf-sup product keeps it: one box suffices
