@@ -6,10 +6,10 @@
 |---|---|---|---|---|
 | Finite radius ρ, algebraic-logarithmic singularity | Singularity analysis (Flajolet–Odlyzko transfer; Flajolet–Sedgewick, *Analytic Combinatorics*, Ch. VI) | f is Δ-analytic at ρ: analytic in \|z\| < R for some R > ρ minus a sector \|arg(z − ρ)\| ≤ φ, φ < π/2; all dominant singularities listed | Full expansion C·ρ⁻ⁿ·n^{α−1}/Γ(α)·(1 + Σ c_k n⁻ᵏ) with a big-O error | Several dominant singularities: sum their contributions (periodicity, cancellation); a natural boundary kills Δ-analyticity |
 | Smooth on the circle except finitely many points | Darboux | f is k times differentiable on \|z\| = ρ | o(ρ⁻ⁿ n^{−k}) remainders only | Weaker errors than singularity analysis; useless for log factors and for fast error terms |
-| Entire, or essential singularity (Bell, involutions, set partitions) | Saddle point; Hayman admissibility | Hayman admissible (closure: e^f with f admissible, e^P for a real polynomial P with eventually positive coefficients of e^P); FS Ch. VIII | a_n ~ f(r)/(rⁿ·√(2π b(r))), with r a(r) = n | Not admissible when coefficients have periodic gaps; check aperiodicity |
+| Entire, or essential singularity (Bell, involutions, set partitions) | Saddle point; Hayman admissibility | Hayman admissible (closure: e^f with f admissible; e^P for a real polynomial P whose Taylor coefficients are eventually positive; FS Thm VIII.5) | a_n ~ f(r)/(rⁿ·√(2π b(r))), with r a(r) = n | Not admissible when coefficients have periodic gaps; check aperiodicity |
 | Positive polynomial system y = P(z, y), strongly connected, nonlinear | Drmota–Lalley–Woods square-root singularity (FS Ch. VII) | Strong connectivity, aperiodicity, positivity | C·ρ⁻ⁿ·n^{−3/2} | Non-strongly-connected or linear systems can give exponents other than −3/2: check the dependency graph first |
 | Diagonal or directional coefficient of a multivariate rational F = G/H | ACSV ([Melczer, *An Invitation to Analytic Combinatorics*, 2021]; Pemantle–Wilson) | Minimal critical points, finitely many, non-degenerate (smooth case); nonnegative expansion | n^{(1−d)/2}·ρ⁻ⁿ·(C + ...) along direction r | Non-smooth or non-minimal points need stratified methods; see sage_acsv below |
-| Parameter χ on objects of size n, bivariate F(z, u) | Quasi-powers (Hwang 1998; FS Ch. IX) | PGF ≈ A(u)·B(u)^{β_n} uniformly near u = 1, β_n → ∞, non-degenerate variance B''(1)+B'(1)−B'(1)² ≠ 0 | Gaussian limit with mean and variance linear in β_n, speed O(1/√β_n) | Variance zero: degenerate law; movable singularity versus fixed: different regimes |
+| Parameter χ on objects of size n, bivariate F(z, u) | Quasi-powers (Hwang 1998; FS Thm IX.8) | PGF ≈ A(u)·B(u)^{β_n} uniformly near u = 1, β_n → ∞, non-degenerate variance B''(1)+B'(1)−B'(1)² ≠ 0 | Gaussian limit with mean and variance linear in β_n, speed O(1/√β_n) | Variance zero: degenerate law; movable singularity versus fixed: different regimes |
 
 ## Exponents: what algebraicity and D-finiteness permit
 
@@ -29,9 +29,10 @@ A.coefficients_of_generating_function(lambda z: (1-sqrt(1-4*z))/(2*z), singulari
 
 Pass the singularity as an exact rational: `1/4` in a plain `.py` file is a float and fails with `TypeError: bad operand type for unary ~: 'float'`. The call trusts the `singularities` argument; it does not find or certify them.
 
-Sage multivariate (Raichev's `FractionWithFactoredDenominatorRing`, bundled; lab run): Delannoy numbers, F = 1/(1 − x − y − xy), direction (1,1), at the critical point x = y = √2 − 1 obtained from `F.smooth_critical_ideal([1,1])`:
+Sage multivariate (Raichev's `FractionWithFactoredDenominatorRing`, bundled but not exported by `sage.all`, so import it; lab run): Delannoy numbers, F = 1/(1 − x − y − xy), direction (1,1), at the critical point x = y = √2 − 1 obtained from `F.smooth_critical_ideal([1,1])`:
 
 ```sage
+from sage.rings.asymptotic.asymptotics_multivariate_generating_functions import FractionWithFactoredDenominatorRing
 R.<x,y> = QQ[]; FFPD = FractionWithFactoredDenominatorRing(R)
 F = FFPD(1, [(1 - x - y - x*y, 1)])
 F.asymptotics({x: sqrt(2)-1, y: sqrt(2)-1}, [1,1], 1, numerical=10)

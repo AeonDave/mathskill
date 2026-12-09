@@ -10,7 +10,7 @@
 | `Permutations(6, avoiding=[1,3,2]).cardinality()` | `132` | Exact for this n |
 | `PlanePartitions([2,2,2]).cardinality()`; `AlternatingSignMatrices(5).cardinality()` | `20`; `429` | Exact |
 | `CyclicPermutationGroup(6).cycle_index()` | `1/6*p[1, 1, 1, 1, 1, 1] + 1/6*p[2, 2, 2] + 1/3*p[3, 3] + 1/3*p[6]` | Exact; sum of coefficients of `.expand(2)` gives 14 binary necklaces |
-| `L = LazyPowerSeriesRing(QQ,'z'); C = L.undefined(valuation=0); C.define(1 + z*C**2); C[:8]` | `[1, 1, 2, 5, 14, 42, 132, 429]` | Exact coefficients of the implicitly defined series |
+| `L.<z> = LazyPowerSeriesRing(QQ); C = L.undefined(valuation=0); C.define(1 + z*C**2); C[:8]` | `[1, 1, 2, 5, 14, 42, 132, 429]` | Exact coefficients of the implicitly defined series (`LazyPowerSeriesRing(QQ,'z')` does not bind `z`: NameError) |
 | `posets.BooleanLattice(3).moebius_function(bottom, top)` | `-1` | Exact |
 | `matroids.catalog.Fano().characteristic_polynomial()` | `l^3 - 7*l^2 + 14*l - 8` | Exact |
 | `Matroid(matrix=A, field=GF(2))` for the 3×7 Fano matrix | `Binary matroid of rank 3 on 7 elements, type (3, 0)`; `is_isomorphic(Fano)` `True` | Representable by construction |
@@ -32,7 +32,7 @@
 
 ## Guessing versus proving
 
-- PARI `seralgdep(s, p, r)` finds a polynomial relation of degree ≤ p in the series and ≤ r in the variable, valid to the series precision: on 20 Catalan terms it returns `t*x^2 - x + 1` (x stands for the series). This is a guess.
+- PARI `seralgdep(s, p, r)` finds a polynomial relation of degree ≤ p in the series and ≤ r in the variable, valid to the series precision: on 20 Catalan terms it returns `t*x^2 - x + 1` (x stands for the series, t is the series variable). Name the series variable `t`, not `x`: with `t = 't + O('t^20); C = (1 - sqrt(1-4*t))/(2*t)` the call works, with a series in `x` PARI stops with `*** seralgdep: incorrect priority in seralgdep: variable x > x`. This is a guess.
 - Upgrade paths: (1) derive the same equation from a decomposition and compare; (2) for a guessed recurrence of a D-finite sequence, prove it by creative telescoping (`asymptotics-and-special-functions`) or from a functional equation; (3) for an algebraic guess, check the guessed series equals the combinatorial one to an a priori order bound that the structure supplies. ore_algebra (`guess`) is not installed in the lab; workflow and trust in `experimental-mathematics`.
 
 ## Self-checking recipes
