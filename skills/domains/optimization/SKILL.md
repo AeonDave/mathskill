@@ -1,6 +1,6 @@
 ---
 name: optimization
-description: "Formulate an optimization problem and certify feasibility, objective bounds, optimality or a remaining gap for convex, discrete and nonconvex models."
+description: "Use optimization as a research instrument: model a question as an LP, SDP, MIP, CP or nonconvex program, choose the solver, and turn its floating-point answer into a certified bound, an exact optimality certificate or a computer-assisted convergence rate, with the trust level of each output."
 license: MIT
 metadata:
   author: AeonDave
@@ -9,13 +9,38 @@ metadata:
 
 # Optimization
 
-## Produce both a candidate and a bound
+## Triage by problem shape
 
-- State the decision variables, their domains, objective direction and units, constraints and tolerance. First test feasibility. A bound on a relaxed problem need not be attained by a feasible original solution. For minimization, a feasible incumbent gives an upper bound and a valid dual or relaxation a lower bound. Reverse the directions for maximization.
-- For an LP, compare primal and dual certificates, including signs, complementary slackness and residuals. Record units when interpreting shadow prices: a basis change or degeneracy may change the sensitivity range. Simplex pivots and interior-point iterations compute candidates. An independently checked exact certificate can settle the mathematical claim.
-- For convex objectives and convex inequality constraints with affine equalities, feasible KKT conditions are sufficient with valid multipliers and stationarity. Constraint qualifications such as Slater's condition can justify necessity and strong duality in the relevant setting. In nonconvex problems KKT points may be saddles. For equality constraints specify regularity before applying multipliers.
-- For smooth unconstrained minimization, choose step size from a Lipschitz bound or line search; Newton directions may need regularization when curvature is indefinite. For a convex smooth-plus-nonsmooth objective, use a proximal step for the nonsmooth term. For penalties and barriers verify the original constraints as well as the surrogate objective.
-- For integer programs compare the incumbent with the global bound, the integrality gap of the relaxation and the solver's stopping tolerance. A branch-and-bound certificate needs valid bounds for every pruned subtree. Rounding a fractional solution can violate constraints. For annealing, genetic search or a local heuristic give a feasible witness and its score. A multistart plateau does not supply an optimality certificate. [Boyd and Vandenberghe, duality and optimality](https://web.stanford.edu/~boyd/cvxbook/)
-- For budgeted selection with additive nonnegative values, relaxing binary choices to fractions gives a maximization upper bound. An integral feasible selection matching that bound certifies the optimum. For bipartite assignment with additive edge costs use matching structure before escalating to general integer optimization. Acceleration claims for smooth convex objectives depend on both smoothness and the step-size rule. Adaptive gradient settings alone provide no bound.
+| Shape | Machinery and call | What the answer certifies, or the barrier | Load |
+|---|---|---|---|
+| Linear bound or extremal value with rational data | LP: `scipy.optimize.linprog(method="highs")`, then rationalize the dual and check exactly; SoPlex `--solvemode=2`, QSopt_ex `esolver` | A float objective certifies nothing; a rational dual y ≥ 0 with Aᵀy ≥ c proves the bound bᵀy | lp-sdp |
+| Spectral / quadratic / moment bound | SDP: CVXPY (default SCS or Clarabel), MOSEK | Numerical only; "optimal" also returned for weakly infeasible and non-attained problems. Certify by rounding or a rigorous eigenvalue bound | lp-sdp |
+| Polynomial nonnegativity, SOS bound | Lasserre/SOS SDP, Peyrl–Parrilo rounding | Exact certificate needs a strictly feasible Gram matrix; facial reduction first | lp-sdp, nonconvex |
+| Integer optimum, combinatorial extremal number | MIP: HiGHS (`scipy.optimize.milp`), SCIP, Gurobi; SCIP 10 `exact/enable` + VIPR certificate | Default "optimal" means gap ≤ 1e-4 relative under 1e-6/1e-5 integrality tolerance | integer |
+| Feasibility of a finite combinatorial object | CP-SAT, SAT | `OPTIMAL` means within the gap limit; INFEASIBLE needs a DRAT/LRAT proof (`math-research`) | integer |
+| Structured bound by decomposition | Lagrangian relaxation, column generation | Cannot beat the LP bound when the subproblem has the integrality property | integer |
+| Global minimum of a nonconvex program | Spatial B&B: BARON, Couenne, SCIP, Gurobi `NonConvex` | Float tolerances; route a rigorous claim through interval methods (`rigorous-numerics`) | nonconvex |
+| Convergence of a local method | KL property, stationarity theorems | Limit points are critical points, not minimizers | nonconvex |
+| Low-rank SDP, matrix factorization, ML landscape | Burer–Monteiro, benign-landscape theorems | Each result needs its rank and genericity hypothesis; tight at rank ≈ √(2m) | nonconvex |
+| Expensive black-box objective | Bayesian / derivative-free optimization | A witness and its score, never optimality | nonconvex |
+| Worst-case rate of a first-order method | PEP: SDP over Gram matrices, PEPit | A tight numerical rate; a proof needs the dual multipliers made exact | convex |
+| Duality, conjugates, splitting | Fenchel–Rockafellar under a CQ, ADMM, Douglas–Rachford | Strong duality fails without the CQ; 3-block ADMM can diverge | convex |
 
-Load [worked checks](references/worked-checks.md) when comparing a feasible witness with a relaxation or solver bound.
+Siblings, optional: `algebraic-geometry` (SOS, real algebraic geometry), `computational-complexity` (hardness of approximation), `math-research` (SAT/CP certificates for finite search), `extremal-and-probabilistic-combinatorics` (flag algebras), `discrete-geometry` (polytopes), `coding-theory` (Delsarte LP bounds), `rigorous-numerics` (interval verification).
+
+## Trust flags
+
+- `linprog`/`milp` (HiGHS), Gurobi, CPLEX, default SCIP: floating point, heuristic as a proof. HiGHS defaults: `primal_feasibility_tolerance` 1e-7, `mip_feasibility_tolerance` 1e-6, `mip_rel_gap` 1e-4. Gurobi defaults: `IntFeasTol` 1e-5, `MIPGap` 1e-4. Upgrade: rational dual check (LP), SoPlex `--solvemode=2` (default 1 = auto), QSopt_ex, SCIP 10 `exact/enable = TRUE` with `certificate/filename` and the VIPR checker.
+- CVXPY SDP: numerical. In CVXPY 1.9.4 the default SDP solver (SCS) returned `optimal` for a weakly infeasible SDP and `optimal` with value 5.6e-5 for an infimum 0 that is not attained (lab run, 2026-12-09). Upgrade: exact rounding (Peyrl–Parrilo), or a rigorous lower bound from an approximate dual plus an eigenvalue enclosure (Jansson et al. 2007).
+- CP-SAT `OPTIMAL` means \|objective − bound\| ≤ `absolute_gap_limit` (default 1e-4) or a set `relative_gap_limit` ([sat_parameters.proto](https://github.com/google/or-tools/blob/stable/ortools/sat/sat_parameters.proto)): a true optimum for integer objectives only. `FEASIBLE` is a witness; `INFEASIBLE` carries no checkable proof by default.
+- Global NLP solvers (BARON, Couenne, SCIP, Gurobi `NonConvex=2`): global within gap and feasibility tolerances, in floating point. Local NLP (IPOPT, `scipy.optimize.minimize`): `success` means a small first-order residual, saddles included; multistart is heuristic.
+- Lasserre hierarchy: each level is a valid bound (up to SDP numerics); equality is certified only by flat truncation and extracted minimizers.
+- PEP and PEPit: the numerical optimum is the worst case up to solver accuracy; a theorem needs the closed form verified by exact dual multipliers.
+- Bayesian optimization: regret bounds assume a GP prior or RKHS-norm bound that a fitted kernel does not certify; the output is a witness.
+
+## Load on demand
+
+- Load [lp-sdp-and-certificates.md](references/lp-sdp-and-certificates.md) when an LP or SDP value must become a proved bound: exact LP, rational duals, Slater failure, facial reduction, SOS rounding, solver choice.
+- Load [integer-and-combinatorial.md](references/integer-and-combinatorial.md) when modelling with integers, reading a MIP gap, distrusting big-M or tolerances, using Lagrangian relaxation, column generation or CP-SAT, or benchmarking solvers.
+- Load [nonconvex-and-global.md](references/nonconvex-and-global.md) when a global optimum, a polynomial minimum, a convergence guarantee for a local method, a benign-landscape claim or a black-box optimizer is at stake.
+- Load [convex-analysis-and-first-order.md](references/convex-analysis-and-first-order.md) when using conjugate duality, proving or bounding a first-order method's rate, running a PEP, or choosing step sizes for accelerated, proximal or splitting methods.

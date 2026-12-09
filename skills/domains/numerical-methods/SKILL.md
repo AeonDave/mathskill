@@ -1,6 +1,6 @@
 ---
 name: numerical-methods
-description: "Choose a numerical approximation, bound its error and decide whether the computation supplies a conjecture, a diagnostic or a certified inequality."
+description: "Choose a reliable floating-point method for approximation, quadrature, root finding or selected eigenvalues, analyse its rounding and truncation error, and decide how far its error estimate can be trusted."
 license: MIT
 metadata:
   author: AeonDave
@@ -9,13 +9,41 @@ metadata:
 
 # Numerical Methods
 
-## Turn an approximation into a defensible bound
+## Triage by problem shape
 
-- Identify input uncertainty, conditioning, truncation and floating-point effects separately. Estimate forward error against a reference and backward error by the smallest compatible input perturbation. Cancellation, subnormal values and overflow can defeat relative-error models. A computed residual can be tiny even when an ill-conditioned solution is far off.
-- For a continuous scalar root, maintain a sign-changing bracket with validated endpoint signs. Bisection contracts a known interval. Use Newton or secant proposals inside it when derivatives or slopes are reliable. Even-multiplicity zeros need another argument. For a fixed-point proof exhibit a nonempty complete invariant domain and a contraction constant strictly below one there.
-- For interpolation avoid the unstable monomial Vandermonde system when barycentric evaluation or piecewise splines fit. High-order equispaced interpolation may oscillate between samples. Least squares is an approximation to data, not interpolation. Integrate smooth pieces separately at known singularities or jumps; Gaussian quadrature, composite rules or adaptive subdivision need regularity appropriate to their error estimates.
-- For linear systems use factorizations or preconditioned iteration, checking residual and scale. For eigenpairs examine residuals and sensitivity, particularly for non-normal matrices. For ODE and PDE discretizations check method order, stiffness, solver tolerances and stability conditions together. Mesh convergence on a few refinements gives evidence for an asymptotic regime, not a proof of an error bound.
-- If an inequality decides a proof, use exact rational bounds or outward-rounded interval/ball arithmetic. A positive lower endpoint certifies positivity only when truncation and input errors are enclosed. An interval crossing zero leaves the sign undecided. Subdivide the domain or reformulate before increasing precision if dependency inflation is the cause. [Arb ball arithmetic](https://flintlib.org/doc/arb/index.html)
-- When a proof needs the integer k-th root, return an integer r and check r^k≤n<(r+1)^k using integer arithmetic. Casting to binary64 first can already identify distinct inputs, for example 2^53 and 2^53+1. For a time-dependent PDE test the stability limit of the actual spatial stencil and time step. A quadrature routine’s reported error or a machine-epsilon estimate alone is insufficient to certify a sign.
+Run while writing (2026-12-09): CPython 3.14, NumPy 2.5.1, SciPy 1.18.1, mpmath 1.3.0. Chebfun, Julia packages, MPSolve and HomotopyContinuation.jl: doc-verified only.
 
-Load [worked checks](references/worked-checks.md) when testing convergence, roundoff or root finding against a known case.
+| Shape | Machinery | Call or theorem | What the answer certifies, or the barrier | Load |
+|---|---|---|---|---|
+| Formula loses digits; long sum or dot product | Rewrites, compensated summation | `log1p`, `expm1`, `hypot`, `math.fsum`, Neumaier, Ogita–Rump–Oishi `Sum2`/`Dot2` | `fsum` correctly rounded; `Sum2` error ≤ u\|s\| + γ²_{n−1}Σ\|p_i\| (twice working precision) | fp |
+| Is the answer accurate? | Backward error × condition number | κ·u ≥ 1 means no correct digit in double | Precision reruns are heuristic | fp |
+| Smooth function on an interval | Chebyshev interpolation, barycentric formula | `Chebyshev.interpolate(f, n)`, Chebfun | Error ≤ 4M r^(−n)/(r−1) if analytic in the Bernstein ellipse; adaptive degree choice heuristic | approx |
+| Poles or branch points near the domain | AAA rational approximation | `scipy.interpolate.AAA` (SciPy ≥ 1.15) | Error known on the samples only; Froissart doublets | approx |
+| Best (minimax) approximation | Remez, equioscillation | Chebfun `minimax(f, n)` | n+2 alternation points; Chebyshev interpolant within 1+Λ_n | approx |
+| Definite integral | Gauss–Kronrod (QUADPACK), Clenshaw–Curtis, tanh-sinh | `quad(points=, weight=)`, `mpmath.quad` | `abserr` is an estimate, never a bound | approx |
+| Limit of a sequence or step size | Richardson, Wynn ε, Levin | `mpmath.richardson`, `shanks`, `levin` | Value plus observed order; wrong p makes it worse | approx |
+| Scalar root | Bracketing | `brentq`, `toms748` | Root in bracket if computed end signs are right | roots |
+| Polynomial roots | Companion eigenvalues; Aberth with inclusion radii | `numpy.roots`; MPSolve | Normwise backward stable; roots can be ill-conditioned (Wilkinson: about 10^13) | roots |
+| Nonlinear system, branch | Newton–Krylov, pseudo-arclength continuation, homotopy | `root(method='krylov')`, `newton_krylov` | Local; all isolated solutions need homotopy or `algebraic-geometry` | roots |
+| Few eigenpairs, large sparse | Implicitly restarted Lanczos/Arnoldi, LOBPCG | `eigsh`, `eigs`, `sigma=` shift-invert | Converged pairs, no completeness; multiplicities undercounted | roots |
+| Choosing and validating a method | Observed order, manufactured solutions, independent rerun | refinement table | Evidence of the asymptotic regime, not a proof | select |
+
+Siblings, optional: `rigorous-numerics` (enclosures, computer-assisted proofs), `experimental-mathematics` (high-precision evaluation for discovery), `linear-algebra` (dense and sparse linear algebra, certificates), `differential-equations` and `partial-differential-equations` (discretisations), `optimization`.
+
+## Trust flags
+
+- `scipy.integrate.quad` → `(y, abserr)`: `abserr` is a Kronrod–Gauss difference, heuristic, and silence certifies nothing: a peak of width 10^−3 on [0, 10] returns `(0.0, 0.0)` with no warning. Upgrade: breakpoints bracketing each feature, a second algorithm, or `acb.integral` (`rigorous-numerics`). `mpmath.quad(..., error=True)` is equally heuristic.
+- `brentq`/`toms748`/`bisect`: proved for continuous f only if the computed signs at the ends are correct; `xtol`, `rtol` bound the bracket, not \|f\|. `newton` raises `RuntimeError` on a cycle; `fsolve` only warns and returns the last iterate: require `ier == 1` with `full_output=True`.
+- `numpy.roots`: companion-matrix eigenvalues, backward stable normwise, not componentwise; no multiplicities. Rounding big integer coefficients to binary64 already moves Wilkinson's roots by 0.09. Upgrade: MPSolve inclusion radii or python-flint isolation.
+- `eigsh`/`eigs`: residual-converged Ritz pairs (`tol=0` = machine precision); `which='SM'` may not converge. Upgrade: residual bounds plus a Sylvester inertia count for completeness (`linear-algebra`).
+- `AAA`: trust only poles near the samples with non-negligible residue; refit on a second sample set.
+- Agreement across two precisions, two meshes or two libraries is heuristic. When a sign, an inequality or an existence claim depends on the number, switch to `rigorous-numerics`.
+- Version traps: CPython ≥ 3.12 `sum()` of floats is compensated; SciPy 1.15 removed `quadrature`/`romberg`; SciPy 1.14 removed `simps`/`trapz`/`cumtrapz`. Bitwise results differ across BLAS builds, thread counts and FMA contraction.
+
+## Load on demand
+
+- Load [floating-point-and-error-analysis.md](references/floating-point-and-error-analysis.md) when digits are lost, a sum or dot product is inaccurate, a bound in units of u is needed, or results differ across precisions or machines.
+- Load [approximation-and-quadrature.md](references/approximation-and-quadrature.md) when approximating a function, computing an integral, or accelerating a slowly convergent sequence.
+- Load [nonlinear-equations-and-eigenproblems.md](references/nonlinear-equations-and-eigenproblems.md) when finding roots of a function, a polynomial or a system, or computing selected eigenvalues of a large matrix.
+- Load [method-selection-and-validation.md](references/method-selection-and-validation.md) when choosing a library or method, designing or reporting a convergence study, or validating a library result independently.
+- Load [worked-checks.md](references/worked-checks.md) for runnable checks that refute common shortcuts (float integer roots, residual versus error, periodic trapezoid).
