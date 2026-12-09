@@ -40,7 +40,7 @@ Siblings, optional: `math-research` (SAT/CP/LP/interval choice for finite search
 
 ## Load on demand
 
-- Load [choosing-a-system.md](references/choosing-a-system.md) when deciding which system is strongest for a task, what is free versus commercial, or whether OSCAR, FLINT, FriCAS, polymake or a tensor package beats Sage.
+- Load [choosing-a-system.md](references/choosing-a-system.md) when deciding which system is strongest for a task, what is free versus commercial, whether OSCAR, FLINT, FriCAS, polymake or a tensor package beats Sage, or when evaluating Jacobian as a typed exact-operation backend (§"Jacobian").
 - Load [running-and-scripting.md](references/running-and-scripting.md) when running a system non-interactively, setting memory, parallelism, seeds, timeouts, saving results, avoiding Sage preparser or SymPy traps, or moving data between systems.
 - Load [trust-model.md](references/trust-model.md) when classifying an output as proved, conditional, probabilistic or heuristic, setting proof flags, handling zero-testing or suspected bugs, or writing a computation receipt.
 - Load [big-computations.md](references/big-computations.md) when an exact computation is too large: modular/p-adic methods, rational reconstruction, CRT bounds, sparse linear algebra, certificates for linear algebra, time estimates and checkpointing.

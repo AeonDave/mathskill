@@ -58,6 +58,47 @@ Expected: `26 True`. The interval test, not shortness, accepts the candidate. Wi
 | Noisy common multiples | Specify whether there is an exact multiple N and a lower bound for its divisor. In the partial approximate-GCD model, [Cohn–Heninger (2011)](https://arxiv.org/abs/1108.2714) distinguish a one-variable bound from a multivariate improvement conditional on independent relations: for a divisor of size N^β the tolerated error grows from N^(β²) to N^(β^((m+1)/m)) with m noisy samples (abstract). Without an exact multiple, do not quote that partial-ACD bound. Check each remainder against its original interval and the divisor against its size constraint. |
 | NTRU-style short pairs | For the convention h = g/f mod q in a quotient ring R, a candidate pair (a,b) must satisfy b = ha in R/qR and the stated coefficient/norm restrictions. Multiplication by a common ring unit preserves the modular relation; in a negacyclic coefficient norm, multiplication by x is a signed rotation and preserves length. A short relation is not proof of the originally sampled pair. [Overstretched NTRU analysis (2018)](https://eprint.iacr.org/2018/630) concerns special large-modulus parameters, not all NTRU instances; [Ducas–van Woerden (2021)](https://eprint.iacr.org/2021/999) place the onset for ternary secrets at q≈0.004·n^2.484, a heuristic estimate backed by experiments. |
 
+## Hidden subset sum problem (HSSP)
+
+**Problem.** Given m public values s_j = Σᵢ xⱼᵢ αᵢ mod M (j = 1,…,m), where the n weights α₁,…,αₙ ∈ Z/MZ and the m×n binary matrix X = (xⱼᵢ) ∈ {0,1}^{m×n} are both unknown, recover X (and then α). The classical subset sum fixes the weights and hides only X; here both are hidden.
+
+**Nguyen–Stern orthogonal-lattice attack** ([Nguyen–Stern, Crypto 1999, §4](https://doi.org/10.1007/3-540-48405-1_3)). Two steps:
+
+1. Build the modular lattice L⊥ = {v ∈ Zᵐ : ⟨v, s⟩ ≡ 0 mod M}. Represent it as the rows of the (m+1)×(m+1) matrix [Iₘ | s; 0 | M] and reduce with LLL. Short rows whose last coordinate is 0 mod M lie in ker(X^T) over Z when M is large enough that no short vector accidentally satisfies ⟨v, s⟩ ≡ 0 mod M via wraparound.
+2. Compute the integer kernel of the orthogonal vectors found in step 1. This kernel is the column space of X, an n-dimensional sublattice of Zᵐ with entries in {0,1}. Reduce it with BKZ to recover the binary column vectors. The required block size grows with n; for large n this step takes time exponential in n.
+
+**Parameter regime.** The attack requires M ≫ n^{n/2} (heuristically, M prime of about n² bits suffices) and m ≥ 2n samples. When it succeeds, the weights α are recovered by solving s = Xα mod M.
+
+**Polynomial-time improvement.** [Coron–Gini, Crypto 2020](https://doi.org/10.1007/978-3-030-56880-1_1) replace step 2: instead of BKZ, a multivariate technique recovers the short lattice vectors in heuristic polynomial time, reaching n ≈ 250 in a few hours. [Coron–Gini, Mathematical Cryptology 1(2), 2021](https://journals.flvc.org/mathcryptology/article/view/130558) give a provably polynomial-time variant using statistical learning (FastICA).
+
+**Cost.** Step 1 is O(m² log M) via LLL. The original step 2 needs BKZ with block size growing with n (exponential). The Coron–Gini multivariate step is polynomial but with a large constant. For n ≤ 50 the original BKZ approach is practical.
+
+Self-checking example (Sage 10.10, seed 2; runs in seconds):
+
+```sage
+from sage.all import *
+set_random_seed(2)
+nn, m, M = 3, 15, next_prime(2**80)
+alpha = [ZZ.random_element(1, M) for _ in range(nn)]
+X = matrix(ZZ, m, nn, [randint(0,1) for _ in range(m*nn)])
+s = vector(ZZ, [(X[j]*vector(alpha)) % M for j in range(m)])
+L = block_matrix([[identity_matrix(m), matrix(ZZ,m,1,list(s))],
+                   [zero_matrix(1,m), matrix(ZZ,1,1,[M])]])
+orth = [vector(ZZ,r[:m]) for r in L.LLL()
+        if r[-1]%M==0 and vector(ZZ,r[:m])!=0 and X.T*vector(ZZ,r[:m])==0]
+V = matrix(ZZ, orth)
+K = V.right_kernel().basis_matrix().BKZ(block_size=nn+2)
+cols = set(tuple(X.column(i)) for i in range(nn))
+rec = set()
+for row in K:
+    fnz = next((x for x in row if x!=0),1)
+    t = tuple(row if fnz>0 else -row)
+    if t in cols: rec.add(t)
+assert rec == cols
+```
+
+Expected: assertion passes; all 3 binary columns recovered. `nn` is used in place of `n` to avoid Sage's symbolic variable. The example uses a toy 80-bit prime; in a real attack M has about n² ≈ 10⁴ bits and m ≈ 2n.
+
 ## Low-density subset sum: do not certify a decoder with a density
 
 For positive weights use density n/log₂(max aᵢ), not the target's bit length. [Coster, Joux, LaMacchia, Odlyzko, Schnorr and Stern (1992)](https://experts.umn.edu/en/publications/improved-low-density-subset-sum-algorithms) improve the earlier 0.6463… threshold to 0.9408… for **almost all** instances in their random model **given a shortest-vector oracle**. Neither “every instance below 0.9408” nor “polynomial-time LLL finds it” follows. Check the binary entries and their exact dot product; finding one subset does not certify uniqueness.

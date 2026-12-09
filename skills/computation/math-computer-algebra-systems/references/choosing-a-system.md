@@ -47,3 +47,26 @@ A function's presence in a manual does not mean it finishes on your input. Befor
 3. Treat an unevaluated result, `fail`, or a silently returned input as "this system did not do it", not as a mathematical negative.
 4. Confirm the trust class of the default call (`trust-model`) and whether a flag upgrades it.
 5. Prefer the system whose answer comes with a certificate (`big-computations`, `trust-model`) over the one that is fastest.
+
+## Jacobian: optional exact-operation backend
+
+[Jacobian](https://github.com/morluto/jacobian) (MIT, v0.23.0, 2026-12-02) is a typed catalog of 1791 atomic mathematical operations with explicit result status. It wraps SymPy, NetworkX, Z3, python-flint, cypari and pplpy under a uniform CLI and Python API. Install: `pip install jacobian` (CPython 3.12–3.13, glibc Linux tested; on Windows pplpy may fail to build). CLI: `jacobian catalog` (full JSON), `jacobian inspect <operation_id>`, `jacobian run <operation_id> --json '{...}'`.
+
+**Discovery → inspect → run flow.** There is no `search` or `find` subcommand. Pipe `jacobian catalog` through `jq` or Python to grep `operation_id` fields, then `jacobian inspect <id>` for the schema and examples, then `jacobian run`.
+
+**Result status semantics.** Each operation returns a `status` field (or typed `verdict`). The catalog uses over 100 distinct status values including `EXACT`, `INCOMPLETE`, `UNKNOWN`, `CERTIFIED`, `CERTIFIED_OPTIMUM`, `EXHAUSTED_UP_TO_BOUND`, `PRECISION_INSUFFICIENT`, among others. `INCOMPLETE` means the computation did not finish within the declared budget; `UNKNOWN` means the tool could not decide. **Neither constitutes a proof or a refutation.** Treat `EXACT` and `CERTIFIED` as proved; everything else as a lead requiring independent verification.
+
+**Two-sided certificate checkers.** Several `.check` operations verify claims from both sides. Example: `graph.coloring.chromatic_number.check` takes a claimed χ, a proper k-coloring (upper witness) and nonnegative rational vertex weights whose sum on every independent set is ≤ 1 (fractional-clique lower witness). It replays all 2^n subsets inside an admission envelope of ≤ 20 vertices and returns `ACCEPTED` or a deterministic `REJECTED` with a witness (blocking edge, overweight independent set). The check is exact and read-only.
+
+**Platform limits.** The chromatic-number checker admits graphs with at most 20 vertices (the 2^n replay). The compute variant (`graph.invariant.chromatic_number.compute`) handles up to 12,256 vertices but uses bounded Z3 decisions with a wall-clock budget (default 5 s, max 120 s) and may return `UNKNOWN` with partial bounds.
+
+Verified in the lab (2026-12-09, Jacobian 0.23.0 via `uvx --python 3.12 --from jacobian`):
+
+```bash
+jacobianrun integer.compute.extended_gcd --json '{"left":"84","right":"30"}'
+# {"operation_id": "integer.compute.extended_gcd",
+#  "output": {"gcd": "6", "left_coefficient": "-1", "right_coefficient": "3"},
+#  "runtime_ms": 0}
+```
+
+Result: gcd(84,30) = 6, coefficients −1·84 + 3·30 = 6. Scaling to research sizes: the integer and polynomial operations handle arbitrary-precision inputs via python-flint; graph operations are bounded by vertex/edge caps in each operation's schema (inspect to check).

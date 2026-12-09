@@ -25,6 +25,7 @@ Probed 2026-12-09. Query syntax and JSON endpoints for OEIS, LMFDB, arXiv, zbMAT
 - **Signs and transforms**: search the absolute values, the sequence with leading terms dropped, first differences, and the sequence divided by an obvious factor (n!, 2ⁿ).
 - **Superseeker** ([email servers page](https://oeis.org/ol.html)): an email server that, beyond lookup, "will also apply a large number of algorithms" to explain a sequence; send a message without subject containing a line `lookup 1 3 5 7 …`; one request per user per hour. Reply time and current operation are not stated: treat it as optional, and run your own guessers (`guessing-sequences.md`) first.
 - **Formulas in entries** come with an author and date. A formula signed by a contributor without a reference or proof is an observation. Example: the Apéry numbers entry [A005259](https://oeis.org/A005259) carries a 2026 comment claiming a congruence conjectured by Z.-W. Sun "holds for all n"; read such comments as claims to verify.
+- **API pacing and paging** (confirmed 2026-12-09). JSON: `https://oeis.org/search?q=1,1,2,3,5&fmt=json&start=0`; also `fmt=text`. Default page size 10; set `n=` for more (tested to 30). `robots.txt` sets `Crawl-Delay: 10` seconds (all user agents). Anonymous paging cap: `start` values beyond 100 return HTTP 403 ("Sign in to see search results past the first 100"), so at most 110 results are reachable without an account. A query matching too many entries (e.g. `q=prime`) returns JSON `null` (HTTP 200, body `null`, 4 bytes). Term search matches the DATA line only; `#42` searches 42 as a word across all fields. No official rate-limit header is returned; respect the 10-second crawl delay.
 
 ## LMFDB coverage and reliability
 
@@ -32,6 +33,26 @@ Each collection has `…/Completeness` and `…/Reliability` pages; read both be
 - Elliptic curves over Q ([completeness](https://www.lmfdb.org/EllipticCurve/Q/Completeness), 2026-12-09): all curves of conductor < 500,000, all with 7-smooth conductor, all of prime conductor ≤ 3·10⁸; in total 3,824,372 curves in 2,917,287 isogeny classes, conductor ≤ 299,996,953. "Not found with conductor 10⁶" is therefore no evidence of non-existence outside those families.
 - Reliability ([page](https://www.lmfdb.org/EllipticCurve/Q/Reliability)): analytic rank rigorous for r_an ≤ 3 and N ≤ 500,000; a listed r_an = 4 only means r_an ∈ {2, 4}; heights, regulator, real period and special value are approximate with unguaranteed precision; analytic Sha is exact for rank 0 and rounded from approximations for positive rank (and equals the true order only under BSD).
 - Searching by data (a_p values, L-function zeros, Hecke eigenvalues) is the LMFDB analogue of an OEIS lookup; match the normalisation (analytic vs arithmetic, s ↔ 1−s or k−s).
+
+## LMFDB SQL access (MCP endpoint and Postgres mirror)
+
+The paginated LMFDB REST API cannot join tables or compute aggregate statistics. Two read-only SQL interfaces give full SELECT access to the same underlying data.
+
+**Remote MCP endpoint** ([github.com/AndrewVSutherland/lmfdb-mcp](https://github.com/AndrewVSutherland/lmfdb-mcp)): `https://mcp.lmfdb.org/mcp`, no authentication. Tools: `overview`, `list_tables`, `describe_table`, `search_knowls`, `sample_rows`, `run_sql` (argument key `sql`; `query` is rejected), `count_rows`, `table_stats`, `export_query` (returns a short-lived download URL). Row cap: 100,000 per query; default LIMIT 100 when none is specified. Protocol: JSON-RPC `tools/call` over HTTP POST; require `Accept: application/json, text/event-stream`. Verified 2026-12-09:
+
+```bash
+curl -sL -X POST \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_sql","arguments":{"sql":"SELECT lmfdb_label, rank, torsion_structure FROM ec_curvedata WHERE conductor = 11 ORDER BY lmfdb_label LIMIT 5"}}}' \
+  https://mcp.lmfdb.org/mcp
+```
+
+Returned 3 rows: `11.a1` (rank 0, torsion []), `11.a2` (rank 0, torsion [5]), `11.a3` (rank 0, torsion [5]). Server reported LMFDB 1.28.1.
+
+**Public Postgres mirror** (credentials from the [lmfdb-mcp README](https://github.com/AndrewVSutherland/lmfdb-mcp#architecture)): host `devmirror.lmfdb.xyz`, port 5432, database `lmfdb`, user `lmfdb`, password `lmfdb`. Connect with `psql -h devmirror.lmfdb.xyz -U lmfdb lmfdb` or any Postgres client. The same 100,000-row cap applies when queried through the MCP server; direct psql has no stated cap.
+
+**Trust note.** The mirror can lag the production LMFDB; record the query, table name and date with every result. Each collection's `Completeness` and `Reliability` pages govern what absence or a displayed value certifies (see the section above). No licence file exists in the MCP repository (checked 2026-12-09): use the endpoint, copy no code.
 
 ## Other resources by task
 

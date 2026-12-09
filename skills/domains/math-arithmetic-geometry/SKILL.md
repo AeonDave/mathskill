@@ -40,3 +40,5 @@ Siblings, optional: `math-number-theory` (Diophantine triage, Thue and Mordell e
 - Load [modular-forms-l-functions.md](references/modular-forms-l-functions.md) for spaces of modular forms, eta quotients, half-integral weight, Sturm proofs, L-function rigour, modularity, the modular method, Sato–Tate, or Galois images.
 - Load [rational-points-curves.md](references/rational-points-curves.md) when the rational points of a curve of genus ≥ 2 must be determined or bounded, or when a question involves modular curves, Serre uniformity or Program B.
 - Load [higher-dimensional-heights.md](references/higher-dimensional-heights.md) for local-global principles, Brauer–Manin, Manin–Peyre counts, Bombieri–Lang and uniformity, heights, endomorphisms of abelian varieties, or zeta functions over finite fields.
+
+For LMFDB SQL queries (joins, statistics, bulk export) beyond the paginated REST API, see `math-experimental`, reference `databases-and-lookup.md` §"LMFDB SQL access".
