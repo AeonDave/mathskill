@@ -132,7 +132,7 @@ stim tracks the inverse tableau and analysed a distance-100 surface-code circuit
 |---|---|---|
 | Endianness | Qiskit prints qubit 0 rightmost; Cirq and `np.kron(q0, q1, ...)` put qubit 0 leftmost; QPE/QFT outputs read reversed | Fix the convention in one helper; test with X on qubit 0 |
 | Missing qubits | Cirq state vector shorter than expected | Pass `qubit_order` |
-| Global phase | `==` fails on equivalent gates (RZ(π) vs Z; Qiskit `Operator ==` is exact) | Compare up to phase; but keep phases of gates you will control |
+| Global phase | `==` fails on equivalent gates (RZ(π) vs Z; Qiskit `Operator ==` compares matrix entries within its default tolerance, rtol 10⁻⁵, global phase included) | Compare up to phase; but keep phases of gates you will control |
 | QFT sign | Off by conjugation against `numpy.fft.fft` | QFT ↔ √N·`ifft` |
 | Measurement basis | Expectation of X or Y read from Z-basis counts | Rotate before measuring: H for X; S† then H for Y (checked: \|+i⟩ → \|0⟩ in Qiskit); Pauli-string order follows the library's endianness |
 | Shot noise read as signal | Sampled frequencies differ from probabilities by ~1/√shots | Use exact `Statevector` probabilities for verification, shots only for hardware-like data |
