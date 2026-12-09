@@ -21,8 +21,22 @@ Start with the claim that the next decision depends on. Spend the first check wh
 
 If two approaches have stalled at the same inference, write down the shared premise. Choose a test whose two outcomes lead to different actions. A toy case may falsify that premise, a reference may supply the missing hypothesis, or a new representation may reveal why previous attempts failed. Carry out the cheapest decisive check available. Resume a discarded route when its recorded obstruction has changed.
 
-Load [finding and checking a source](references/source-check.md) when a theorem, formula, or claim of novelty will change the conclusion.
+- Load [finding and checking a source](references/source-check.md) when a theorem, formula, database entry or claim of novelty will change the conclusion. It gives tested query endpoints for the literature, sequence, formal-library and problem-list services, and the protocol for "is this already known?".
+- Load [proof failure modes](references/proof-failure-modes.md) before a written proof is accepted, reused or reported, above all one produced by a model, and whenever a result would settle a known open problem.
 
 ## Leave a usable handoff
 
 Record the strongest surviving statement, who or what supplied it, and where its support can be inspected. For a failed route keep the first invalid step and the condition that would make it worth reopening. State which decision changed and the next unresolved question. If a necessary premise is unavailable, state the conditional result and continue with any consequence independent of that premise.
+
+Label every claim in a handoff. A conclusion inherits undischarged hypotheses; a numerical or heuristic link cannot establish a theorem.
+
+| Status | What must accompany it |
+|---|---|
+| proved in text | The complete argument, a locator for each cited result that was opened, and which failure-mode tests it passed. |
+| formally verified | Declaration name, toolchain, printed axioms, and a separate check that the formal statement is the intended one. |
+| computer-verified with certificate | The saved witness or proof file, an independent checker, the exact instance, and the coverage argument for any exclusion. |
+| conditional on H | H stated precisely: which conjecture, for which objects, or which unproved lemma. |
+| heuristic | The model or non-rigorous step, and where that model is known to fail. |
+| numerical evidence up to N | Range, precision and method. No statement beyond N. |
+| conjecture | The proposed statement, with any evidence labelled separately. |
+| claimed, unverified | The reported result and the unresolved check, e.g. a solver answer without a certificate or an unaudited proof. |
