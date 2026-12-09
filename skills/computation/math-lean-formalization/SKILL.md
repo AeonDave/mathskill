@@ -34,7 +34,7 @@ Siblings, optional: `math-proof-solo`, `math-proof-siege` (informal proofs), `ma
 - `decide`, `decide +kernel`, `omega`, `norm_num`, `ring`, `simp` and the rest of the automation map: kernel-checked.
 - `exact?`/`apply?`/`simp?`: the `Try this` line is a proof only once accepted in place. Loogle, LeanSearch, Lean Finder, premise search: heuristic retrieval over their own mathlib snapshot; upgrade with `#check`.
 - `lean_verify` (lean-lsp-mcp): `#print axioms` on a scratch copy plus a regex scan of that one file, not its imports; a quick gate, not the exit gate. `lean_minimal_hypotheses` "removable" is evidence; "load-bearing" may only mean the proof names the binder.
-- LeanSage `by sage`: oracle mode closes the goal with `sorry` (`sorryAx`, not a proof); only witness mode on existential goals yields a Lean proof ([README](https://github.com/oOo0oOo/LeanSage), commit 0beba03, 2026-12).
+- LeanSage `by sage`: oracle mode closes the goal with `sorry` (`sorryAx`, not a proof); only witness mode on existential goals yields a Lean proof ([README](https://github.com/oOo0oOo/LeanSage), commit 0beba03, 2026-10-09).
 - `plausible`: a counterexample refutes; silence proves nothing.
 - Local `notation`, `macro_rules`, instances and `set_option` change meaning without any axiom. Upgrade: `lake comparator` against a challenge written in a trusted environment.
 - AI-prover output and benchmark scores: heuristic until the gates pass on the exact statement; miniF2F-v2 found discrepancies in more than half of miniF2F (arXiv 2511.03108, 2025).

@@ -122,7 +122,7 @@ Run on every new `def`, `structure`, `class` or `instance` before proving anythi
 | Agreement with mathlib | `example : ∀ x, IsFoo x ↔ Mathlib.foo x := ...` | Disagreement: wrong definition. Success: a duplicate; use mathlib's |
 | Specialisation | Instantiate the main theorem at a known case: `example : <known fact> := thm ...` | The general statement does not specialise to what it should |
 | Degenerate inputs | `n = 0`, empty set, trivial group, zero ring, characteristic 2 | A junk value making something hold for the wrong reason |
-| Instance diamond | `example : (inst₁ : C T) = inst₂ := rfl`, then `by with_reducible_and_instances rfl` | Not defeq: two incompatible structures. Defeq only by `rfl`: `simp`/`rw` may fail on visibly equal terms |
+| Instance diamond | `example : (inst₁ : C T) = inst₂ := rfl`, then `by with_reducible_and_instances rfl` | Not defeq: two incompatible structures. Defeq only at default transparency: `rw`/`simp` match at instance transparency and fail on visibly equal terms (second witness below) |
 | Name against strength | Read `#check @foo_iff`, `@foo_eq`, `@foo_unique` | `_iff` proving one direction, `_eq` proving `≤`, `_unique` without uniqueness: the name overclaims |
 | Unexercised `Prop` | A predicate or hypothesis structure with no nontrivial witness | Try to prove it unsatisfiable or always true |
 
@@ -134,11 +134,34 @@ example : MyPrime 7 := fun d hd => (Nat.prime_seven).eq_one_or_self_of_dvd d hd
 example : MyPrime 1 := fun _ hd => Or.inl (Nat.dvd_one.mp hd)    -- 1 is not prime
 example : ¬ ∀ n, MyPrime n ↔ n.Prime :=
   fun h => Nat.not_prime_one ((h 1).mp fun _ hd => Or.inl (Nat.dvd_one.mp hd))
+example (n : ℕ) (h : n.Prime) : MyPrime n := fun d hd => h.eq_one_or_self_of_dvd d hd
 example : (AddMonoidWithOne.toNatCast : NatCast ℤ) = instNatCastInt := by
   with_reducible_and_instances rfl
 ```
 
-All five compiled. A theorem `myPrime_iff (h : n.Prime) : MyPrime n` would also compile: only reading the name against `#check` catches that it proves one direction. Agreement by `rfl` shows equal values, not equal computational behaviour: a `def` run by `decide` or `#eval` can still be slow or stuck.
+All six compiled. The fifth line is what a one-directional `myPrime_iff (h : n.Prime) : MyPrime n` proves: only reading the name against `#check` catches it. Agreement by `rfl` shows equal values, not equal computational behaviour: a `def` run by `decide` or `#eval` can still be slow or stuck.
+
+Second witness (lab), a diamond whose sides are defeq only at default transparency; the `text` block is the real output:
+
+```lean
+class Ctx (α : Type) where val : α
+instance instCtx : Ctx ℕ := ⟨1⟩
+set_option warn.classDefReducibility false in
+def myCtx : Ctx ℕ := ⟨1⟩                     -- semireducible, like the slow path of a real diamond
+set_option linter.unreachableTactic false
+set_option linter.unusedTactic false
+example : myCtx = (instCtx : Ctx ℕ) := rfl
+example : myCtx = (instCtx : Ctx ℕ) := by
+  first | with_reducible_and_instances rfl | trace "not defeq at instance transparency"; rfl
+example (h : myCtx.val = 1) : (instCtx : Ctx ℕ).val = 1 := by
+  first | rw [h] | trace "rw [h] fails"; exact h
+```
+
+```text
+not defeq at instance transparency
+rw [h] fails
+```
+
 
 ## Back-translation protocol
 

@@ -14,7 +14,7 @@
 
 Read `removable` as a finding: either the statement carries a hypothesis it does not need (state the stronger result) or the proof never touched what the informal argument needs (suspect a misformalized or vacuous statement; `statement-fidelity.md`).
 
-Rate limits are client-side in `config.py` at that commit: Loogle 3 requests per 30 s, Lean Finder 10, premise search 6, LeanSearch 90 (the README still says most tools 3 per 30 s). Avoid the Loogle limit with `--loogle-local` or `LEAN_LOOGLE_LOCAL=true`: Linux or macOS (WSL on Windows), a built mathlib project, and memory (the README measured about 13 GiB peak RSS for the first index, 7 GiB warm). `LEAN_LOOGLE_LOCAL_ONLY=true` refuses the remote fallback; `LOOGLE_URL` or `LEAN_HAMMER_URL` pointing at a self-hosted instance skips the limit.
+Rate limits are client-side in `config.py` at that commit: Loogle 3 requests per 30 s, Lean Finder 10, premise search 6, LeanSearch 90 (docs/tools.md still says most tools 3 per 30 s). Avoid the Loogle limit with `--loogle-local` or `LEAN_LOOGLE_LOCAL=true`: Linux or macOS (WSL on Windows), a built mathlib project, and memory (the README measured about 13 GiB peak RSS for the first index, 7 GiB warm). `LEAN_LOOGLE_LOCAL_ONLY=true` refuses the remote fallback; `LOOGLE_URL` or `LEAN_HAMMER_URL` pointing at a self-hosted instance skips the limit.
 
 ## How it changes the loop
 
