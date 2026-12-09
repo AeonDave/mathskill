@@ -20,7 +20,7 @@ class SkillExportTests(unittest.TestCase):
 
     def test_a_skill_can_ship_several_helpers(self):
         self.assertEqual(exporter.helper_files("math-research-paper"), ("tex_build.py", "bib_check.py"))
-        self.assertEqual(exporter.helper_files("math-tools"), ("math_calculator.py",))
+        self.assertEqual(exporter.helper_files("math-proof-siege"), ("proof_archive.py",))
         self.assertEqual(exporter.helper_files("math-number-theory"), ())
         with tempfile.TemporaryDirectory() as work:
             destination = Path(work) / "export"
@@ -48,13 +48,13 @@ class SkillExportTests(unittest.TestCase):
     def test_copy_failure_leaves_no_export_or_staging_files(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / "source"
-            for name in ("ordinary", "math-tools"):
+            for name in ("ordinary", "math-proof-siege"):
                 skill = root / "skills" / "unit" / name
                 skill.mkdir(parents=True)
                 (skill / "SKILL.md").write_text(name, encoding="utf-8")
                 (skill / "LICENSE").write_text("MIT", encoding="utf-8")
             with self.assertRaises(FileNotFoundError):
-                exporter.export(Path(work) / "result", ["ordinary", "math-tools"], root)
+                exporter.export(Path(work) / "result", ["ordinary", "math-proof-siege"], root)
             self.assertEqual([item.name for item in Path(work).iterdir()], ["source"])
 
     def test_publish_refuses_even_an_empty_existing_directory(self):

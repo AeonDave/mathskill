@@ -36,22 +36,22 @@ class SkillInstallTests(unittest.TestCase):
         subprocess.run([sys.executable, "-I", helper, "--help"], cwd=self.work, check=True, capture_output=True)
         edited = self.destination / "math-proof-siege/SKILL.md"
         edited.write_text("local changes", encoding="utf-8")
-        rejected = self.run_install("--skills", "math-tools", "math-proof-siege", check=False)
+        rejected = self.run_install("--skills", "math-research-paper", "math-proof-siege", check=False)
         self.assertNotEqual(rejected.returncode, 0)
-        self.assertFalse((self.destination / "math-tools").exists())
+        self.assertFalse((self.destination / "math-research-paper").exists())
         self.assertEqual(edited.read_text(), "local changes")
         self.assertEqual((other / "notes").read_text(), "keep")
 
     def test_archives_match_export_and_are_idempotent(self):
         for extension in ("zip", "skill"):
             with self.subTest(extension=extension):
-                args = ("--skills", "computation/math-tools", "--format", extension, "--layout", "group")
+                args = ("--skills", "solving/math-proof-siege", "--format", extension, "--layout", "group")
                 self.run_install(*args)
-                archive = self.destination / f"computation/math-tools.{extension}"
+                archive = self.destination / f"solving/math-proof-siege.{extension}"
                 with ZipFile(archive) as data:
-                    self.assertEqual(data.read("math-tools/script/math_calculator.py"),
-                                     (ROOT / "script/math_calculator.py").read_bytes())
-                    self.assertEqual(data.read("math-tools/LICENSE"), (ROOT / "LICENSE").read_bytes())
+                    self.assertEqual(data.read("math-proof-siege/script/proof_archive.py"),
+                                     (ROOT / "script/proof_archive.py").read_bytes())
+                    self.assertEqual(data.read("math-proof-siege/LICENSE"), (ROOT / "LICENSE").read_bytes())
                 self.assertIn("already current 1", self.run_install(*args).stdout)
 
     def test_group_link_cannot_redirect_installation(self):

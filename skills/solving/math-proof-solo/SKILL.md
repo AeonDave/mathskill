@@ -22,7 +22,7 @@ Put the exact statement above the work: domains, quantifier order, conventions, 
 ## Trust flags
 
 - A cited theorem is a dependency until its statement is opened and its hypotheses are checked at the point of use. A citation from memory counts as "claimed, unverified" (`math-research-conduct` source check).
-- `simplify(...) == 0` proves an identity on a generic domain. `False` or an unsimplified result proves nothing. Floats prove nothing (`math-tools`, `math-rigorous-numerics`).
+- `simplify(...) == 0` proves an identity on a generic domain. `False` or an unsimplified result proves nothing. Floats prove nothing (`math-computer-algebra-systems` trust model, `math-rigorous-numerics`).
 - A Z3 `unsat` is a decision trusted to the implementation, with no certificate. The encoding is part of the claim: SMT-LIB division by zero is an arbitrary value. A Lean proof certifies its formal statement under `#print axioms`; check that the statement is the intended one (`math-lean-formalization`).
 - Agreement of a second model, or a second pass in the same context, is self-review, not verification. For independent review use `math-proof-siege`.
 

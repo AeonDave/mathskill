@@ -46,7 +46,7 @@ assert 89.99 < L2 < 90.0 and exp(L2) > 10**39
 
 | Tool | Returns | What it certifies | Upgrade |
 |---|---|---|---|
-| CAS identity (`simplify(lhs - rhs) == 0`) | Exact zero | The identity where both sides are defined. Generic simplification may drop excluded points (`math-tools` trust flags) | Expand to a polynomial identity; state the excluded set |
+| CAS identity (`simplify(lhs - rhs) == 0`) | Exact zero | The identity where both sides are defined. Generic simplification may drop excluded points (`math-computer-algebra-systems` trust model) | Expand to a polynomial identity; state the excluded set |
 | Z3 on nonlinear real arithmetic | `unsat` for the negation | A decision trusted to Z3's implementation, with no checkable certificate | An exact SOS identity; Lean `nlinarith` |
 | SAT solver on a finite case split | UNSAT with a DRAT proof | Checked by `drat-trim` for that encoding only | Prove that the encoding is faithful and the case split covers everything |
 | Lean 4 + mathlib | A kernel-checked proof | The formal statement, under the printed axioms | Have someone other than the prover write the statement; `math-lean-formalization` |

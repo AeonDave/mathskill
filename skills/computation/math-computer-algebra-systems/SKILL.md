@@ -23,7 +23,7 @@ compatibility: "Recipes were run on SageMath 10.10, PARI/GP 2.17.4, GAP 4.15.1, 
 | Pipeline across systems | Sage interfaces, text files | `libgap`, `pari()`, `singular()`, `macaulay2()` | Formats differ (`x2` vs `x^2`); round-trip once and compare | running |
 | Batch job, cluster, CI | Non-interactive invocation | per-system table | Several systems exit 0 after an error | running |
 
-Siblings, optional: `math-research` (SAT/CP/LP/interval choice for finite search), `math-tools` (SymPy calculator), `math-rigorous-numerics`, `math-experimental`, `math-lean-formalization`. Field-specific calls live in `math-algebraic-number-theory`, `math-arithmetic-geometry`, `math-group-theory`, `math-algebraic-geometry`, `math-combinatorics`, `math-graph-theory`.
+Siblings, optional: `math-research` (SAT/CP/LP/interval choice for finite search), `math-rigorous-numerics`, `math-experimental`, `math-lean-formalization`. Field-specific calls live in `math-algebraic-number-theory`, `math-arithmetic-geometry`, `math-group-theory`, `math-algebraic-geometry`, `math-combinatorics`, `math-graph-theory`.
 
 ## Trust flags
 

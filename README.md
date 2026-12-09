@@ -117,7 +117,6 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`math-experimental`](skills/computation/math-experimental/SKILL.md) | Compute to trusted digits, find integer relations, guess recurrences, use mathematical databases |
 | [`math-rigorous-numerics`](skills/computation/math-rigorous-numerics/SKILL.md) | Interval and ball arithmetic, validated solvers, the structure of computer-assisted proofs |
 | [`math-lean-formalization`](skills/computation/math-lean-formalization/SKILL.md) | Formalize in Lean 4 with mathlib; audit statement fidelity, compilation and axioms |
-| [`math-tools`](skills/computation/math-tools/SKILL.md) | Run a quick exact calculation through a JSON SymPy calculator |
 | [`math-research-paper`](skills/writing/math-research-paper/SKILL.md) | Write a paper as LaTeX with a built, checked PDF; bibliography; arXiv and journal submission |
 
 The [learning skills](skills/learning) reconstruct a concept, map dependencies, transfer a method, generalize a theorem, dissect a theorem or plan study around a concrete problem.
@@ -145,20 +144,19 @@ Use the arrow keys to navigate, Space to select, and C to continue. For an unatt
 
 The default writes one folder per skill. Use `--format skill` or `--format zip` for archives and `--layout group` to keep the categories; PowerShell accepts `-Format` and `-Layout`. Run `./install.sh --list` to see every name. Reinstalling an identical selection skips it; if an installed copy differs, the installer reports its path before writing anything.
 
-Four skills ship a helper, bundled by the installer and the exporter:
+Three skills ship helpers, bundled by the installer and the exporter:
 
 | Skill | Helper | Needs |
 |---|---|---|
-| `math-tools` | `script/math_calculator.py` | Python 3 with SymPy |
 | `math-dependency-map` | `script/check_map.py` | Python standard library |
 | `math-proof-siege` | `script/proof_archive.py` | Python standard library |
-| `math-research-paper` | `script/tex_build.py` | A TeX distribution; on Windows without TeX it builds through WSL |
+| `math-research-paper` | `script/tex_build.py`, `script/bib_check.py` | A TeX distribution; on Windows without TeX it builds through WSL |
 
 For the [Skills CLI](https://github.com/vercel-labs/skills), install a text-only skill directly or export a standalone copy that includes the helpers:
 
 ```sh
 npx skills add AeonDave/mathskill --skill math-research
-python script/export_skills.py ../mathskill-export math-research-paper math-tools
+python script/export_skills.py ../mathskill-export math-research-paper math-proof-siege
 npx skills add ../mathskill-export --skill math-research-paper
 ```
 
