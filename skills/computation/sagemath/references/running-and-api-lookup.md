@@ -34,9 +34,10 @@ In a `.py` file write that form by hand: `R = PolynomialRing(QQ, names=('x','y')
 1. In the REPL: `GF?` (docstring), `GF??` (source), `R.<TAB>` (methods). These are IPython features and absent from scripts.
 2. In a script: `from sage.misc.sageinspect import sage_getdoc, sage_getsource, sage_getargspec`. They are not in the `sage.all` namespace of a `.py` file (`NameError` without the import). `sage_getargspec(E.rank)` printed the real keywords `use_database, verbose, only_use_mwrank, algorithm, proof, pari_effort`.
 3. Grep the installed source: `search_src("def small_roots")` and `search_def("lagrange_polynomial")` print `file:line:` hits (they work in the conda install; they print and return `None`). The first hit found the generic `small_roots(self, X=None, beta=1.0, epsilon=None, **kwds)` in `polynomial_modn_dense_ntl.pyx`.
-4. The reference manual at [doc.sagemath.org/html/en/reference](https://doc.sagemath.org/html/en/reference/) is per release: check that its version matches `sage.version.version` before trusting a signature, because names do change (`coefficient_matrix` became `coefficients_monomials`, [PR #37035](https://github.com/sagemath/sage/pull/37035)).
-5. Grep docstrings for the trust words before relying on a call: `[l for l in sage_getdoc(f).splitlines() if 'proof' in l or 'heuristic' in l]`.
-6. Run the documented example first, then adapt it. If Sage is unavailable, say so; do not fall back silently to floats or SymPy for an exact task.
+4. `search_doc("...")` searches the built HTML documentation by any word, which helps when you know the object but not the method name. The conda-forge build ships no documentation: there it prints `Warning: the Sage documentation is not available` and returns an empty string, which says nothing about whether the method exists. Search the online manual instead.
+5. The reference manual at [doc.sagemath.org/html/en/reference](https://doc.sagemath.org/html/en/reference/) is per release: check that its version matches `sage.version.version` before trusting a signature, because names do change (`coefficient_matrix` became `coefficients_monomials`, [PR #37035](https://github.com/sagemath/sage/pull/37035)).
+6. Grep docstrings for the trust words before relying on a call: `[l for l in sage_getdoc(f).splitlines() if 'proof' in l or 'heuristic' in l]`.
+7. Run the documented example first, then adapt it. If Sage is unavailable, say so; do not fall back silently to floats or SymPy for an exact task.
 
 ## Errors that point at the wrong place
 
