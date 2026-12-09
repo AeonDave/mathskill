@@ -17,7 +17,7 @@ Every row was read from the linked abstract on 2026-12-09. Entries marked *prepr
 | R(4,t) | Ω(t³/log⁴t), so determined up to log²t | [Mattheus–Verstraete 2023](https://arxiv.org/abs/2306.04007) |
 | R(s,t), s ≥ 5 fixed | polynomial order in t open | survey [arXiv:2601.05221](https://arxiv.org/abs/2601.05221) lists the recent breakthroughs |
 | 3-uniform R(H,n) | polynomial in n iff H is iteratively 3-partite | [Gishboliner–Hajebi–Li](https://arxiv.org/abs/2610.32644) (*preprint 2026*) |
-| r_k(s,n) for k ≥ 4 | ≥ twr_{k−1}(Ω(n)) (Erdős–Hajnal conjecture) verified for s ≥ k+3 by Mubayi–Suk and by Conlon–Fox–Sudakov; the remaining s are the open part | as stated in [arXiv:2609.26563](https://arxiv.org/abs/2609.26563) |
+| r_k(s,n) for k ≥ 4 | ≥ twr_{k−1}(Ω(n)) (Erdős–Hajnal conjecture) verified for s ≥ k+3 by Mubayi–Suk and by Conlon–Fox–Sudakov, and for s = k+2 by the cited *preprint 2026* (Du–Hu–Liu–Wang, via r_4(6,n) ≥ 2^{2^{cn}}); s = k+1 open | [arXiv:2609.26563](https://arxiv.org/abs/2609.26563) |
 
 - A diagonal upper bound with base below 4 is no longer news; compare with the base in the newest row, and say whether your argument is computer-assisted.
 - Exponential lower-bound constructions for R(ℓ,Cℓ) do not extend to C = 1 in the cited papers.
@@ -37,8 +37,8 @@ Every row was read from the linked abstract on 2026-12-09. Entries marked *prepr
 - Before claiming a lower bound for K_{s,t} or C_{2k}, compare with the algebraic constructions (`algebraic-and-geometric-methods.md`); random deletion gives only n^{2−(s+t−2)/(st−1)}.
 
 ## Hypergraph Turán densities
-- Tetrahedron K_4^{(3)}: π ≥ 5/9 (Turán's construction, conjectured exact); flag-algebra computations by Razborov give π ≤ 0.561666, independently re-verified; previous bound (3+√17)/12 ≈ 0.5936 (Chung–Lu) ([Keevash survey](https://people.maths.ox.ac.uk/keevash/papers/turan-survey.pdf), section on K_4^3). An arXiv title search for "tetrahedron" on 2026-12-09 found no solution; this does not cover journals.
-- Flag algebras settled several 3-graph densities exactly, e.g. π(K_4^−, C_5, F_{3,2}) = 12/49 and π(K_4^−, F_{3,2}) = 5/18 ([Baber–Talbot](https://arxiv.org/abs/1110.1623)); π(K_4^−) itself (conjectured 2/7) is not among them.
+- Tetrahedron K_4^{(3)}: π ≥ 5/9 (Turán's construction, conjectured exact). Upper bounds: (3+√17)/12 ≈ 0.5936 (Chung–Lu), then 0.561666 (Razborov; independently re-verified) ([Keevash survey](https://people.maths.ox.ac.uk/keevash/papers/turan-survey.pdf), section on K_4^3), then 0.5615 (Baber, as cited in the next link), then 14993367693127837/26880000000000000 < 0.557789 by an exact seven-vertex certificate with a Lean 4 proof ([Jeong–Park–Im–Lee–Yang](https://arxiv.org/abs/2609.27495), *preprint 2026-09*; certificate not re-verified here). Unsolved; the 2026-12-09 title search for "tetrahedron" covers arXiv only, not journals. An upper bound weaker than 0.5578 is not a record.
+- Flag algebras settled several 3-graph densities exactly, e.g. π(K_4^−, C_5, F_{3,2}) = 12/49 and π(K_4^−, F_{3,2}) = 5/18 ([Falgas-Ravry–Vaughan 2011](https://arxiv.org/abs/1110.1623), the paper that introduced Flagmatic); π(K_4^−) itself (conjectured 2/7) is not among them.
 
 ## Set-system problems
 

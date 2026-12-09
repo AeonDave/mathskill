@@ -19,8 +19,8 @@ metadata:
 | Exact or small Turán/Ramsey value | `geng -t` / `geng -f` (nauty) for n ≤ ~12; SAT with DRAT; flag-algebra SDP for densities | Exhaustive within the generated class; records belong to `graph-theory` | flag |
 | Density inequality between subgraph counts, Turán density π(F) | flag algebras (FlagAlgebraToolbox, Flagmatic) | Proof only after exact rounding; float optimum is evidence | flag |
 | Removal, property testing, counting in dense graphs | regularity / weak regularity / Fox removal | Tower-type bounds are forced for regularity, not for removal | flag |
-| Cap sets, k-sunflower-free families, "polynomial in a field" shape | slice rank / Croot–Lev–Pach | Power savings over F_q^n only; no analogue over Z_N (Behrend) | alg |
-| Lower-bound construction for bipartite Turán / off-diagonal Ramsey | norm graphs, Bukh random algebraic, unitals/pseudorandom algebraic graphs | Tightness known only for K_{2,2}, K_{3,3}, K_{s,t} with t > (s−1)!, C_4, C_6, C_10 | alg, frontier |
+| Cap sets, k-sunflower-free families, "polynomial in a field" shape | slice rank / Croot–Lev–Pach | Power savings only over bounded-exponent groups (F_q^n, Z_4^n); no analogue over Z_N (Behrend) | alg |
+| Lower-bound construction for bipartite Turán / off-diagonal Ramsey | norm graphs, Bukh random algebraic, unitals/pseudorandom algebraic graphs | Tightness known only for K_{2,2}, K_{3,3}, K_{s,t} with t > (s−1)! (norm graphs) or t ≥ t_0(s) (random algebraic), C_4, C_6, C_10; K_{4,4} open | alg, frontier |
 | Kneser-type chromatic numbers, necklace splitting | Borsuk–Ulam, Lovász–Kneser | Lower bounds on χ invisible to counting | alg |
 
 Siblings, optional: `graph-theory` (generation with nauty, small Ramsey numbers and cages, structure), `combinatorics` (exact enumeration), `additive-combinatorics` (progressions, sum-product), `combinatorial-designs` (absorption targets, designs), `probability-theory` (concentration inequalities themselves), `optimization` (SDP and LP solvers, duality), `coding-theory` (Delsarte LP for codes), `math-research` (SAT certificates, search loops).
