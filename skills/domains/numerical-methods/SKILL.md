@@ -17,13 +17,13 @@ Run while writing (2026-12-09): CPython 3.14, NumPy 2.5.1, SciPy 1.18.1, mpmath 
 |---|---|---|---|---|
 | Formula loses digits; long sum or dot product | Rewrites, compensated summation | `log1p`, `expm1`, `hypot`, `math.fsum`, Neumaier, Ogita–Rump–Oishi `Sum2`/`Dot2` | `fsum` correctly rounded; `Sum2` error ≤ u\|s\| + γ²_{n−1}Σ\|p_i\| (twice working precision) | fp |
 | Is the answer accurate? | Backward error × condition number | κ·u ≥ 1 means no correct digit in double | Precision reruns are heuristic | fp |
-| Smooth function on an interval | Chebyshev interpolation, barycentric formula | `Chebyshev.interpolate(f, n)`, Chebfun | Error ≤ 4M r^(−n)/(r−1) if analytic in the Bernstein ellipse; adaptive degree choice heuristic | approx |
+| Smooth function on an interval | Chebyshev interpolation, barycentric formula | `BarycentricInterpolator`, Chebfun; `Chebyshev.interpolate(f, n)` fits coefficients and stalls near 1e−13 | Error ≤ 4M r^(−n)/(r−1) if analytic in the Bernstein ellipse; adaptive degree choice heuristic | approx |
 | Poles or branch points near the domain | AAA rational approximation | `scipy.interpolate.AAA` (SciPy ≥ 1.15) | Error known on the samples only; Froissart doublets | approx |
 | Best (minimax) approximation | Remez, equioscillation | Chebfun `minimax(f, n)` | n+2 alternation points; Chebyshev interpolant within 1+Λ_n | approx |
 | Definite integral | Gauss–Kronrod (QUADPACK), Clenshaw–Curtis, tanh-sinh | `quad(points=, weight=)`, `mpmath.quad` | `abserr` is an estimate, never a bound | approx |
 | Limit of a sequence or step size | Richardson, Wynn ε, Levin | `mpmath.richardson`, `shanks`, `levin` | Value plus observed order; wrong p makes it worse | approx |
 | Scalar root | Bracketing | `brentq`, `toms748` | Root in bracket if computed end signs are right | roots |
-| Polynomial roots | Companion eigenvalues; Aberth with inclusion radii | `numpy.roots`; MPSolve | Normwise backward stable; roots can be ill-conditioned (Wilkinson: about 10^13) | roots |
+| Polynomial roots | Companion eigenvalues; Aberth with inclusion radii | `numpy.roots`; MPSolve | Normwise backward stable; roots can be ill-conditioned (Wilkinson: about 5·10^13) | roots |
 | Nonlinear system, branch | Newton–Krylov, pseudo-arclength continuation, homotopy | `root(method='krylov')`, `newton_krylov` | Local; all isolated solutions need homotopy or `algebraic-geometry` | roots |
 | Few eigenpairs, large sparse | Implicitly restarted Lanczos/Arnoldi, LOBPCG | `eigsh`, `eigs`, `sigma=` shift-invert | Converged pairs, no completeness; multiplicities undercounted | roots |
 | Choosing and validating a method | Observed order, manufactured solutions, independent rerun | refinement table | Evidence of the asymptotic regime, not a proof | select |

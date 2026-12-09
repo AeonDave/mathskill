@@ -30,7 +30,7 @@ r = np.roots([float(v) for v in c])                          # float coefficient
 err = max(np.min(abs(r[:, None] - np.arange(1, 21)), axis=0))
 assert 1e-3 < err < 1                                        # observed 0.093
 cond = lambda k: sum(abs(c[i])*k**(20 - i) for i in range(21)) / abs(math.prod(k - j for j in range(1, 21) if j != k))
-assert cond(15) > 1e14 and cond(1) < 1e3                      # absolute root shift per unit relative coefficient change
+assert cond(15) > 1e14 and cond(1) < 1e3                      # absolute shift per unit relative coefficient change; divided by r = 15 it is the relative condition 5.0e13 of the text
 mpmath.mp.dps = 60
 cp = [mpmath.mpf(v) for v in c]; cp[1] -= mpmath.mpf(2)**-23  # Wilkinson's perturbation of the x^19 coefficient
 R = mpmath.polyroots(cp, maxsteps=200, extraprec=400)

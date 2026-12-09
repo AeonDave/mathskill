@@ -78,7 +78,7 @@ assert math.fma(a, a, -(a*a)) == 2**-60                # exact rounding error of
 ## Forward error, backward error, conditioning
 
 - Forward error ≲ condition number × backward error (first order). Compute the backward error of the computed answer directly when possible: for a linear system, η = ‖b − Ax̂‖/(‖A‖‖x̂‖ + ‖b‖) (Rigal–Gaches); for a root of a polynomial, \|p(x̂)\|/Σ\|a_i\|\|x̂\|^i. A tiny backward error with a large condition number still permits a wrong answer; `linear-algebra` owns the matrix versions and their certificates.
-- Condition numbers of the problem, not the algorithm: relative condition of f at x is \|x f′(x)/f(x)\|; of a sum, Σ\|x_i\|/\|Σx_i\|; of a simple polynomial root r under relative coefficient perturbations, Σ\|a_i\|\|r\|^i / \|r p′(r)\| (Wilkinson's polynomial: up to about 10^13 relative at r = 15, see the nonlinear-equations reference).
+- Condition numbers of the problem, not the algorithm: relative condition of f at x is \|x f′(x)/f(x)\|; of a sum, Σ\|x_i\|/\|Σx_i\|; of a simple polynomial root r under relative coefficient perturbations, Σ\|a_i\|\|r\|^i / \|r p′(r)\| (Wilkinson's polynomial: about 5·10^13 relative at r = 15, see the nonlinear-equations reference).
 - A stable algorithm cannot beat the conditioning: if κ·u ≥ 1, no double computation has a correct digit; switch to higher precision on exact input, or reformulate.
 - Rule of thumb that is only a heuristic: rerun at 2–3× the working precision (`mpmath.mp.dps`) and compare. Agreement fails to detect a wrong formula, an unconverged iteration or a truncation error independent of precision.
 
@@ -100,7 +100,7 @@ assert abs(lo - hi) / hi > 0.1               # 15-digit run is wrong in the firs
 | Arbitrary precision, special functions | `mpmath` (pure Python backend unless gmpy2 is installed; `mpmath.libmp.BACKEND`) | Correctly rounded basic operations; transcendental functions accurate to the working precision in practice, not as enclosures |
 | Enclosures at any precision | python-flint `arb`/`acb` | Proved bounds; `rigorous-numerics` owns this |
 | ~32 digits at hardware speed | double-double (QD library, Julia `DoubleFloats.jl`), error-free transformations | Not IEEE: ~106-bit significand but double exponent range; some operations lose the last bits (doc-verified only) |
-| Low precision for speed (fp16, bfloat16, fp8) | Mixed-precision iterative refinement (`linear-algebra`) | bfloat16 has u = 2^-8: \|x\| ≥ 2^8 integers are not exact |
+| Low precision for speed (fp16, bfloat16, fp8) | Mixed-precision iterative refinement (`linear-algebra`) | bfloat16 has u = 2^-8: integers with \|x\| > 2^8 are not all exact (256 is, 257 is not) |
 | Posits | [Posit Standard (2022)](https://posithub.org/docs/posit_standard-2.pdf) | Tapered precision, no subnormals or NaN payloads; error analysis in units of u does not transfer unchanged; little library support (doc-verified only) |
 
 ## Reproducibility across platforms
