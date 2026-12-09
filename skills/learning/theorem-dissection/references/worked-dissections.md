@@ -92,9 +92,9 @@ assert len(lines) == 12          # the Hesse configuration (9_4, 12_3)
 print("Hesse: 9 points, 12 lines, 0 ordinary lines")
 ```
 
-**Key step.** In Kelly's proof, the point–line pair at minimal positive distance; in Melchior's, the inequality t₂ ≥ 3 + Σ_{k≥4}(k − 3)tₖ from Euler's formula, which already gives three ordinary lines.
+**Key step.** In Kelly's proof, the point–line pair at minimal positive distance; in Melchior's, the inequality t₂ ≥ 3 + Σ_{k≥4}(k − 3)tₖ (points not all on one line) from Euler's formula, which already gives three ordinary lines.
 
-**Quantitative and sharp.** For n large there are at least n/2 ordinary lines, with the exact extremisers described ([Green–Tao, arXiv:1208.4714](https://arxiv.org/abs/1208.4714), Discrete Comput. Geom. 2013), confirming Dirac–Motzkin for large n; the best bound valid for all n is 6n/13 ([Csima–Sawyer 1993](https://zbmath.org/?q=an:0771.52003)). Check later work before quoting either as current.
+**Quantitative and sharp.** For n large there are at least n/2 ordinary lines, with the exact extremisers described ([Green–Tao, arXiv:1208.4714](https://arxiv.org/abs/1208.4714), Discrete Comput. Geom. 2013), confirming Dirac–Motzkin for large n; without a size assumption the best bound is 6n/13, sharp for the McKee configuration, except for a pencil and the Kelly–Moser example (7 points, 3 ordinary lines) ([Csima–Sawyer 1993](https://zbmath.org/?q=an:0771.52003)). Check later work before quoting either as current.
 
 **Formal.** Not found in mathlib by Loogle (2026-12-09); a missed search proves no absence, so search LeanSearch by statement before formalizing.
 
@@ -116,7 +116,7 @@ Differences from textbooks: no exceptional class (parts differ in size by at mos
 | Feature | Role | What fails without it |
 |---|---|---|
 | Density scale n² | ε-uniformity measures edge density errors of order ε·|A||B| | For graphs with o(n²) edges every partition is ε-regular and the lemma says nothing: sparse versions need an upper-uniformity hypothesis relative to the density |
-| Many parts allowed | Energy increment | Gowers: some graphs need a tower of 2's of height proportional to log(1/ε) parts, against the tower of height O(ε⁻⁵) the proof gives; modified versions of the lemma have stronger lower bounds ([GAFA 7 (1997) 322–337](https://zbmath.org/?q=an:0876.05053), as summarized in the zbMATH review) |
+| Many parts allowed | Energy increment | Gowers: some graphs need a tower of 2's of height of order ε^(−1/64) parts ([GAFA 7 (1997) 322–337](https://zbmath.org/?q=an:0876.05053)); Fox–Lovász 2017 fix the order in the Lovász–Szegedy version (at most M(ε) parts, total irregularity at most ε·n²): M(ε) is a tower of height between c·ε⁻² and O(ε⁻²), so the mean-square density increment argument is already optimal there ([Combinatorica 37 (2017) 911–951](https://arxiv.org/abs/1403.1768), Thms 1.1–1.2); mathlib's `bound` iterates `stepBound` ⌊4/ε⁵⌋ times |
 
 **Key lemma.** Energy (index) increment: if P is not ε-uniform, a refinement raises the mean-square density by at least about ε⁵, and the energy is at most 1, so at most about ε⁻⁵ refinements occur; each refinement exponentiates the number of parts, giving the tower.
 
