@@ -1,6 +1,6 @@
 ---
 name: topology
-description: "Compare spaces or filtrations by constructing maps, homotopies or separating invariants, with the ambient topology and coefficient system made explicit."
+description: "Compute and certify algebraic-topological invariants (integral homology, cohomology rings, Steenrod squares, homotopy groups, rational models, persistence barcodes) and test point-set arguments against counterexamples, with the trust level of each tool's answer."
 license: MIT
 metadata:
   author: AeonDave
@@ -9,13 +9,40 @@ metadata:
 
 # Topology
 
-## Distinguish equivalence from an obstruction
+## Triage by problem shape
 
-- Identify the topology on the space, the induced topology on subsets, and any identifications. Prove continuity using preimages of a basis or the appropriate universal property. A continuous map constant on each fiber of a quotient map induces a continuous map on the quotient. To establish a homeomorphism verify both directions, or apply the compact-to-Hausdorff continuous bijection criterion with its hypotheses.
-- Exploit compactness via finite subcovers, continuous images or products. A Hausdorff ambient space ensures its compact subsets are closed. Compactness in a general topology need not be characterized by convergent subsequences. Identify which separation and countability axioms a proposed argument actually uses. Products and quotients need their respective topologies even on the same underlying set.
-- Distinguish components and path components. The topologist's sine curve with its limiting segment is connected but not path-connected. Singular H₀ records path components. Graph reachability under directed edges is a different relation from connectedness of its underlying one-dimensional complex.
-- A retraction plus a compatible deformation can establish a homotopy equivalence. Different fundamental groups or homology groups obstruct such an equivalence. Agreement in selected invariants leaves it undecided. For van Kampen choose an open, path-connected cover and account for the intersection and basepoint. Covering-space classification via subgroups needs hypotheses including local path connectedness and semilocal simple connectivity in the standard formulation.
-- For a cellular or simplicial calculation record coefficients, orientations and boundary matrices, verifying that successive boundaries compose to zero. Rational homology discards torsion. Torsion can affect homology in positive characteristic, but dimensions over a single field do not determine the integral homology groups. Euler characteristic is a useful check on finite complexes. Equal characteristics do not classify spaces. For surfaces specify closedness, connectedness and orientability before using genus. For persistent homology, include the filtration, scale convention, distance and sampling perturbation: a long bar can justify stability of an observed feature under the chosen model, not identification of an unsampled space. [Hatcher, homotopy and homology](https://pi.math.cornell.edu/~hatcher/AT/ATpage.html)
-- For a graph with V vertices, E undirected edges and c components, the first Betti number is E−V+c. If triangles in the graph are filled as 2-simplices, their boundaries may kill cycles. The same three edges can represent a circle or bound a disk depending on which simplices are present. For a closed connected surface, χ=2−2g in the orientable case and χ=2−k for a nonorientable connected sum of k projective planes.
+| Shape | Machinery and call | What the answer certifies, or the barrier | Load |
+|---|---|---|---|
+| Integral homology of a finite complex | Smith normal form; Sage `K.homology()` (default `algorithm='pari'`, `'dhsw'` elimination for large matrices) | Exact. Default is reduced homology; `H_0 = 0` means connected | homology |
+| Field coefficients, Betti numbers at scale | `K.homology(base_ring=GF(p))`, rank only; discrete Morse/coreduction first | Dimensions over one field do not determine integral torsion | homology |
+| Cup products, Steenrod operations | Sage `K.cohomology_ring(GF(2))`, `x.Sq(i)`; Wu formula for Stiefel–Whitney classes | Field coefficients only; `ZZ` raises `ValueError` | homology |
+| Is f a homotopy equivalence | Whitehead (CW complexes), homology Whitehead (simply connected CW) | Fails off CW (Warsaw circle) and without π₁ hypothesis | homotopy |
+| π_k of a sphere or a simply connected finite space | Isaksen–Wang–Xu tables (stable, ≤ 90 with listed uncertainties); Kenzo `homotopy_group` | Kenzo assumes simply connected; tables carry open cases | homotopy |
+| Rational homotopy, formality | Sullivan model: Sage `cdg_algebra(...).minimal_model(i)`, `is_formal(i)` | Proved to degree i; may raise instead of deciding | homotopy |
+| Does an argument survive "compact / connected / metrizable" | Counterexample search in π-Base (traits + deduction) | A listed counterexample refutes; absence proves nothing | point-set |
+| Fixed point existence | Brouwer, Lefschetz (compact triangulable / ENR), Kakutani (closed graph, convex values) | Lefschetz number 0 gives no conclusion | point-set |
+| Shape of a point cloud, function, image | Persistent homology (GUDHI, Ripser, giotto-tda, Perseus) | Stability bounds in a named distance; not identification of the space | applied |
+| Motion planning, configuration spaces | Topological complexity TC; zero-divisor cup length lower bound | Check normalization (Farber's TC(contractible) = 1) | applied |
 
-Load [worked checks](references/worked-checks.md) when checking a boundary matrix, integral torsion or a cycle before and after filling.
+Siblings, optional: `low-dimensional-topology` (knots, 3- and 4-manifolds, SnapPy, Regina), `homological-algebra` (spectral sequences including Adams, derived functors), `differential-geometry`, `group-theory` (fundamental groups as groups, group cohomology in HAP), `discrete-geometry`.
+
+## Trust flags
+
+- Sage `homology()`, `cohomology()`: proved (exact SNF over Z or rank over a field). `reduced=True` by default; pass `reduced=False` before comparing with an Euler characteristic. CHomP is no longer an algorithm option in Sage 10.10 (`'no_chomp'` is a synonym of `'auto'`).
+- Sage `cohomology_ring(F)`: field only. Rings over Z or mod-p for torsion-rich spaces need several primes plus the universal coefficient theorem; a product over GF(2) does not lift to Z.
+- Sage `minimal_model(i)`, `is_formal(i)`: proved through degree i when they return; "not granted to finish", raises on undecided criteria (Sage docstring, 10.10).
+- Kenzo `homotopy_group(n)` (Sage interface, optional package): constructive, but "assumes that the underlying space is simply connected. You might get wrong answers if it is not" (Sage docs).
+- Published stable stems: proved except the "carefully enumerated uncertainties" of [Isaksen–Wang–Xu 2020](https://arxiv.org/abs/2001.04511); re-check later work before using a stem past 61.
+- Ripser, giotto-tda default `coeff=2`; barcodes depend on the field (RP² gives an H₁ bar over F₂, none over F₃). giotto-tda drops the infinite H₀ bar (`reduced_homology=True`). Perseus 6 reports the bad primes with a certificate (doc).
+- Persistence software output is exact for the filtration given; statements about an underlying space are probabilistic (sampling) and need a stability or confidence-set argument. `n_perm` subsampling and GUDHI `sparse=` are approximations with a stated bottleneck bound.
+- GUDHI `bottleneck_distance(d1, d2, e=None)` allows last-bit multiplicative error; `e=0` is exact. `gudhi.hera.bottleneck_distance` has relative error `delta=0.01` by default.
+- π-Base stores asserted traits only; the website deduces the rest from theorems. A raw-data query without deduction misses most answers.
+
+## Load on demand
+
+- Load [homology-computation.md](references/homology-computation.md) when computing homology, cohomology rings, torsion or Steenrod squares of a concrete complex, or choosing software for a large one.
+- Load [homotopy-theory-tools.md](references/homotopy-theory-tools.md) when a homotopy group, Whitehead/Hurewicz step, obstruction, characteristic class, rational model or the Kervaire problem is at stake.
+- Load [point-set-and-continuum.md](references/point-set-and-continuum.md) when a point-set argument, a dimension statement or a fixed-point theorem needs its exact hypotheses, or a counterexample space is wanted.
+- Load [applied-and-computational-topology.md](references/applied-and-computational-topology.md) when computing or interpreting persistence, choosing a TDA package, using Mapper, or bounding topological complexity.
+
+Cut from the course-level version: continuity via preimages, compact-to-Hausdorff bijections, components vs path components, Euler characteristic of surfaces, graph Betti numbers.
