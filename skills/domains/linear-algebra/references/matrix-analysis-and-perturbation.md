@@ -41,7 +41,7 @@ assert (J + E).charpoly(x).as_expr() == x**n - eps     # eigenvalues eps^(1/n) *
 assert eps ** Rational(1, n) == Rational(1, 10)        # each eigenvalue moved by 1e-1 = 1e7 * ||E||_2
 ```
 
-- ε-pseudospectrum `Λ_ε(A) = {z : σ_min(zI − A) ≤ ε}` = union of spectra of `A + E`, `‖E‖ ≤ ε`. Compute `σ_min(zI − A)` on a grid (after a Schur reduction, each grid point costs `O(n²)` by inverse Lanczos); EigTool (Trefethen–Embree) is the standard MATLAB tool. Transients: `sup_t ‖e^{tA}‖ ≥ α_ε(A)/ε` for every `ε > 0` (Kreiss-type lower bound via the pseudospectral abscissa `α_ε`), so a pseudospectrum reaching far into the right half-plane proves transient growth even when every eigenvalue is stable.
+- ε-pseudospectrum `Λ_ε(A) = {z : σ_min(zI − A) ≤ ε}` = union of spectra of `A + E`, `‖E‖ ≤ ε`. Compute `σ_min(zI − A)` on a grid (after a Schur reduction, each grid point costs `O(n²)` by inverse Lanczos); EigTool (Wright, 2002) is the standard MATLAB tool. Transients: `sup_t ‖e^{tA}‖ ≥ α_ε(A)/ε` for every `ε > 0` (Kreiss-type lower bound via the pseudospectral abscissa `α_ε`), so a pseudospectrum reaching far into the right half-plane proves transient growth even when every eigenvalue is stable.
 - Numerical range `W(A)` and spectral sets: `‖f(A)‖ ≤ (1+√2) max_{W(A)} |f|` for every polynomial `f` (Crouzeix–Palencia, [arXiv:1702.00668](https://arxiv.org/abs/1702.00668), 2017). The conjectured constant 2 was claimed proved in 2026; see `random-matrices-and-open-problems.md` for status before using 2.
 
 ## Matrix functions and their conditioning
