@@ -1,6 +1,6 @@
 # Mathskill
 
-Agent skills for research mathematics and cryptography. They give a capable agent what it lacks at the frontier of a problem: the machinery that fits the problem's shape, the exact hypotheses of the theorem it wants to cite, whether a tool's answer is proved, conditional on GRH, probabilistic or heuristic, the dated state of the art, and the certificate that lets someone else check the result.
+Agent skills for research mathematics and cryptography, from number theory and algebraic geometry to analysis, topology and cryptanalysis. They give a capable agent what it lacks at the frontier of a problem: the machinery that fits the problem's shape, the exact hypotheses of the theorem it wants to cite, whether a tool's answer is proved, conditional on GRH, probabilistic or heuristic, the dated state of the art, and the certificate that lets someone else check the result. Every example runs and asserts what it shows.
 
 The skills are written for a reader that already knows graduate mathematics, so textbook content is left out. What a skill carries instead:
 
