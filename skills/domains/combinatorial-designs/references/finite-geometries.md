@@ -8,7 +8,7 @@ Checked 2026-12-09. Data pages were reachable on that date.
 |---|---|---|---|
 | 2, 3, 4, 5, 7, 8 | PG(2,n) only | Proved unique | classical and computer |
 | 6 | None | Tarry (via 36 officers; Bose 1938 link) | |
-| 9 | 4: PG(2,9), Hall, dual Hall, Hughes | Complete (Lam–Kolesova–Thiel, cited by Moorhouse as 1988) | [Moorhouse](http://ericmoorhouse.org/pub/planes/) |
+| 9 | 4: PG(2,9), Hall, dual Hall, Hughes | Complete (Lam–Kolesova–Thiel, Discrete Math. 92 (1991) 187–195; Moorhouse cites the 1988 preprint) | [Moorhouse](http://ericmoorhouse.org/pub/planes/) |
 | 10 | None | Lam–Thiel–Swiercz 1989; certified by SAT in 2021 | computation reference |
 | 11, 13, 17, 19, 23, 29, 31 | PG(2,p) only known | Open | Moorhouse |
 | 12 | None known | Open: the smallest order with unknown existence; results exclude planes with certain collineation groups | Moorhouse |
