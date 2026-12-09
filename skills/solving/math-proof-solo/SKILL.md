@@ -28,7 +28,7 @@ Put the exact statement above the work: domains, quantifier order, conventions, 
 
 ## Output contract
 
-Deliver: the **statement**; a **proof** in numbered lemmas, each citing only earlier ones; a **dependency list** (external results with locators and where their hypotheses are checked, computations with script, version and output or a certificate); and a **claim status** from the `math-research-conduct` table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, claimed, unverified). If the proof stops, give the first unproved implication and the strongest consequence that is established. Write a proof up as a document with `research-paper` (LaTeX and PDF).
+Deliver: the **statement**; a **proof** in numbered lemmas, each citing only earlier ones; a **dependency list** (external results with locators and where their hypotheses are checked, computations with script, version and output or a certificate); and a **claim status** from the `math-research-conduct` table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, `claimed, unverified`). If the proof stops, give the first unproved implication and the strongest consequence that is established. Write a proof up as a document with `research-paper` (LaTeX and PDF).
 
 For work across sessions, save the statement, the reusable lemmas with their hypotheses, and the obstruction that killed each route. On return, compare the statement with the saved version before reusing a lemma.
 

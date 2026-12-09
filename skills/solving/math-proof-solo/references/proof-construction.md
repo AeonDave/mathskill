@@ -64,6 +64,7 @@ s.add(a > 0, b > 0, a/b + b/a < 2)
 assert s.check() == z3.unsat                            # the intended statement
 ```
 
+Keeping `/` with a variable denominator in the encoding also gives up completeness: NRA with SMT-LIB division is undecidable ([Jovanović, arXiv 2605.26181, 2026](https://arxiv.org/abs/2605.26181), preprint), because `(/ t 0)` acts as an uninterpreted function. Clear denominators and add the non-zero side conditions yourself.
 A Lean recipe for the same inequality type, run in Lean 4.37.0-rc2 with mathlib (2026-12-09). `nlinarith` succeeds once given the squares that form the SOS certificate:
 
 ```lean
@@ -82,6 +83,6 @@ Formalize the critical lemma, not the whole proof, when one step carries the ris
 1. **Statement**: exact, with domains, quantifier order, conventions (0 ∈ ℕ?), and every reading kept separate where the original is ambiguous.
 2. **Proof**: numbered lemmas. Each cites only lower-numbered lemmas and external results; each case split is named and closed.
 3. **Dependencies**: every external theorem with a locator (paper, theorem number) and the line where its hypotheses are checked. Every computation with its script, version and output, or its certificate and checker.
-4. **Claim status**: one label from the `math-research-conduct` handoff table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, claimed, unverified). Give the first unproved implication if the proof is incomplete.
+4. **Claim status**: one label from the `math-research-conduct` handoff table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, `claimed, unverified`). Give the first unproved implication if the proof is incomplete.
 
 Run the proof-failure-mode tests (`math-research-conduct`, `references/proof-failure-modes.md`) before assigning "proved in text". A proof written up as a document goes through `research-paper` (LaTeX source plus built PDF).
