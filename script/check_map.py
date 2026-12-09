@@ -103,8 +103,8 @@ def main():
         data = json.loads(args.map.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
         result = check(data)
         if args.html:
-            if args.html.resolve() == args.map.resolve():
-                raise ValueError("the viewer needs a different path from the source map")
+            if args.html.exists() and args.html.samefile(args.map):
+                raise ValueError("the viewer needs a different file from the source map")
             args.html.write_text(render(data, result), encoding="utf-8")
         print(json.dumps(result, indent=2))
     except (OSError, UnicodeError, ValueError) as error:
