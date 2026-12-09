@@ -1,0 +1,7 @@
+PyYAML
+sympy
+mpmath
+numpy
+scipy
+python-flint
+networkx
