@@ -18,7 +18,7 @@ Notation: A_q(n,d) = largest code (any) of length n, distance d over a q-ary alp
 
 Pitfall: the `codes.bounds` functions take `(n, q, d)`, not `(n, d, q)`; `griesmer_upper_bound(2,3,10)` raises `ValueError: The length or minimum distance does not make sense`. The Delsarte functions take `(n, d, q)`.
 
-Pitfall: `codes.bounds.codesize_upper_bound(n,d,q)` defaults to the minimum of Singleton, Hamming, Plotkin and Elias. It returns 93 for (10,3,2) while A_2(10,3) = 72 ([Brouwer's table](https://www.win.tue.nl/~aeb/codes/binary-1.html), Östergård–Baicheva–Kolev 1999). `algorithm='LP'` returns 85; `algorithm='gap'` reads GUAVA's tables, which are "current as of 11 May 2006" ([GUAVA manual §7.1-13](https://docs.gap-system.org/pkg/guava/doc/chap7_mj.html)). None of these is the state of the art.
+Pitfall: `codes.bounds.codesize_upper_bound(n,d,q)` defaults to the minimum of Singleton, Hamming, Plotkin and Elias. It returns 93 for (10,3,2) while A_2(10,3) = 72 ([Östergård–Baicheva–Kolev, IEEE IT 45 (1999) 1229–1231](https://doi.org/10.1109/18.761273), cited on [Brouwer's table](https://www.win.tue.nl/~aeb/codes/binary-1.html), which tabulates even d only: A_2(11,4) = 72). `algorithm='LP'` returns 85; `algorithm='gap'` reads GUAVA's tables, which are "current as of 11 May 2006" ([GUAVA manual §7.1-13](https://docs.gap-system.org/pkg/guava/doc/chap7_mj.html)). None of these is the state of the art.
 
 ## Asymptotic frontier (as of 2026-12; re-check)
 
@@ -47,14 +47,18 @@ bound = 1 + sum(fk*comb(n, k) for k, fk in enumerate(f, 1))
 assert bound == 12            # exact certificate: A_2(11,6) <= 12 (equality: Hadamard code)
 ```
 
-Sage does the same with exact arithmetic (PPL by default):
+Sage solves the LP with PPL, but `sage.coding.delsarte_bounds.krawtchouk` returns floats, so the coefficients are not exact and the value can miss the LP optimum in the last digits (lab, 2026-12-09; the LP value is 256/3, an independent float LP gives 85.33333333333334):
 
 ```sage
 sage: codes.bounds.delsarte_bound_hamming_space(11, 6, 2)
 12
 sage: codes.bounds.delsarte_bound_hamming_space(11, 4, 2)     # A_2(11,4) = 72 is the truth
-256/3
+37882694818311805576240641062416/443937829902092577730336219673
+sage: float(codes.bounds.delsarte_bound_hamming_space(11, 4, 2))
+85.33333333333312
 ```
+
+Round to the nearby simple rational and check the dual exactly before citing a value.
 
 - Add constraints to tighten: for linear or even codes, A_i = 0 for odd i; for self-dual codes, divisibility of weights; for a known subcode, extra inequalities (Best–Brouwer–MacWilliams–Odlyzko–Sloane 1978, cited in Brouwer's table).
 - `isinteger=True` requires integer A_i. A nonlinear code's A_i = (pairs at distance i)/|C| is rational, so the ILP value bounds only linear (more generally distance-invariant) codes. The Sage docstring presents 148 for (n,d) = (23,10) as "an improvement" over 150; Brouwer's table (fetched 2026-12-09) still lists 96–150 for A_2(23,10).
@@ -79,7 +83,7 @@ Real output (2026-12-09): "Bounds on linear codes [128,64] over GF(2) lower boun
 
 - Read it as: a code with d = lower is constructed (the construction chain is given, built in Magma). Upper is a proof chain ending in a cited result. lower < upper means d_max(n,k) is open in that range. Cite as "codetables.de, [n,k]_q entry, accessed DATE".
 - The site notes that upper bounds come from Brouwer's tables (the entry above carries a 2007 date), are "rather weak" for GF(7) with n > 50, and that improvements are reported by e-mail. Check recent arXiv work before claiming that a gap is open, and before claiming that a new code is a record.
-- Nonlinear binary codes: [Brouwer's A_2(n,d) table](https://www.win.tue.nl/~aeb/codes/binary-1.html) for n ≤ 28. It is still edited: several lower bounds changed between October and December 2026. Cells as fetched 2026-12-09: A_2(17,4) ∈ [3072, 3276], A_2(18,4) ∈ [6144, 6551], A_2(22,10) ∈ [64, 84], A_2(23,10) ∈ [96, 150], A_2(24,10) ∈ [136, 268]. Even d only; A_2(n−1, 2e−1) = A_2(n, 2e).
+- Nonlinear binary codes: [Brouwer's A_2(n,d) table](https://www.win.tue.nl/~aeb/codes/binary-1.html) for n ≤ 28. It is still edited: several lower bounds changed between October and December 2026. Cells as fetched 2026-12-09: A_2(18,4) ∈ [6144, 6551], A_2(22,10) ∈ [64, 84], A_2(23,10) ∈ [96, 150], A_2(24,10) ∈ [136, 268]. A cell can run ahead of its citation list: A_2(17,4) showed 3072 while the page's notes only cite 2816 (Milshtein 2015), so quote a cell together with the source it names. Even d only; A_2(n−1, 2e−1) = A_2(n, 2e).
 - Other tables linked from codetables.de: MinT (nets, orthogonal arrays, linear codes), Maruta (n_q(k,d) for small k), Chen (quasi-twisted and two-weight codes), Harada–Munemasa (self-dual codes).
 
 ## Claiming a record

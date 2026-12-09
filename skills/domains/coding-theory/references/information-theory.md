@@ -6,7 +6,7 @@
 |---|---|---|
 | Coding theorem: rates < C = max_{P_X} I(X;Y) achievable, error → 0 | memoryless, stationary, known channel; average or maximal error | channel with memory or non-ergodic: use the Verdú–Han general formula, C = sup over inputs of the inf-information rate ([IEEE IT 40 (1994) 1147–1157](https://doi.org/10.1109/18.335960)) |
 | Weak converse: rate > C ⇒ error bounded away from 0 | as above | — |
-| Strong converse: rate > C ⇒ error → 1, for every ε < 1 | DMC (Wolfowitz; Theorem 9 in the PPV preprint below) | fails for some non-ergodic or compound channels, where the ε-capacity depends on ε |
+| Strong converse: rate > C ⇒ error → 1, for every ε < 1 | DMC (Wolfowitz; Theorem 9 in the PPV preprint below) | fails for non-ergodic channels with memory, where the ε-capacity depends on ε; the strong form is stated for channels that behave ergodically (PPV preprint, §I) |
 | Symmetric capacity I(W) (uniform input) | what polar codes and linear codes over the natural alphabet reach | equals C only for symmetric channels: say "symmetric capacity" otherwise |
 
 ## Finite blocklength: Polyanskiy–Poor–Verdú
@@ -84,7 +84,7 @@ The Zhang–Yeung inequality holds for all entropic vectors, so the polymatroid 
 ## Zero-error capacity
 
 - Θ(G) = lim α(G^{⊠k})^{1/k} for the confusability graph G. Bounds: α(G) ≤ Θ(G) ≤ ϑ(G), with Lovász ϑ an SDP; ϑ(C₅) = √5 = Θ(C₅) ([Lovász, IEEE IT 25 (1979) 1–7](https://doi.org/10.1109/TIT.1979.1055985)). The rank-based Haemers bound can beat ϑ ([Haemers, IEEE IT 25 (1979) 231–232](https://doi.org/10.1109/TIT.1979.1056027)).
-- Lower bounds come from explicit independent sets in strong powers (an independent set of size s in G^{⊠k} gives Θ ≥ s^{1/k}). For odd cycles C₇ and beyond, ϑ and the best known lower bounds do not meet: check current records before quoting a value of Θ.
+- Lower bounds come from explicit independent sets in strong powers (an independent set of size s in G^{⊠k} gives Θ ≥ s^{1/k}). For odd cycles C₇ and beyond, ϑ and the best known lower bounds do not meet: as of 2026-08, Θ(C₇) ≥ 3.2588 (Lean-verified, [Buys–Polak–Zuiddam, arXiv:2607.29681](https://arxiv.org/abs/2607.29681)) against ϑ(C₇) ≈ 3.3177 (SDP, lab), and the exact value is unknown for every odd cycle beyond C₅ ([Tandon, arXiv:2608.30273](https://arxiv.org/abs/2608.30273)). Check current records before quoting a value of Θ.
 - To compute ϑ, solve the SDP (CVXPY in the lab), then certify with a primal feasible matrix and a dual feasible matrix whose objectives agree, rounded and checked exactly. A floating ϑ alone is not a proof of Θ ≤ value.
 
 ## Network coding

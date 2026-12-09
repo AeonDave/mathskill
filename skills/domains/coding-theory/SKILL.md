@@ -12,7 +12,7 @@ metadata:
 
 | Shape | Machinery and call | What the answer certifies, or the barrier | Load |
 |---|---|---|---|
-| Upper bound on A_q(n,d) (any code) | Delsarte LP `codes.bounds.delsarte_bound_hamming_space(n,d,q)` (Sage); SDP (Schrijver 2005) for n ≤ ~28 | Exact rational LP value is a proof; a dual polynomial is the certificate | bounds |
+| Upper bound on A_q(n,d) (any code) | Delsarte LP `codes.bounds.delsarte_bound_hamming_space(n,d,q)` (Sage); SDP (Schrijver 2005) for n ≤ ~28 | A dual polynomial checked in exact arithmetic is the proof; the solver's number alone is not | bounds |
 | Is [n,k,d]_q a record / optimal? | codetables.de `BKLC/BKLC.php?q=&n=&k=` (q ≤ 9, n ≤ 256/243/256/130/100/130/130) | Lower bound = explicit code; upper bound = proof; gap means open | bounds |
 | Rate vs relative distance as n → ∞ | GV (below), Elias/MRRW (above); TVZ AG codes for square q ≥ 49 | Binary GV not beaten in exponent (open; re-check) | bounds |
 | Exact d of a given code | Sage `C.minimum_distance()`; GUAVA `MinimumWeight`; Magma | Exhaustive, so exact; NP-hard in general (Vardy 1997) | computation |
@@ -29,7 +29,7 @@ Siblings, optional: `post-quantum-cryptography` (McEliece-type schemes, ISD atta
 
 ## Trust flags
 
-- Sage `delsarte_bound_hamming_space(n,d,q)`: proved; default solver PPL is exact rational. With another `solver=` it is floating point, so extract the dual and verify it exactly. `isinteger=True` forces integral distance distributions, valid for linear (distance-invariant) codes only: its documented 148 for (23,10) is not a bound on A_2(23,10).
+- Sage `delsarte_bound_hamming_space(n,d,q)`: exact LP solve (PPL default), but `sage.coding.delsarte_bounds.krawtchouk` feeds it float coefficients, so the value can miss the LP optimum in the last digits (85.33333333333312, not 256/3, for (11,4,2) in Sage 10.10). Treat it as an estimate; the proof is the dual polynomial checked in exact arithmetic. Another `solver=` is floating point outright. `isinteger=True` forces integral distance distributions, valid for linear (distance-invariant) codes only: its documented 148 for (23,10) is not a bound on A_2(23,10).
 - Sage `codesize_upper_bound(n,d,q)` default = min of Singleton, Hamming, Plotkin, Elias: proved but weak (93 for (10,3), true value 72). `algorithm='gap'` reads GUAVA tables frozen in 2006; `'LP'` gives Delsarte.
 - codetables.de: lower bounds are constructed codes (Magma); upper bounds are mostly from Brouwer's tables and weak for GF(7), n > 50. Cite the entry with its fetch date.
 - Sage `minimum_distance()`: exact (GAP enumeration), fields ≤ 256 only, exponential time. GUAVA `MinimumDistanceLeon` is probabilistic (upper bound with no proof of minimality).

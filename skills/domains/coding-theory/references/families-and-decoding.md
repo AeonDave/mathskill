@@ -30,7 +30,7 @@ Goppa codes carry McEliece-type cryptosystems; attack costs belong to `post-quan
 |---|---|---|---|
 | Polar codes achieve the symmetric capacity I(W) | any binary-input DMC (B-DMC) | successive cancellation, block error O(N^{−1/4}), encode/decode O(N log N); I(W) = capacity only for symmetric W | [Arıkan 2009, arXiv:0807.3917](https://arxiv.org/abs/0807.3917) |
 | Spatially coupled LDPC: BP threshold = MAP threshold of the base ensemble | BEC (arXiv 2010); all binary memoryless symmetric (BMS) channels (arXiv 2012) | belief propagation, ensemble average, in the limit of coupling length and degrees | [Kudekar–Richardson–Urbanke, arXiv:1001.1826](https://arxiv.org/abs/1001.1826); [arXiv:1201.2999](https://arxiv.org/abs/1201.2999) |
-| Doubly transitive codes (RM, extended BCH) achieve capacity | BEC | MAP decoding; blocklengths increasing, rates converging in (0,1) | [Kudekar et al. 2016, arXiv:1601.04689](https://arxiv.org/abs/1601.04689) |
+| Doubly transitive codes (RM, extended BCH) achieve capacity | BEC | blocklengths increasing, rates converging to r ∈ (0,1): bit-MAP for any doubly transitive sequence (Thm 20); block-MAP needs in addition log d_n/log N_n → 1, which RM and extended primitive narrow-sense BCH satisfy | [Kudekar et al. 2016, arXiv:1601.04689](https://arxiv.org/abs/1601.04689) |
 | RM codes: vanishing bit error at all rates below capacity | BMS | bit-MAP | [Reeves–Pfister 2021, arXiv:2110.14631](https://arxiv.org/abs/2110.14631) |
 | RM codes achieve capacity (block error → 0) | symmetric channels | codeword recovery with high probability; existential about the code, no efficient decoder | [Abbe–Sandon 2023, arXiv:2304.02509](https://arxiv.org/abs/2304.02509) |
 
