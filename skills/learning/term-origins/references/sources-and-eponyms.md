@@ -10,7 +10,7 @@ URLs and calls checked on 2026-12-09; services change, so re-test a call before 
 | MacTutor History of Mathematics | Biographies, history topics, references lists | `https://mathshistory.st-andrews.ac.uk/` | Secondary; follow its reference list |
 | Oxford English Dictionary | Dated English quotations for a word sense | `https://www.oed.com` (subscription) | Not exercised here; covers English usage only, so a French or German coinage predates its entry |
 | zbMATH Open with the Jahrbuch (JFM, 1868–1942) | Reviews of nearly all mathematical publications since 1868 | API, see below; JFM identifiers look like `12.0129.05` (volume.page.number) | Titles in English translation; reviews of the period are short and in German; the API answered `HTTP 502 Proxy Error` intermittently on 2026-12-09, so retry |
-| Numdam | French journals and the Séminaire Bourbaki back volumes | `https://archive.numdam.org/issues/SB_1948-1951__1_` (volume pages carry BibTeX) | Recent Bourbaki exposés appear in Astérisque and often on arXiv |
+| Numdam | French journals and the Séminaire Bourbaki back volumes | `https://archive.numdam.org/issues/SB_1948-1951__1_` (volume pages are said to carry BibTeX) | Not exercised: on 2026-12-09 `archive.numdam.org` served the certificate of `www.numdam.org` (TLS hostname mismatch, `curl` exit 60) and `www.numdam.org` did not answer in 25 s. Recent Bourbaki exposés appear in Astérisque and often on arXiv |
 | EuDML | European digital mathematics library, links to the hosting archive | `https://eudml.org` | Search page is script-driven; fetching it returned only the shell |
 | Gallica (BnF) | Comptes Rendus, Journal de Liouville, Œuvres of French authors | `https://gallica.bnf.fr`; the documented SRU endpoint `https://gallica.bnf.fr/SRU?operation=searchRetrieve&version=1.2&query=...` | Scripted requests got HTTP 403 (Cloudflare) on 2026-12-09: use a browser |
 | Göttinger Digitalisierungszentrum (GDZ) | Crelle's Journal, Mathematische Annalen and other early volumes, collected works | `https://gdz.sub.uni-goettingen.de/` | Fraktur OCR is unreliable for full-text search |
@@ -20,16 +20,22 @@ URLs and calls checked on 2026-12-09; services change, so re-test a call before 
 Jahrbuch search through the zbMATH Open API (no key):
 
 ```python fragment
-import json, urllib.parse, urllib.request
+import json, urllib.parse, urllib.request, time
 q = urllib.parse.quote('ti:Ideal & py:1871-1882')
 u = f'https://api.zbmath.org/v1/document/_search?search_string={q}&results_per_page=5&page=0'
-for r in json.load(urllib.request.urlopen(u, timeout=25))['result']:
-    print(r['year'], r['identifier'], r['title']['title'][:60], '|', r['source']['source'][:40])
-# 1880 12.0129.05 On the theory of complex ideal numbers. | C. R. 90, 1205-1207 (1880).
-# 1877 09.0130.01 On the number of ideal classes in various orders of a field  | Festschrift der Techn. Hoschschule in Br
+for attempt in range(4):                    # the API answers HTTP 502 intermittently
+    try:
+        res = json.load(urllib.request.urlopen(u, timeout=25))['result']; break
+    except OSError:
+        time.sleep(3)
+for r in res:
+    au = ', '.join(a['name'] for a in r['contributors']['authors'])
+    print(r['year'], r['identifier'], au, '|', r['title']['title'][:44], '|', r['title']['original'])
+# 1880 12.0129.05 Dedekind, R. | On the theory of complex ideal numbers. | Sur la théorie des nombres complexes idéaux. (Extrait d'une lettre adressée à M. Hermite)
+# 1877 09.0130.01 Dedekind, R. | On the number of ideal classes in various or | Ueber die Anzahl der Idealklassen in den verschiedenen Ordnungen eines endlichen Körpers.
 ```
 
-The second hit is Dedekind's 1877 Gauss Festschrift paper, found only because the English title contains "ideal".
+Both hits are Dedekind's; the 1877 one is the Gauss Festschrift memoir (Vieweg, pp. 1–55). The index holds the translated and the original title: `ti:Idealklassen` and `ti:Anzahl` return the 1877 record too, so search in both languages.
 
 Internet Archive by title and date range:
 
@@ -39,10 +45,10 @@ u = ('https://archive.org/advancedsearch.php?q=title%3A%28Vorlesungen+%C3%BCber+
      '+AND+date%3A%5B1860-01-01+TO+1900-12-31%5D&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=date'
      '&rows=5&output=json')
 print([(d['date'][:4], d['identifier']) for d in json.load(urllib.request.urlopen(u, timeout=20))['response']['docs']])
-# [('1894', 'vorlesungenber00lejeuoft'), ('1863', 'vorlesungenberz03dedegoog'), ('1863', '10081672bsb'), ('1863', 'bub_gb_OvcGAAAAcAAJ')]
+# [('1894', 'vorlesungenber00lejeuoft'), ('1863', 'bub_gb_OvcGAAAAcAAJ'), ('1863', '10081672bsb'), ('1863', 'vorlesungenberz03dedegoog')]
 ```
 
-Open a scan at `https://archive.org/details/<identifier>`; record that identifier and the printed page, not the viewer page number.
+Open a scan at `https://archive.org/details/<identifier>`; record that identifier and the printed page, not the viewer page number. The same four records return on each call in a varying order; the 1894 record names Dirichlet and Dedekind as creators, the 1863 Google record only Dirichlet.
 
 ## Documented misattributions in mathematics
 

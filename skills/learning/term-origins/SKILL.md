@@ -28,8 +28,8 @@ Fix which historical event is asked about; they have different dates and authors
 ## Trust flags
 
 - MacTutor biographies and Miller's entries are secondary compilations: a lead, not an attestation.
-- JFM records in zbMATH carry English-translated titles: a 1880 Comptes Rendus note appears as "On the theory of complex ideal numbers" (JFM 12.0129.05). Search in English and read the original title on the scan.
-- A digitization or catalogue date is the date of that edition or printing: the Internet Archive lists Dirichlet–Dedekind *Vorlesungen über Zahlentheorie* under 1863 and 1894; Dedekind's ideal-theoretic supplement differs between editions, so cite the edition you read.
+- JFM records in zbMATH list English-translated titles, and the search index holds the original title as well: Dedekind's 1880 Comptes Rendus note is listed as "On the theory of complex ideal numbers" (JFM 12.0129.05; original "Sur la théorie des nombres complexes idéaux"). Search in English and in the original language, and read the original title on the scan.
+- A digitization or catalogue date is the date of that edition or printing: the Internet Archive lists Dirichlet–Dedekind *Vorlesungen über Zahlentheorie* under 1863 and 1894; Dedekind's ideal theory appears in three versions, in the supplements to the 1871, 1879 and 1894 editions ([Avigad, introduction](https://www.andrew.cmu.edu/user/avigad/Papers/ideals71.pdf)), so cite the edition you read.
 - A posthumous, translated or collected-works edition can postdate the event by decades and may silently modernize notation. Quote the first edition's page when the symbol is at issue.
 - A historical study that names the "real" discoverer can itself rest on one secondary source; check its footnote.
 
