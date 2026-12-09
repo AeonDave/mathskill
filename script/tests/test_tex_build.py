@@ -144,8 +144,10 @@ class CommandTests(unittest.TestCase):
 
     def test_children_get_empty_stdin_a_timeout_and_no_shell(self):
         done = subprocess.CompletedProcess([], 0, b"", b"")
-        with mock.patch.object(builder.subprocess, "run", return_value=done) as run:
-            builder.run(["pdflatex", "x.tex"], cwd=".", env={}, deadline=builder.time.monotonic() + 30)
+        with mock.patch.object(builder.subprocess, "run", return_value=done) as run, \
+                mock.patch.object(builder.time, "monotonic", return_value=1000.0):
+            # A frozen clock: (t + 30) - t can round above 30 for a large real t.
+            builder.run(["pdflatex", "x.tex"], cwd=".", env={}, deadline=1030.0)
         options = run.call_args.kwargs
         self.assertIs(options["stdin"], subprocess.DEVNULL)
         self.assertTrue(0 < options["timeout"] <= 30)
