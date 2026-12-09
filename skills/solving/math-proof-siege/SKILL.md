@@ -19,7 +19,7 @@ Write a dependency graph before assigning work. Each node gets a contract:
 - **Kill condition**: the counterexample or obstruction that ends the branch.
 - **Check**: what a reviewer must reproduce: a derivation, a computation with script and version, or a Lean declaration.
 
-Check every edge before work starts: the "supplies" of a child must match the "consumes" of its parent in domain, quantifier order and constant dependence. Most composition failures are a "for some n₀" supplied where "for all n" is consumed. In a Lean blueprint the same contract is a `\uses{}` graph with statements written with `sorry` (`lean-formalization`).
+Check every edge before work starts: the "supplies" of a child must match the "consumes" of its parent in domain, quantifier order and constant dependence. The slip to screen for at each edge is a "for some n₀" supplied where "for all n" is consumed. In a Lean blueprint the same contract is a `\uses{}` graph with statements written with `sorry` (`lean-formalization`).
 
 ## Review that finds real errors
 
