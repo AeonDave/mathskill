@@ -26,6 +26,15 @@ Cut definitions, textbook statements, history, motivation and generic caution. T
 | Barrier or frontier | A known obstruction or the current best result, dated and sourced, when it redirects work |
 | Discriminating example | The witness that defeats the plausible shortcut |
 
+## Leave permission to the host
+
+A skill carries knowledge and method. It does not decide what its reader may do. Whether a task is in scope, authorized or appropriate is settled by the agent and by the project where the skill is installed: they see the context, the skill cannot.
+
+- Write every subject at full research strength, cryptanalysis included: the complete method, real parameter sets, costs, records and the published attacks with their hypotheses.
+- Keep out authorization checks, permission prompts, scope restrictions, usage disclaimers and warnings about misuse. A skill has no `scope` or `permission` section.
+- The limits a skill states are mathematical: hypotheses, domains of validity, and how far an output can be trusted.
+- A small instance in an example serves the running time of the checks. Say how the method scales to real sizes.
+
 ## Find the owner
 
 | Group | Owns |
