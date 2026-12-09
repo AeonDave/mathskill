@@ -1,6 +1,6 @@
 ---
 name: complex-analysis
-description: "Choose a branch, contour, expansion or invariant for a complex function, and certify residues, zero counts or conformal-map claims on the stated region."
+description: "Choose and justify the machinery for holomorphic and meromorphic functions, conformal maps and several complex variables, and certify residues, zero counts, branch choices and extremal or value-distribution claims on the stated region."
 license: MIT
 metadata:
   author: AeonDave
@@ -9,14 +9,37 @@ metadata:
 
 # Complex Analysis
 
-## Trace the domain before choosing the contour
+## Triage by problem shape
 
-- Mark poles, cut endpoints, holes, and zeros on or inside the proposed path. A logarithm branch requires a consistent argument on the domain. Powers defined from different branches need not continue to the same value. Use the annulus of a Laurent expansion to distinguish coefficients from different expansions of the same function.
-- To infer holomorphy from the Cauchy–Riemann equations, verify sufficient regularity, for example continuous first partial derivatives satisfying the equations throughout an open neighborhood. Agreement at an isolated point does not give analyticity. For harmonic real part u, a local conjugate may fail to extend globally on a punctured domain.
-- Classify an isolated singularity by the principal part. A bounded punctured neighborhood makes it removable. Finitely many negative coefficients give a pole. An infinite principal part gives an essential singularity. For a simple zero of h with g holomorphic there, the residue of g/h is g(a)/h'(a). A higher-order pole needs the coefficient of degree −1, or the corresponding derivative.
-- Weight residues by winding number. A holomorphic integrand has zero integral on a null-homologous closed contour in its domain. Simple connectivity is a sufficient global condition. For real integrals justify both the limit on the closing arc and any indentations at real poles. An indentation or symmetric cut can change the quantity to a principal value.
-- For counting zeros and poles apply the argument principle only when neither lies on the contour. For perturbation, Rouché compares terms on the entire boundary using a strict inequality. A point sample cannot certify this inequality between samples.
-- For a conformal coordinate change verify a nonzero complex derivative for local invertibility. To claim a one-to-one global map, establish injectivity and the image of the boundary. Möbius transformations preserve generalized circles on the Riemann sphere. In harmonic-potential or signal calculations, track the coordinate and orientation conventions when returning to the original domain.
-- For a holomorphic f on and inside a simple positively oriented contour and a in its interior, recover derivatives at a by integrating f(z)/(z−a)^(k+1) and multiplying by k!/(2πi). The disk-mapping theorem applies to a nonempty simply connected proper open subset of the complex plane. It gives existence of a conformal bijection. A proposed map still needs verification. For a DFT of N samples, regard the samples as polynomial coefficients and evaluate on Nth roots of unity. Reversing the exponent sign swaps the frequency convention.
+| Shape | Machinery, tool or theorem | What the answer certifies, or the barrier | Load |
+|---|---|---|---|
+| Real integral or sum by residues | Contour + residue theorem; Jordan's lemma, indentation, keyhole | Exact value only after each arc limit and the branch bookkeeping are justified; indentation at a real pole yields a principal value | contours |
+| Zeros of f in a region | Argument principle with interval winding (python-flint `acb`); `fmpz_poly.complex_roots()` | Proved count if every arc enclosure avoids 0; a sampled `np.unwrap` winding is heuristic | contours |
+| Continuation, singularities, Laurent data | Annulus of convergence, gap theorems, monodromy | Coefficients depend on the annulus; a gap series has a natural boundary | contours |
+| Explicit conformal map, crowding, harmonic measure | Schwarz–Christoffel, Zipper, AAA (`scipy.interpolate.AAA`) | Numerical; accuracy is a posteriori; existence alone (Riemann) gives no formula | conformal |
+| Univalent-function bound, extremal problem | Koebe 1/4, distortion, de Branges, Nehari | Koebe function extremal in S; Brennan claimed 2026, Krzyż open | conformal |
+| Quasiconformal map, Riemann surface | Measurable Riemann mapping (‖μ‖∞ < 1), uniformization | Existence and uniqueness after normalization; no closed form | conformal |
+| Growth, factorization, uniqueness of an entire function | Hadamard, Phragmén–Lindelöf, Carlson (type < π on the imaginary axis) | Carlson fails at type π: sin(πz) vanishes on the integers | entire |
+| Value distribution, omitted values | Picard, Nevanlinna second main theorem | Defect sum ≤ 2 for meromorphic f; small-function versions differ | entire |
+| Polynomial zeros, real-rootedness, Mahler measure | Gauss–Lucas, Eneström–Kakeya, Borcea–Brändén preservers; `complex_roots` | Sendov: large n (Tao 2020), all n claimed 2026; Lehmer open | entire |
+| Function of several variables | Hartogs extension, pseudoconvexity, ∂̄ (Hörmander), Cousin, Oka | One-variable intuition fails: no isolated singularities or zeros for n ≥ 2 | several |
+| Library value on or near a branch cut | Principal branches; signed zero; ball enclosures | Libraries disagree on the cut itself: pin the convention by test | several |
 
-Load [worked checks](references/worked-checks.md) when testing a contour calculation, singularity or zero count.
+Siblings, optional: `asymptotics-and-special-functions` (saddle points, asymptotic expansions, special functions, DLMF), `analytic-number-theory` (L-functions, zero counting for ζ), `dynamical-systems` (iteration of rational maps), `harmonic-analysis` (H^p, boundary values), `real-analysis`, `rigorous-numerics` (interval methods beyond this skill).
+
+## Trust flags
+
+- **SymPy `residue`/`integrate`**: exact output, but an improper integral may come back as a principal value or `nan`; arc limits are never checked. Upgrade: bound the arcs by hand; `mpmath.quad` is a numerical check, `acb.integral` a rigorous enclosure on a finite path.
+- **Sampled winding** (`np.unwrap(np.angle(...))`): heuristic; aliases under fast phase rotation and misses zeros near C. Upgrade: arcs whose `acb` enclosure lies in an open half-plane, summing `arg(f(b)/f(a))` (proof).
+- **Polynomial roots**: `numpy.roots`, `sympy.nroots`, `mpmath.polyroots` are estimates (`error=True` gives an error estimate, not a bound). `fmpz_poly.complex_roots()` returns proved isolating balls with multiplicities; `acb_poly.roots()` needs squarefree input and raises if it cannot isolate.
+- **Numerical conformal maps** (SC Toolbox, Zipper, `scipy.interpolate.AAA`): heuristic; error measured only at samples. AAA can create Froissart doublets (`clean_up=True` default removes them). Sage `RiemannSurface` period matrices are floats despite `integration_method='rigorous'`.
+- **Branches**: all libraries cut log/sqrt on (−∞, 0] but differ on the cut: `cmath`/NumPy honour signed zero (`sqrt(-1-0j) = -1j`), mpmath returns `+1j`, `acb` encloses both sides; Sage `canonicalize_radical` turns `sqrt(x^2)` into `x`, Mathematica `PowerExpand` assumes (ab)^c = a^c b^c. Proved only after a two-sided numerical test.
+- **Status claims** (Sendov, Brennan 2026 AI-assisted proofs; Krzyż, Lehmer open): dated 2026-12-09, mostly preprints; re-check before citing.
+
+## Load on demand
+
+- Load [contours-and-residues.md](references/contours-and-residues.md) when evaluating an integral or sum by residues, counting or isolating zeros with a certificate, expanding in an annulus, or continuing a function past its disk.
+- Load [conformal-and-geometric.md](references/conformal-and-geometric.md) when computing or bounding a conformal or quasiconformal map, harmonic measure, a univalent-function coefficient or distortion, or a Riemann-surface/uniformization statement.
+- Load [entire-and-value-distribution.md](references/entire-and-value-distribution.md) when growth, factorization, uniqueness from integer values, Picard/Nevanlinna statements, real-rootedness preservers, polynomial zero location or Mahler measure is at stake.
+- Load [several-variables-and-tools.md](references/several-variables-and-tools.md) when working in C^n (extension, pseudoconvexity, ∂̄, Cousin) or when a library's branch of log, sqrt or power decides a result.
+- Load [worked-checks.md](references/worked-checks.md) for runnable checks that refute common contour and branch shortcuts.

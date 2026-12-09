@@ -1,21 +1,50 @@
 ---
 name: differential-equations
-description: "Analyze existence, stability, and solutions of differential equations. Choose a symbolic method or numerical solver that respects the initial or boundary data."
+description: "Decide existence, uniqueness and continuation for ordinary and delay differential equations, decide whether an ODE has a closed-form or Liouvillian solution and check what a solver returns, and integrate an ODE numerically with a controlled, verified error."
 license: MIT
 metadata:
   author: AeonDave
   topic-source: "https://skilldb.dev/skills/mathematics-skills/differential-equations"
 ---
 
-# Differential Equations
+# Differential Equations (ODE and DDE)
 
-## Separate existence, evolution and observation
+Run 2026-12-09: SymPy 1.14, SciPy 1.18.1; SageMath 10.10 (Maxima). Maple, Mathematica, FriCAS, Julia, CAPD, ore_algebra: doc-verified only.
 
-- Write the state, independent variable, initial or boundary data, time interval and regularity class. For an ODE with a jointly continuous right-hand side, a local Lipschitz bound in the state, uniform on a time neighborhood, suffices for local existence and uniqueness. Local uniqueness does not rule out finite-time blow-up. Dividing by the right-hand side can remove equilibrium solutions.
-- In a first-order equation, test separability, an integrating factor for the linear form, or exactness of the differential form. Closed forms are globally exact under suitable domain topology. A Bernoulli substitution can miss zero solutions. For constant linear coefficients, handle repeated characteristic roots and resonant forcing. Use variation of parameters if a fundamental system is available.
-- For x'=Ax use the matrix exponential even when eigenvectors do not span. For nonlinear dynamics evaluate the Jacobian at each equilibrium. If every eigenvalue has negative real part, this implies local asymptotic stability. A positive real part implies instability. With no growing linear mode, a zero real part calls for a nonlinear argument or Lyapunov function. Track a parameter across equilibria when testing a bifurcation.
-- For linear PDEs examine the principal part, boundary geometry and admissible initial data. Heat, wave and Laplace equations propagate or constrain data differently. In separated-variable problems the boundary conditions select the eigenfunctions and spectrum. Laplace transforms carry the initial values; Fourier representations need the domain's periodicity, decay or boundary-extension convention.
-- For stiff dynamics compare an implicit method against an explicit adaptive one. Tolerance controls a local error estimate. For shooting or finite differences on a boundary-value problem check the boundary residuals and sensitivity to the start value. Confirm mesh refinement, invariant drift or agreement with an exact special solution over the full reported interval.
-- For y′=λy with Re λ<0, explicit Euler multiplies each step by 1+hλ. Decay requires |1+hλ|<1. For negative real λ this reduces to h<2/|λ|. At λ=−1000, h=0.0025 amplifies the magnitude whereas h=0.0015 damps it. This distinguishes a numerical instability from a growing model before changing the parameters. [Driscoll and Braun, absolute stability](https://fncbook.com/python/absstab-diffusion/)
+## Triage by problem shape
 
-Load [worked checks](references/worked-checks.md) when checking an initial-value solution or separating unstable dynamics from numerical instability.
+| Shape | Machinery and call | What the answer certifies, or the barrier | Load |
+|---|---|---|---|
+| Existence, uniqueness, lifetime | Picard–Lindelöf, Peano, Osgood, Carathéodory; maximal interval | Continuity gives existence only (x' = √\|x\|); finite T+ forces exit from every compact | existence |
+| Bounds, global existence | Comparison, Gronwall (β ≥ 0), Bihari; a priori bound + continuation | Bound must hold on the whole maximal interval | existence |
+| Stability of an equilibrium | Lyapunov, LaSalle, Chetaev; Jacobian | Linearization decides only hyperbolic points; global needs radially unbounded V | existence |
+| Eigenvalue/boundary problem, oscillation | Sturm–Liouville, Sturm comparison, Kneser; Fredholm alternative; `solve_bvp` | A converged BVP solve is one solution, not uniqueness | existence |
+| Delay equation | Method of steps; characteristic quasi-polynomial | Infinite-dimensional state; a delay can destabilize | existence |
+| Closed form at all? | Kovacic (order 2, rational coefficients), Singer; differential Galois | "No Liouvillian solution" from Kovacic is a proof; a CAS failing is not | symbolic |
+| Get and check a closed form | SymPy `dsolve`, Sage `desolve(contrib_ode=True)`, `DSolve`, Maple `dsolve` | General solutions miss singular ones and may hold on a subinterval | symbolic |
+| Symmetries, Painlevé, D-finite | Lie (`infinitesimals`, `symgen`), ARS test, `ore_algebra` | Painlevé test passed is necessary evidence only | symbolic |
+| Numerical trajectory | `solve_ivp` RK45/DOP853, BDF/Radau/LSODA; DifferentialEquations.jl | Tolerances bound a local estimate, not the global error | numerical |
+| Hamiltonian, DAE, events | Symplectic fixed-step; index reduction; event location | Energy drift; missed events between steps | numerical |
+| Theorem from a flow | Validated Taylor integration (CAPD, Taylor models) | Route to `rigorous-numerics` | numerical |
+| Periodic coefficients | Floquet, monodromy, Hill/Mathieu charts | Frozen eigenvalues decide nothing (Markus–Yamabe) | special |
+| Singular points, Fuchsian, Riccati/Abel | Frobenius, Fuchs relation, Heun, linearized Riccati | Integer exponent gap may (not must) give logs | special |
+| Limit cycles, integrability | Hilbert 16 status; Kovalevskaya exponents, Yoshida | H(2) finiteness open; counts from simulation are heuristic | special |
+
+Siblings, optional: `partial-differential-equations`, `dynamical-systems` (long-time behaviour, bifurcation, chaos), `numerical-methods`, `rigorous-numerics`, `asymptotics-and-special-functions` (special-function solutions, WKB), `complex-analysis`, `experimental-mathematics` (guessing ODEs), `computer-algebra-systems`.
+
+## Trust flags
+
+- SymPy `dsolve`: heuristic. Clairaut y = xy' + y'² returns only y = Cx + C² (Sage `contrib_ode=True` also gives y = −x²/4); y' = √y returns (x+C)²/4, false for x < −C; y'' = (x²+1)y returns a truncated series though e^{x²/2} solves it. No answer proves nothing.
+- `checkodesol` `(True, 0)`: the residual is identically zero as an expression; initial data, branches and missing solutions are unchecked. `(False, r)` may be a simplification failure: evaluate r.
+- Maple `dsolve`, `DSolve` (default `IncludeSingularSolutions -> False`), Maxima `ode2`: heuristic. Maple `DEtools[kovacicsols]` and FriCAS `kovacic` implement the decision procedure (FriCAS needs an irreducible operator).
+- `solve_ivp`: defaults `RK45`, `rtol=1e-3`, `atol=1e-6`, `max_step=inf`; keeps a local estimate below `atol + rtol*|y|`. Heuristic for the global error; events are missed when two crossings share a step. Upgrade: tolerance refinement, invariants, validated integration.
+- `solve_bvp`: `tol=1e-3` on a scaled collocation residual, `max_nodes=1000`; check `status == 0`.
+- Hartman–Grobman gives a homeomorphism only. A centre in the linearization, a Painlevé test passed, integer Kovalevskaya exponents, a simulated limit-cycle count: heuristic. Limit-cycle records carry a date: re-check.
+
+## Load on demand
+
+- Load [existence-and-qualitative.md](references/existence-and-qualitative.md) when proving existence, uniqueness, blow-up, a Gronwall/comparison bound, Lyapunov/LaSalle stability, a Sturm–Liouville, oscillation or BVP claim, or a delay-equation fact.
+- Load [symbolic-solution.md](references/symbolic-solution.md) when deciding whether a closed form or Liouvillian solution exists, running a CAS solver, using Lie symmetries, Painlevé or D-finite tools, or checking a returned solution.
+- Load [numerical-integration.md](references/numerical-integration.md) when choosing an integrator or tolerances, integrating stiff, Hamiltonian, event-driven or DAE systems, or verifying a trajectory.
+- Load [special-classes.md](references/special-classes.md) for periodic coefficients, singular points, Fuchsian, Riccati or Abel equations, limit cycles of polynomial fields, or integrability tests.
+- Load [worked-checks.md](references/worked-checks.md) for runnable checks that refute common shortcuts.

@@ -1,38 +1,40 @@
-# Worked checks
+# Worked checks that refute common shortcuts
 
-Evaluate these expressions in a Python session with SymPy, NumPy.
+Each block runs alone (SymPy 1.14, mpmath 1.3.0, NumPy; 2026-12-09) and asserts the fact it illustrates.
+
+1. Closing arcs: the arc term vanishes for P/Q only with a degree gap of 2, and for e^{iz}g(z) by Jordan's lemma. SymPy returns `nan` for the divergent ∫ x/(x²+1) (its principal value is 0, the arc contributes iπ) and π for ∫ sin x/x, which needs an indentation at 0 and Jordan's lemma.
+2. Keyhole branch: for ∫₀^∞ x^{a−1}/(x²+1) dx = π/(2 sin(πa/2)), 0 < a < 2, the residue at −i must use arg = 3π/2 (cut on [0, ∞)); the principal arg −π/2 gives a complex, wrong answer.
+3. Annulus: the z^{−1} coefficient of 1/(z(z−1)) at 0 is the residue −1, while on \|z\| > 1 the expansion starts at z^{−2}.
+4. Sampled winding numbers alias: z^600 sampled at 500 points on the unit circle "winds" 100 times.
 
 ```python
-import numpy as np
-from sympy import symbols, I, re, im, diff, integrate, sqrt, pi, oo, exp, cos, residue, simplify, Poly, expand
+import numpy as np, mpmath, sympy as sp
+x = sp.symbols('x', real=True); z = sp.symbols('z')
 
-x, y, t = symbols('x y t', real=True); z = symbols('z')
+# 1. arcs
+assert sp.integrate(x/(x**2 + 1), (x, -sp.oo, sp.oo)) is sp.nan
+assert sp.integrate(sp.sin(x)/x, (x, -sp.oo, sp.oo)) == sp.pi
 
-# 1. Cauchy-Riemann equations and harmonicity for f = z**2 (u = x**2 - y**2, v = 2*x*y)
-u = re(expand((x + I*y)**2)); v = im(expand((x + I*y)**2))
-diff(u, x) - diff(v, y), diff(u, y) + diff(v, x), diff(u, x, 2) + diff(u, y, 2)   # 0, 0, 0: u_x = v_y, u_y = -v_x, Laplacian of u vanishes
-integrate(-diff(u, y), x)                        # 2*x*y: harmonic conjugate from v_x = -u_y (v_y = u_x then fixes it up to a constant)
-v2 = im(expand((x - I*y)**2)); diff(u, y) + diff(v2, x)   # -4*y with v2 = -2*x*y: conj(z)**2 fails u_y = -v_x except at y = 0 -> not holomorphic
+# 2. keyhole: branch of z^(a-1) with arg in (0, 2*pi)
+a = mpmath.mpf('0.6')
+exact = mpmath.pi/(2*mpmath.sin(mpmath.pi*a/2))
+def keyhole(arg_minus_i):
+    res = lambda p, argp: mpmath.exp((a - 1)*(mpmath.log(abs(p)) + 1j*argp))/(2*p)   # Res at simple pole p
+    return 2j*mpmath.pi*(res(1j, mpmath.pi/2) + res(-1j, arg_minus_i))/(1 - mpmath.exp(2j*mpmath.pi*a))
+assert abs(keyhole(3*mpmath.pi/2) - exact) < 1e-12                 # correct branch
+assert abs(keyhole(-mpmath.pi/2) - exact) > 1                       # principal branch: wrong
+assert abs(mpmath.quad(lambda t: t**(a - 1)/(t**2 + 1), [0, 1, mpmath.inf]) - exact) < 1e-9
 
-# 2. residue theorem on the unit circle: integral_0^{2*pi} dt/(2 + cos t) = 2*pi/sqrt(3)
-res = residue(2/(I*(z**2 + 4*z + 1)), z, -2 + sqrt(3))   # only the pole -2 + sqrt(3) lies inside |z| = 1
-simplify(res), simplify(2*pi*I*res)                     # -sqrt(3)*I/3, 2*sqrt(3)*pi/3
-integrate(1/(2 + cos(t)), (t, 0, 2*pi))                 # 2*sqrt(3)*pi/3
+# 3. Laurent data depend on the annulus
+f = 1/(z*(z - 1))
+assert sp.residue(f, z, 0) == -1
+outer = sp.series(f, z, sp.oo, 5).removeO()
+assert sp.expand(outer*z).coeff(z, 0) == 0                          # no 1/z term on |z| > 1
 
-# 3. semicircular contour: integral_{-oo}^{oo} dx/(x**2 + 1) = pi; ML bound pi*R*max|f| = pi*R/(R**2 - 1) on the arc
-residue(1/(z**2 + 1), z, I), integrate(1/(x**2 + 1), (x, -oo, oo))   # -I/2, pi
-[float(pi*R/(R**2 - 1)) for R in (10, 100, 1000)]                      # 0.317, 0.0314, 0.00314 -> 0: the arc contributes nothing
-integrate(x/(x**2 + 1), (x, -oo, oo))           # nan: SymPy refuses. z/(z**2 + 1) ~ 1/z on the arc, integral of dz/z over a semicircle is I*pi, so the arc term does not vanish and the improper integral diverges (principal value 0)
-
-# 4. Rouche / argument principle: z**5 + 3*z + 1 has one zero in |z| < 1 (|3z| = 3 > |z**5 + 1| <= 2 on |z| = 1)
-[r for r in Poly(z**5 + 3*z + 1).nroots(n=20) if abs(r) < 1]         # [-0.332]
-tt = np.linspace(0, 2*np.pi, 20001); fz = np.exp(5j*tt) + 3*np.exp(1j*tt) + 1
-np.sum(np.diff(np.unwrap(np.angle(fz))))/(2*np.pi)                    # 1.0: winding number = zeros minus poles
-
-# 5. Joukowski map z + 1/z on the circle |z| = 2 is an ellipse with semi-axes 2 + 1/2 and 2 - 1/2
-simplify(expand(2*exp(I*t) + exp(-I*t)/2).rewrite(cos))   # 3*I*sin(t)/2 + 5*cos(t)/2
-
-# 6. DFT = polynomial evaluation at the N-th roots of unity omega^k, omega = exp(-2*pi*I/N) (numpy convention)
-X = np.fft.fft([1, 2, 3, 4]); om = np.exp(-2j*np.pi/4); P = lambda w: 1 + 2*w + 3*w**2 + 4*w**3
-np.max(np.abs(X - [P(om**k) for k in range(4)])), X   # 1.99e-15, [10.+0.j -2.+2.j -2.+0.j -2.-2.j]
+# 4. aliasing in a sampled argument principle
+t = np.linspace(0, 2*np.pi, 500, endpoint=False)
+v = np.exp(600j*t); v = np.append(v, v[0])
+assert round(np.sum(np.diff(np.unwrap(np.angle(v))))/(2*np.pi)) == 100   # true count of zeros: 600
 ```
+
+For a proved count use the interval winding test in [contours-and-residues.md](contours-and-residues.md); for library branch disagreements see [several-variables-and-tools.md](several-variables-and-tools.md).
