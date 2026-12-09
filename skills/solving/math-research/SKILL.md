@@ -1,6 +1,6 @@
 ---
 name: math-research
-description: "Investigate or resume a mathematical problem when the route is unknown. Use to develop a construction, improve a bound, explain an observed pattern, or test whether a proposed method generalizes."
+description: "Investigate or resume a mathematical problem when the route is unknown. Use to develop a construction, improve a bound or the record on a named instance, explain an observed pattern, or test whether a proposed method generalizes."
 license: MIT
 metadata:
   author: AeonDave
@@ -21,6 +21,7 @@ Start from the question or artifact the user has. Make a checkable advance: cons
 
 - [Proof strategies and reductions](references/proof-strategies.md) when a deduction stalls, an estimate loses strength, or a method needs to extend across parameters.
 - [Discovery from data](references/discovery-from-data.md) when terms, numerical constants or generated examples suggest a formula or a reusable construction, when judging how far numerical evidence can be trusted, or when running an integer-relation or recurrence-guessing tool.
+- [Construction toolkit](references/construction-toolkit.md) when a named instance needs an object beyond the published record: verify and mine the published witnesses, impose and audit an ansatz, drive SAT, MaxSAT or CP-SAT as construction engines (assumptions, cores, seeding, symmetry), local and large-neighbourhood search, and propagate a record. Skills carry methods, not per-instance records: take the frontier from the live literature.
 - [Finite construction and extremal search](references/finite-search.md) when extending a witness, certifying a bound, dividing a search into cases, or comparing competing search methods.
 - [Computational tools](references/computational-tools.md) when choosing a representation, solver, arithmetic backend or way to accelerate a measured bottleneck.
 - [From computation to proof](references/proof-and-computation.md) when an experimental identity, numerical sign, solver answer or formal theorem carries part of the argument.
