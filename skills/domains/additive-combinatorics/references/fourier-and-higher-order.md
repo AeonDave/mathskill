@@ -32,7 +32,7 @@ Use this file to decide which harmonic analysis a counting or density problem ne
 |---|---|---|---|
 | Density increment (Roth, Szemerédi, Heath-Brown) | best upper bounds for pattern-free sets | iterate: no pattern ⇒ density gain on a structured piece | in Z the structured piece is a Bohr set whose rank grows each step; this rank loss limited all bounds before Kelley–Meka |
 | Kelley–Meka sifting + almost periodicity | 3-APs, quasipolynomial bounds | exp(−c(log N)^{1/9}) ([Bloom–Sisask 2023](https://arxiv.org/abs/2309.02353)) | established for 3-APs; corners also have quasipolynomial bounds ([Jaber et al. 2025](https://arxiv.org/abs/2504.07006)); no quasipolynomial bound is known for 4-APs |
-| Energy increment / arithmetic regularity | counting lemmas for all patterns of complexity ≤ s, structure of all sets at once | f = nilsequence + L² small + U^{s+1}-tiny ([Green–Tao 2010](https://arxiv.org/abs/1002.2028)) | bounds come from the regularity iteration and are very weak; avoid when a density bound is the goal |
+| Energy increment / arithmetic regularity | counting lemma for systems of complexity ≤ s that have the flag property (translation-invariant and complexity-1 systems do), structure of all sets at once | f = nilsequence + L² small + U^{s+1}-tiny ([Green–Tao 2010](https://arxiv.org/abs/1002.2028)) | without the flag property the counting lemma fails (revision of Nov 2020, per the abstract); bounds come from the regularity iteration and are very weak; avoid when a density bound is the goal |
 | Ergodic (Furstenberg correspondence) | qualitative existence | no bounds | owner `dynamical-systems` |
 
 ## Bohr sets and the finite-field model
