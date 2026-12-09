@@ -11,12 +11,12 @@ Sandwich: ω(G) ≤ θ(Ḡ) ≤ χ_f(G) ≤ χ(G), and α(G) ≤ θ(G) ≤ χ_f(
 | χ ≥ n/α | an α upper bound | needs its own certificate | — |
 | χ ≥ 1 − λ_max/λ_min (Hoffman) | exact spectrum or a factored characteristic polynomial | `sympy` `charpoly`, Sage `charpoly()` | floating eigenvalues near an integer threshold prove nothing |
 | α ≤ n(−λ_min)/(k − λ_min), k-regular (ratio bound) | same | same | — |
-| χ ≥ θ(Ḡ) | dual-feasible SDP point in rational arithmetic | exact PSD test (`sympy` LDL or Cholesky over Q) | an SCS/Mosek float is not a proof: θ(C5) came back as 2.23606797661 vs √5 = 2.23606797750 (CVXPY+SCS, lab) |
+| χ ≥ θ(Ḡ) | feasible point X of the θ(Ḡ) SDP in rational arithmetic (zeros on the non-edges of G) | exact PSD test (`sympy` LDL or Cholesky over Q) | an SCS/Mosek float is not a proof: θ(C5) came back as 2.23606797661 vs √5 = 2.23606797750 (CVXPY+SCS, lab) |
 | χ_f, rational | optimal LP primal/dual over independent sets | exact rational LP: Sage `fractional_chromatic_number()` (Petersen 5/2, Clebsch 16/5, lab) | exponentially many columns; use column generation for larger graphs |
 | χ ≥ k+1 | UNSAT of the k-colouring CNF + DRAT proof | `drat-trim` | add symmetry breaking (fix a clique's colours) and say so |
 
-- For edge-transitive regular graphs θ = −nλ_min/(λ_max − λ_min) (Lovász 1979): Petersen gives 4, C5 gives √5, so θ can be computed exactly without an SDP there.
-- Sage `G.lovasz_theta()` needs the optional `csdp` package: absent in the lab build (`FeatureNotPresentError: csdp is not available`). Use CVXPY (`cp.Variable((n,n), symmetric=True)`, maximise `sum(X)` subject to `X >> 0`, `trace(X) == 1`, `X[i,j] == 0` on edges) and then certify exactly.
+- For edge-transitive regular graphs θ(G) = −nλ_min/(λ_max − λ_min) (Lovász 1979), the ratio bound attained: Petersen gives 4 = α, C5 gives √5, so θ(G) needs no SDP there. That is the α-side quantity; the χ lower bound θ(Ḡ) is the other sandwich entry (Petersen: θ(Ḡ) ≤ χ_f = 5/2 ≤ χ = 3), not 4.
+- Sage `G.lovasz_theta()` returns θ(G) and needs the optional `csdp` package: absent in the lab build (`FeatureNotPresentError: csdp is not available`). In CVXPY, θ(G) is `cp.Variable((n,n), symmetric=True)`, maximise `sum(X)` subject to `X >> 0`, `trace(X) == 1`, `X[i,j] == 0` on the **edges** of G; for θ(Ḡ) the zeros go on the **non-edges** (or run it on the complement). A feasible X is itself the certificate, so check its PSD status exactly.
 
 ## Exact χ, ω, α in practice
 
@@ -47,7 +47,7 @@ Before claiming a "new Ramanujan family", check bipartite vs non-bipartite, simp
 ## Strongly regular and distance-regular feasibility
 
 - Necessary conditions for srg(v,k,λ,μ): k(k−λ−1) = (v−k−1)μ; integral eigenvalue multiplicities (or the conference case); Krein conditions; absolute bound; plus case-specific non-existence results. They are never sufficient: "feasible" in [Brouwer's table](https://aeb.win.tue.nl/graphs/srg/srgtab.html) means unresolved unless marked `+`/`!`. Sage `is_strongly_regular(parameters=True)` and `is_distance_regular(parameters=True)` check a given graph (Petersen: `(10, 3, 0, 1)`, intersection array `([3, 2, None], [None, 1, 1])`, lab).
-- **Moore graphs of diameter 2** exist only for degree 2, 3, 7 and possibly 57 ([Hoffman–Singleton 1960](https://doi.org/10.1142/9789812796936_0038)). Degree 57 (srg(3250,57,0,1)) is open: a 2020 non-existence claim was shown flawed ([arXiv:2210.09577](https://arxiv.org/abs/2210.09577)).
+- **Moore graphs of diameter 2** exist only for degree 2, 3, 7 and possibly 57 ([Hoffman–Singleton, IBM J. Res. Dev. 4 (1960) 497–504](https://doi.org/10.1147/rd.45.0497)). Degree 57 (srg(3250,57,0,1)) is open: a 2020 non-existence claim was shown flawed ([arXiv:2210.09577](https://arxiv.org/abs/2210.09577)).
 - **Conway's 99-graph** srg(99,14,1,2): open, marked `?` in Brouwer's table (fetched 2026-12-09); one of Conway's $1,000 prize problems. Neighbouring entry srg(99,42,21,15) is marked non-existent with the comment "Kovaľ + AI".
 
 ## The sensitivity theorem as a method
