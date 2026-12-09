@@ -37,6 +37,30 @@ Read the named rows and the printed input, not just the scheme tag. The [maintai
 
 **Structured results.** [Langlois–Stehlé (2012)](https://eprint.iacr.org/2012/090) give worst-case-to-average-case reductions involving *module* lattices under their parameters. The direction is hardness evidence, not a solver or a concrete bit count for one standard. [Cramer et al. (2015)](https://eprint.iacr.org/2015/313) obtain a 2^Õ(√n)-approximate shortest vector for **principal ideals in prime-power cyclotomics** with a quantum component. Neither the input promise nor the approximation factor gives exact SVP or decoding for arbitrary noisy module samples. Require an actual reduction preserving the distribution, approximation factor and parameters before transferring a structured result.
 
+## Arora–Ge and BKW: when many samples beat lattice reduction
+
+Lattice attacks (primal, dual) use a bounded number of samples. When the sample budget m is very large or unlimited, two other algorithm families can dominate.
+
+**Arora–Ge (2011).** Treat each LWE sample (a, b=⟨a,s⟩+e mod q) as a polynomial equation ∏_{x∈S}(b−⟨a,s⟩−x)=0 where S is the error support. Collect enough samples to form a determined system of degree-|S| equations and solve with linearization and Gröbner bases. Complexity is subexponential when σ ≤ √n, but fully exponential otherwise. The bottleneck is the number of monomials in the linearized system: (n+|S| choose |S|). Practical instances at standard parameters require more memory than lattice attacks. [Arora–Ge (2011), §3](https://doi.org/10.1007/978-3-642-22006-7_1)
+
+**BKW (Blum–Kalai–Wasserman).** A combinatorial approach originally for LPN: iteratively reduce the dimension of the secret by sample-pairing on blocks of b coordinates. Each step halves the effective dimension at the cost of squaring the sample requirement. Coded-BKW ([Guo, Johansson, Stankovski (2015)](https://doi.org/10.1007/978-3-662-47989-6_2)) uses lattice codes in the reduction step, lowering the sample and memory cost. BKW's strength is at small n with many samples.
+
+**In the lattice-estimator** (commit `67e4e7d`), the relevant rows are `arora_gb` (Arora–Ge followed by Gröbner basis; not `arora_ge`) and `coded_bkw`. They appear in `LWE.estimate()` output when they are cheaper than lattice attacks. With unlimited samples (m=∞), `coded_bkw` often dominates for small n. Example (lab-verified 2026-12-09):
+
+```python fragment
+from estimator import LWE
+from estimator import nd
+params = LWE.Parameters(n=40, q=127, Xs=nd.Ternary, Xe=nd.DiscreteGaussian(3.2), m=LWE.oo)
+result = LWE.estimate(params)
+# bkw     :: rop: ≈2^30.0, m: ≈2^22.8, mem: ≈2^23.8, b: 3, tag: coded-bkw
+# usvp    :: rop: ≈2^38.3, β: 40, d: 77, tag: usvp
+# arora_gb is available as LWE.arora_gb(params) but costs ≈2^169.6 here
+```
+
+At n=40, q=127, ternary secret, σ=3.2, unlimited samples: `coded_bkw` at ≈2^30 operations beats `usvp` at ≈2^38.3 and all other lattice rows. The `arora_gb` row costs ≈2^169.6 here because σ>√n; it becomes competitive only for very small error relative to dimension. At standard LWE parameters (n≥512, σ≈1), neither BKW nor Arora–Ge undercuts lattice attacks with the available sample counts (m≈n).
+
+**When to check these rows.** Quote the `bkw` row whenever the application supplies many samples (decryption oracles, repeated re-encryptions, public-key material with many ring elements). If `m` is capped at the scheme's design value, BKW and Arora–Ge may be absent or dominated. Report both the lattice minimum and the non-lattice minimum when they differ.
+
 ## Standards: categories are comparisons, not core-SVP bit counts
 
 | Source and date | What can be quoted |

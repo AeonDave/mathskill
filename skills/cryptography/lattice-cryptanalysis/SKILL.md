@@ -25,5 +25,6 @@ Choose the mathematical claim before the reducer. “There is a short vector,”
 - Load [Small roots and RSA](references/coppersmith-and-rsa.md) when the inference turns on a root bound, its modulus or elimination, or a univariate recovery must be checked end to end.
 - Load [Hidden numbers and knapsacks](references/hidden-number-and-knapsack.md) when deciding what leakage identifies, how many samples a result needs, or whether an oracle threshold applies.
 - Load [Concrete lattice security](references/lwe-concrete-security.md) when comparing estimator outputs, structured instances or standards categories.
+- Load [Simulators, dimensions for free, and LWE with hints](references/simulators-and-hints.md) when predicting a BKZ profile without running reduction, accounting for side information or leaked coordinates, or understanding the sieve dimension actually costed in an estimate.
 
 Use `public-key-cryptanalysis` for RSA/DH triage before a bounded-unknown model exists; `elliptic-curve-cryptography` for group or curve properties; `post-quantum-cryptography` for scheme selection; `number-theory` for ordinary factorization.
