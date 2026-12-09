@@ -59,7 +59,7 @@ class SkillInstallTests(unittest.TestCase):
         elsewhere = self.work / "elsewhere"
         elsewhere.mkdir()
         try:
-            (self.destination / "learning").symlink_to(elsewhere, target_is_directory=True)
+            (self.destination / "understanding").symlink_to(elsewhere, target_is_directory=True)
         except OSError as error:
             self.skipTest(f"Directory symlink unavailable: {error}")
         result = self.run_install("--skills", "math-dependency-map", "--layout", "group", check=False)

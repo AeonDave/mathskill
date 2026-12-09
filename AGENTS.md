@@ -44,7 +44,7 @@ A skill carries knowledge and method. It does not decide what its reader may do.
 | `skills/domains/` | A field's machinery: which method fits which problem shape, its hypotheses, failure cases, barriers and resources |
 | `skills/cryptography/` | Attacks, concrete security estimates and security proofs for cryptographic constructions |
 | `skills/computation/` | Executable calculations and their input/output contracts; the workflow of a proof assistant or computer algebra system |
-| `skills/learning/` | Reconstruction and explanation for a particular reader |
+| `skills/understanding/` | Understanding and extending results: reading a paper, dissecting a theorem or definition, mapping dependencies, generalizing, transferring a method, entering a field |
 | `skills/writing/` | Turning results into a document: structure, LaTeX source, bibliography, the built PDF and its submission |
 
 Read the closest skill before editing. Add depth there. Create a separate reference when the task can load it independently, and link it from the entry point with the condition that makes it worth reading. Create a skill only when an existing description would miss a distinct recurring task. Name a field as its researchers do. Keep each fact in one skill and name the sibling that owns the rest: a domain skill says which computation to run and how far to trust it, the computation skill owns the tool's workflow.

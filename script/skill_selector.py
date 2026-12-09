@@ -16,7 +16,9 @@ CATEGORY_COLORS = {
     "behaviours": 96,
     "computation": 33,
     "domains": 36,
-    "learning": 32,
+    "cryptography": 31,
+    "understanding": 32,
+    "writing": 34,
     "solving": 35,
 }
 FALLBACK_COLORS = (36, 33, 35, 32, 34, 96, 95, 94, 93, 92)

@@ -118,7 +118,16 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`math-lean-formalization`](skills/computation/math-lean-formalization/SKILL.md) | Formalize in Lean 4 with mathlib; audit statement fidelity, compilation and axioms |
 | [`math-research-paper`](skills/writing/math-research-paper/SKILL.md) | Write a paper as LaTeX with a built, checked PDF; bibliography; arXiv and journal submission |
 
-The [learning skills](skills/learning) reconstruct a concept, map dependencies, transfer a method, generalize a theorem, dissect a theorem or plan study around a concrete problem.
+### Understanding and extending results
+
+| Skill | Use it to |
+|---|---|
+| [`math-concept-reconstruction`](skills/understanding/math-concept-reconstruction/SKILL.md) | Reconstruct why a research-level definition or construction is the way it is from its uses, repair one opaque step of an argument, or translate a claim between concrete and abstract descriptions |
+| [`math-dependency-map`](skills/understanding/math-dependency-map/SKILL.md) | Build or audit the dependency graph of a proof, paper or Lean project, extract it from LaTeX source or a Lean blueprint, and locate the weakest link, missing prerequisites and circular justifications |
+| [`math-generalization-ladder`](skills/understanding/math-generalization-ladder/SKILL.md) | Propose, compare or test generalizations of a mathematical result: choose the generalization move, predict which part of the proof survives, find the first unsupported extension and the witness that refutes a naive one |
+| [`math-method-transfer`](skills/understanding/math-method-transfer/SKILL.md) | Extract a reusable technique from a proof and test whether it carries over to another field or problem, using documented cross-field transfers as templates; also map a field's methods by the decisions they support |
+| [`math-study-plan`](skills/understanding/math-study-plan/SKILL.md) | Plan how to get up to speed in a research area or in a target paper: which surveys and texts to read in what order, which prerequisites a paper actually needs, how to read a hard paper, and checkpoints with checkable answers |
+| [`math-theorem-dissection`](skills/understanding/math-theorem-dissection/SKILL.md) | Dissect a theorem for research use: what each hypothesis does, where the proof's key lemma and main estimate sit, how the formal, quantitative and sharp versions differ from the textbook statement, and whether the argument can be reused |
 
 ## Install
 

@@ -1,6 +1,6 @@
 ---
 name: math-dependency-map
-description: "Build or audit the dependency graph of a proof, paper, Lean project or course, extract it from LaTeX source or a Lean blueprint, and locate the weakest link, missing prerequisites and circular justifications."
+description: "Build or audit the dependency graph of a proof, paper or Lean project, extract it from LaTeX source or a Lean blueprint, and locate the weakest link, missing prerequisites and circular justifications."
 license: MIT
 metadata:
   author: AeonDave
@@ -18,7 +18,6 @@ Start at the result the reader wants. For each step ask which earlier fact it co
 | A paper (LaTeX on arXiv) | `https://arxiv.org/e-print/ID`, then the extractor in the reference: labels in theorem-like environments, `\ref`/`\cref`/`\eqref` and `\cite` inside proofs | Custom `\newtheorem` names, statements split over `\input` files, refs in comments, "Proof of Theorem 1" placed far from its statement, implicit "by the previous claim" |
 | A Lean blueprint (leanblueprint) | `\uses{...}` in `blueprint/src/content.tex`; the rendered dependency graph | `\uses` in a statement means "needed to state", in a proof "needed to prove"; `\leanok` is an author claim |
 | A Lean project | `lake exe graph` (modules), a declaration-level meta command, `#print axioms` (transitive axioms) | Module imports over-approximate logical use; `#print axioms` lists axioms, not lemmas |
-| A course or study plan | Map prerequisites of definitions as well as theorems | Route sequencing to `math-study-plan` |
 
 ## Node and edge discipline
 
