@@ -37,7 +37,7 @@ The natural action is one copy of A5/A4 (class 8, order 12). Use the table of ma
 - `Extensions(G, M)` returns the extensions as pc groups, so G must be solvable; they are listed up to equivalence, not isomorphism (GAP Reference §46.8). `ExtensionRepresentatives(G, M, P)` reduces modulo a group P of compatible pairs (`CompatiblePairs(G, M)`), still not to isomorphism types. Finish with `IdGroup` or `IsomorphismGroups`.
 
 ```gap
-gap> K:=SmallGroup(4,2);;
+gap> K:=SmallGroup(4,2);;   # C2 x C2
 gap> M:=GModuleByMats(List(GeneratorsOfGroup(K), g->IdentityMat(1,GF(2))), GF(2));;
 gap> List(Extensions(K,M), IdGroup);
 [ [ 8, 5 ], [ 8, 2 ], [ 8, 3 ], [ 8, 3 ], [ 8, 2 ], [ 8, 2 ], [ 8, 3 ], [ 8, 4 ] ]

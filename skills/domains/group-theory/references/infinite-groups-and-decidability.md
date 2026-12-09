@@ -14,7 +14,7 @@ Before trying to decide a property of a presentation, place the group in a class
 | Polycyclic-by-finite | Solvable | Solvable | Solvable (Segal 1990); f.g. nilpotent earlier (Grunewald–Segal) | as cited in [this isomorphism-problem paper, introduction](https://web.stevens.edu/algebraic/alexeim/Publications/All_files_temp/isomorphism_revised_73.pdf) |
 | Compact 3-manifold groups | Uniformly solvable (Thm 4.1) | Uniformly solvable (Thm 4.10, Préaux) | Solvable for closed orientable (Thm 4.20); membership solvable (Thm 4.11) | AFW |
 
-- Solvability is uniform only where stated: a solution for each group in a class is weaker than one algorithm taking the presentation as input. Conjugacy solvability does not pass to finite-index overgroups (AFW §4.2).
+- Solvability is uniform only where stated: a solution for each group in a class is weaker than one algorithm taking the presentation as input. Conjugacy solvability does not automatically pass to finite extensions, unlike the word problem (AFW §4.2).
 - Decidability of residual finiteness for one-relator groups is open (survey above). Do not infer residual finiteness from a solvable word problem.
 - Practical route for a given presentation: try kbmag for an automatic structure (certifies the word problem), check small cancellation C'(1/6) by hand or code (gives hyperbolicity), or recognise a 3-manifold group (`low-dimensional-topology`, SnapPy `fundamental_group()`).
 
@@ -25,9 +25,9 @@ B(m, n) is the free m-generator group of exponent n.
 |---|---|---|
 | 1, 2, 3, 4, 6 | Finite (Burnside for 2, 3; Sanov for 4; M. Hall for 6) | classical |
 | 5 | B(2,5) finite or infinite: open | check the Kourovka notebook |
-| odd n ≥ 4381 | Infinite (Novikov–Adian 1968) | [Adian 2015 abstract](https://link.springer.com/article/10.1134/S0081543815040045) |
-| odd n ≥ 101 | Infinite, announced by Adian 2015 with the full proof to appear separately | same; check whether the full proof was published |
-| all n ≥ 2^48 (Ivanov 1994); n ≥ 8000 (Lysënok 1996) | Infinite | secondary summary only; read the papers before citing |
+| odd n ≥ 4381 | Infinite (Novikov–Adian 1968); Adian's 1975 monograph lowered this to odd n ≥ 665 | [Adian 2015 abstract](https://link.springer.com/article/10.1134/S0081543815040045); 665 is secondary ([Wikipedia: Burnside problem](https://en.wikipedia.org/wiki/Burnside_problem)), monograph not opened |
+| odd n ≥ 101 | Infinite, announced by Adian 2015 with the full proof to appear separately; Wikipedia (read 2026-12-09) says it was never published | same; check again before citing |
+| even n ≥ 2^48 with 2^9 dividing n (Ivanov 1994); even n ≥ 8000 (Lysënok 1996); with Novikov–Adian this covers all n ≥ 2^48 | Infinite | secondary summary only ([Wikipedia: Burnside problem](https://en.wikipedia.org/wiki/Burnside_problem)); read the papers before citing |
 
 - Restricted Burnside problem (Zelmanov): for each m, n there are finitely many finite m-generator groups of exponent n, so a largest finite quotient R(m,n) exists. This does not decide whether B(m,n) is finite.
 - Compute in finite p-quotients rather than with coset enumeration on B(m,n), which cannot terminate when B(m,n) is infinite. ANUPQ imposes the exponent law during the p-quotient: `Pq(F : Prime := 5, ClassBound := c, Exponent := 5)` ([ANUPQ ch. 4](https://docs.gap-system.org/pkg/anupq/doc/chap4.html); doc-verified, not in the lab).
@@ -35,7 +35,7 @@ B(m, n) is the free m-generator group of exponent n.
 ## Growth, amenability, Tits alternative
 - Polynomial growth implies virtually nilpotent (Gromov); a finitely generated linear group over a field contains F₂ or is virtually solvable (Tits). Use these to reduce: polynomial growth → nilpotent machinery (polycyclic tools); linear without F₂ → solvable machinery.
 - Groups without F₂ need not be amenable: Ol'shanskii's Tarski monsters and Adian's free Burnside groups of large odd exponent refute von Neumann–Day; Ol'shanskii–Sapir gave finitely presented examples.
-- Thompson's group F contains no F₂ and is not elementary amenable. Its amenability was open for decades; a preprint dated 2026-09-23 claims F is nonamenable, with a Lean formalisation listed ([openai/math repository](https://github.com/openai/math/tree/main/preprints/Thompsons-group-F-is-nonamenable-September-23-2026)). As of its listing it was not peer reviewed. Treat it as a claim; re-check for refereed confirmation before using it as a theorem.
+- Thompson's group F contains no F₂ and is not elementary amenable. Its amenability was open for decades; a preprint dated 2026-09-23 claims F is nonamenable ([openai/math repository](https://github.com/openai/math/tree/main/preprints/Thompsons-group-F-is-nonamenable-September-23-2026); the directory holds `paper.pdf` and its LaTeX sources only, read 2026-12-09). As of its listing it is a preprint, not a refereed paper. Treat it as a claim; re-check for refereed confirmation before using it as a theorem.
 
 ## Open problems: how to cite
 - The Kourovka notebook is the standard list ([arXiv:1401.0300](https://arxiv.org/abs/1401.0300)). As of v51 (30 Nov 2026) it is the 21st edition with 150 new problems. Problems marked ♯ have AI-proposed solutions not yet confirmed and count as unsolved; an "Archive of Solved Problems" holds the rest. Updates also appear on the [editors' site](https://kourovkanotebookorg.wordpress.com/).
