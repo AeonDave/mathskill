@@ -49,6 +49,47 @@ Trust.lean:3:8: warning: declaration uses `sorry`
 
 `#print axioms` is transitive: it reports axioms used by every lemma the proof depends on, which is why it catches a `sorry` in a helper that the blue tick misses. Run it on the main theorem, not on lemmas. A file containing only `theorem only_sorry : 1 = 2 := by sorry` made `lake env lean` print one warning and exit 0 (lab): exit status and a green CI badge are not an audit.
 
+## Hypotheses escape the axiom audit
+
+`#print axioms` lists axioms, never hypotheses. A cited result carried as a theorem binder, as a `Prop` field of a structure argument, or as a `Prop`-valued class assumption leaves the axiom line standard, even when the hypothesis is false. Lab run (each statement concludes `0 = 1` from an unsatisfiable assumption):
+
+```lean
+theorem main_of_key (key : ∀ n : ℕ, n + 1 ≤ n) : (0 : ℕ) = 1 := by
+  have := key 0; omega
+#print axioms main_of_key
+
+structure Setup where
+  N : ℕ
+  key : N + 1 ≤ N
+theorem main (S : Setup) : (0 : ℕ) = 1 := by
+  have := S.key; omega
+#print axioms main
+
+class KeyLemma : Prop where
+  key : ∀ n : ℕ, n + 1 ≤ n
+theorem main' [KeyLemma] : (0 : ℕ) = 1 := by
+  have := KeyLemma.key 0; omega
+#print axioms main'
+
+example : IsEmpty Setup := ⟨fun S => by have := S.key; omega⟩
+example : ¬ KeyLemma := fun h => by have := h.key 0; omega
+```
+
+Real output (namespace `Demo`, linter hint text trimmed):
+
+```text
+'Demo.main_of_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Demo.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gaps.lean:20:8: warning: The instance assumption `[KeyLemma]` does not contain free variables.
+'Demo.main'' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+All three are axiom-clean and prove only "missing mathematics implies result". The last two examples are the test that exposes it: an `IsEmpty`/`¬` proof shows the assumption unsatisfiable; constructing an instance shows it satisfiable. The `linter.concreteInstances` warning flags only a class assumption without free variables; a binder or a structure field gets no warning. `lean_minimal_hypotheses` (lean-lsp-mcp) skips instance binders. Audit rule: list every explicit, instance and structure-field hypothesis of `#check @thm` that is not a standard mathematical hypothesis of the informal statement; each one is a named condition of the claim (`formalizing-a-paper.md`).
+
+## Oracle tactics
+
+[LeanSage](https://github.com/oOo0oOo/LeanSage) (MIT, commit 0beba03, README tested with SageMath 10.7, Lean 4.34.1): `by sage` in its default oracle mode asks Sage and, on success, closes the goal with `sorry`; the README states that an oracle success is not a Lean proof, and `#print axioms` shows `sorryAx`. On an existential goal Sage can return witnesses that are inserted into a real proof (witness mode; its tests reject `sorryAx` there). `sage%` only suggests a computed term. Doc-verified; not run in the lab. Treat any external-oracle tactic the same way until `#print axioms` says otherwise.
+
 ## Ways to get a misleading green without a visible axiom
 
 - **Wrong `implemented_by` plus native evaluation.** Lab run:
@@ -100,6 +141,6 @@ Output: `looks_like_add : 2 * 3 = 6`. Axioms are standard; the source text lies.
 
 1. **Statement fidelity.** The `#check @thm` type, read blind, says the intended theorem; vacuity and junk-value checks passed (`statement-fidelity.md`). For a known result, compare with mathlib's or Formal Conjectures' statement; mathlib maintainers vet the statements it states for famous results (Did you prove it?).
 2. **Target compilation.** `lake build` succeeds in the pinned repository and the module containing the theorem is in the build graph.
-3. **Transitive axiom audit.** `#print axioms Full.name` ⊆ `[propext, Classical.choice, Quot.sound]`, or the extra axioms are listed in the claim. For untrusted code add `lake check` or `lake comparator --paranoid`.
+3. **Transitive axiom audit.** `#print axioms Full.name` ⊆ `[propext, Classical.choice, Quot.sound]`, or the extra axioms are listed in the claim. Every hypothesis of `#check @Full.name` that the informal statement does not have is listed as a condition. For untrusted code add `lake check` or `lake comparator --paranoid`.
 
 Report: declaration name, repository and commit, `lean-toolchain`, mathlib rev, the commands run and the axiom line verbatim. What remains trusted after the gold standard, per the Lean reference: soundness of Lean's logic, the comparator plumbing and sandbox, no bug shared by all kernels used, and a faithful challenge statement.

@@ -23,6 +23,7 @@ Runs: Lean 4.37.0-rc2, mathlib tag v4.37.0-rc2, lab, 2026-12-09, `lake env lean 
 - A failed `exact?` means no single lemma closes the goal with the current hypotheses; it is no evidence the fact is missing from mathlib. Restate the goal in mathlib's normal form (`simp` first, then `exact?`) and retry.
 - Loogle (`https://loogle.lean-lang.org/json?q=Real.sqrt, Real.log` answered `Found 23 declarations mentioning Real.log and Real.sqrt`, first hit `Real.log_sqrt`, 2026-12-09) searches by constants, name fragments in quotes, subterm patterns and `|- conclusion` patterns. LeanSearch (`POST https://leansearch.net/search`) takes natural language and answered with `NNReal.sqrt_sq`, `Real.sqrt_sq`. Query formats are in `math-research-conduct`. Moogle (`moogle.ai`) did not respond on 2026-12-09: do not plan around it.
 - Every external hit comes from the index's mathlib revision. Names are renamed and deprecated often (`Nat.add_eq_left` above is a current name; older material uses others). Confirm with `#check @Name` in the pinned project before writing the proof around it; a deprecated alias compiles with a warning and disappears later.
+- Through an MCP server, `lean_multi_attempt` screens several tactics per position and `lean_local_search` confirms names without a rate limit (`lean-lsp-mcp.md`).
 - Naming convention predicts names: `Real.sqrt_le_sqrt`, `Finset.card_le_univ`, `mul_le_mul_of_nonneg_left`; conclusion first, hypotheses as `_of_`. Guessing a name and checking it with `#check` is often faster than search.
 
 ## Automation map

@@ -111,6 +111,35 @@ example : ∀ n : ℕ, n - 1 < n := by plausible
 
 `decide` needs a `Decidable` instance that reduces. Under `open Classical` every proposition gets the instance `Classical.propDecidable`, which does not compute: in the lab (4.37.0-rc2) `decide` on `Real.pi = 0 ∨ Real.pi ≠ 0` failed with `Tactic 'decide' failed to reduce ... reduction got stuck at choice`, the hint naming `propDecidable` from `open scoped Classical`. This does not change what a statement means, but a definition that branches with `if p then ... else ...` on a classical instance cannot be evaluated by `decide`, `#eval` or `rfl`, so you lose the cheap instance tests above. Keep computable `DecidableEq`/`DecidablePred` instances in definitions you want to test.
 
+## Definition red team
+
+Run on every new `def`, `structure`, `class` or `instance` before proving anything about it; the checks follow the definition section of [mathlib-quality's red-team rubric](https://github.com/CBirkbeck/mathlib-quality/blob/19f70887b0fdd0a7035aae793a08251fbafd8abd/skills/mathlib-quality/references/tauceti-redteam.md) (MIT, commit 19f7088, 2026-11-24); wording and examples are ours.
+
+| Check | Lean form | A failure means |
+|---|---|---|
+| Witness | `example : IsFoo standardExample := ...` | Too strong, or unusable: you cannot even build the standard case |
+| Non-witness | `example : ¬ IsFoo standardNonExample := ...`; also try to prove `IsFoo nonExample` | A provable non-example: too weak |
+| Agreement with mathlib | `example : ∀ x, IsFoo x ↔ Mathlib.foo x := ...` | Disagreement: wrong definition. Success: a duplicate; use mathlib's |
+| Specialisation | Instantiate the main theorem at a known case: `example : <known fact> := thm ...` | The general statement does not specialise to what it should |
+| Degenerate inputs | `n = 0`, empty set, trivial group, zero ring, characteristic 2 | A junk value making something hold for the wrong reason |
+| Instance diamond | `example : (inst₁ : C T) = inst₂ := rfl`, then `by with_reducible_and_instances rfl` | Not defeq: two incompatible structures. Defeq only by `rfl`: `simp`/`rw` may fail on visibly equal terms |
+| Name against strength | Read `#check @foo_iff`, `@foo_eq`, `@foo_unique` | `_iff` proving one direction, `_eq` proving `≤`, `_unique` without uniqueness: the name overclaims |
+| Unexercised `Prop` | A predicate or hypothesis structure with no nontrivial witness | Try to prove it unsatisfiable or always true |
+
+Discriminating example (lab): the textbook-looking definition passes the witness test and fails the non-witness test.
+
+```lean
+def MyPrime (n : ℕ) : Prop := ∀ d, d ∣ n → d = 1 ∨ d = n
+example : MyPrime 7 := fun d hd => (Nat.prime_seven).eq_one_or_self_of_dvd d hd
+example : MyPrime 1 := fun _ hd => Or.inl (Nat.dvd_one.mp hd)    -- 1 is not prime
+example : ¬ ∀ n, MyPrime n ↔ n.Prime :=
+  fun h => Nat.not_prime_one ((h 1).mp fun _ hd => Or.inl (Nat.dvd_one.mp hd))
+example : (AddMonoidWithOne.toNatCast : NatCast ℤ) = instNatCastInt := by
+  with_reducible_and_instances rfl
+```
+
+All five compiled. A theorem `myPrime_iff (h : n.Prime) : MyPrime n` would also compile: only reading the name against `#check` catches that it proves one direction. Agreement by `rfl` shows equal values, not equal computational behaviour: a `def` run by `decide` or `#eval` can still be slow or stuck.
+
 ## Back-translation protocol
 
 1. Write the informal statement with every implicit hypothesis made explicit (domains, nonemptiness, `n ≥ 1`, differentiability, summability).
@@ -118,5 +147,5 @@ example : ∀ n : ℕ, n - 1 < n := by plausible
 3. List each operation from the junk-value, coercion, range and cardinality sections above that occurs, and check its edge case.
 4. Run the vacuity test (`False` from hypotheses) and a satisfiability witness.
 5. Instantiate at 2-3 small values and evaluate with `decide`/`norm_num`/`simp`; run `plausible` on the universal form.
-6. Prefer existing mathlib definitions to new ones; a new `def` needs its own sanity lemmas (value at small inputs, agreement with a known characterization).
+6. Prefer existing mathlib definitions to new ones; run the definition red team above on each new one.
 7. If mathlib or Formal Conjectures already states the result, compare with that statement and note any difference in hypotheses (`formalization-landscape.md`).
