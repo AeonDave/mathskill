@@ -30,7 +30,7 @@ Siblings, optional: `number-theory` (Diophantine triage, Thue and Mordell equati
 - LMFDB's r_an is rigorous for r_an ≤ 3 and N ≤ 500000, and a displayed r_an = 4 means only r_an ∈ {2, 4}. Genus-2 isogeny classes are identified heuristically. Read `mw_rank_proved`.
 - Labels: Cremona `11a1` is LMFDB `11.a2`, confirmed by a live query. The two schemes order curves within a class differently.
 - Sturm conventions: PARI `mfsturm([23,2])` = 4 is the largest order of vanishing; Sage `sturm_bound()` = 5 is the number of coefficients to check.
-- The rank record is ≥ 32 (Elkies–Klagsbrun–Li, 2026), and the largest rank known exactly is 22 ([Dujella](https://web.math.pmf.unizg.hr/~duje/tors/rankhist.html)). Check again before citing.
+- The rank record is ≥ 32 (Elkies–Klagsbrun–Li, 2026); its rank is proved = 32 only under GRH for totally real Dedekind zeta functions (Jain, 2026). The largest rank known unconditionally is 22 ([Dujella](https://web.math.pmf.unizg.hr/~duje/tors/rankhist.html)). Check again before citing.
 - Magma 2.26-11 fixed bugs in its Chabauty code ([patch notes](https://docs.magma-maths.org/patchnotes/2.26-11.html)). Record the version.
 - Without PARI's `elldata`, `ellinit("11a1")` raises an error, so pass the coefficients. Sage's default Cremona database stops at N = 9999. Repeated LMFDB API queries can return a reCAPTCHA page instead of JSON.
 

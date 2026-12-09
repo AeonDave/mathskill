@@ -61,7 +61,7 @@ assert all(c % 691 == 0 for c in F)       # agreement beyond the bound, as the t
 | CM fields | Every elliptic curve is potentially modular and satisfies Sato–Tate | [Allen et al.](https://arxiv.org/abs/1812.09999) |
 | Totally real, abelian surfaces | Potentially modular, so genus-2 curves have meromorphic continuation and a functional equation; infinitely many modular abelian surfaces over Q with End = Z | [Boxer–Calegari–Gee–Pilloni](https://www.numdam.org/item/10.1007/s10240-021-00128-2.pdf) |
 
-Manuscripts from 2026 claim modularity of all elliptic curves over all totally real fields and over CM fields without ζ₅, through a "geometric prime switch" ([listing](https://hexagonmath.org/2610.00156v1)). They were unrefereed as of 2026-12. Cite them only as claims and check their status.
+A note from October 2026 claims modularity of all elliptic curves over all totally real fields and over CM fields without ζ₅ ([listing](https://hexagonmath.org/2610.00156v1), which parses an argument attributed to OpenAI and labels its own text part AI-generated). It was unrefereed as of 2026-12. Cite it only as a claim and check its status.
 
 ## The modular method: computational steps
 
