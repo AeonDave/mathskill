@@ -23,7 +23,7 @@ metadata:
 | Topological algebra needing an abelian category | Condensed (Clausen–Scholze) / pyknotic (Barwick–Haine) objects | Size handled by cardinal cutoffs or universes; check which | higher |
 | Check a categorical statement mechanically | mathlib `CategoryTheory`, `monoidal` tactic; finite enumeration; Catlab.jl | Word problem of finitely presented categories is undecidable | formal |
 
-Siblings, optional: `math-homological-algebra` (abelian, triangulated, derived and stable categories, spectral sequences; its `category-theory-pitfalls.md` owns size, evil statements, Yoneda, descent, model-category basics), `math-logic` (topos-theoretic logic beyond a pointer), `math-lean-formalization` (Lean workflow, statement fidelity), `math-topology`, `math-algebraic-geometry` (sites in practice).
+Siblings, optional: `math-homological-algebra` (abelian, triangulated, derived and stable categories, spectral sequences; its `category-theory-pitfalls.md` owns size, evil statements, Yoneda, descent, model-category basics), `math-logic` (topos-theoretic logic beyond a pointer), `lean4` (Lean workflow), `math-lean-formalization` (statement fidelity), `math-topology`, `math-algebraic-geometry` (sites in practice).
 
 ## Trust flags
 

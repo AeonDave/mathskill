@@ -6,7 +6,7 @@ Every status below was read on 2026-12-09 from the linked page and moves fast: r
 
 | Check | Where | Pitfall |
 |---|---|---|
-| Name or statement shape | Loogle, LeanSearch, `exact?` (`proving-workflow.md`) | Index revision differs from your pin |
+| Name or statement shape | Loogle, LeanSearch, `exact?` (`lean4`, proving workflow) | Index revision differs from your pin |
 | Named theorems | [1000+ theorems](https://leanprover-community.github.io/1000.html): 244 formalized in Lean, 1 statement-only (page read 2026-12-09); a companion page lists those not yet in Lean; also Wiedijk's 100 | Lists lag the library and record one prover's declaration per entry, possibly in a project rather than mathlib |
 | Undergraduate coverage | Library overview and the [missing undergraduate topics](https://mathlib.org/undergrad_todo.html) list (moved from the community site to mathlib.org) | Absence from the overview is not absence from mathlib |
 | Research-level results | Project repositories below; mathlib's `Archive`/`Counterexamples` folders | A project result is not in mathlib until upstreamed; build the project at its own pin |
@@ -23,7 +23,7 @@ Every status below was read on 2026-12-09 from the linked page and moves fast: r
 | PrimeNumberTheoremAnd (PNT with classical error term, PNT in APs; Chebotarev as stretch) | Ongoing; IEANTN material moving to `teorth/IEANTN` (notice 2026-08). Math Inc reports completing the strong PNT challenge with Gauss in three weeks, about 25,000 lines | [repo](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd), [Math Inc, Gauss](https://www.math.inc/gauss) |
 | Sphere packing in dimension 8 (Viazovska) | Sorry-free proof announced 23 Feb 2026, remaining goals formalized by Gauss; the Gauss PR still needs refactoring before merge; Gauss also produced a dimension-24 autoformalization | [project page](https://thefundamentaltheor3m.github.io/Sphere-Packing-Lean/) |
 
-"Sorry-free" in an announcement is not the three exit gates: check the repository's pin, build and axiom line yourself (`trust-and-verification.md`).
+"Sorry-free" in an announcement is not the three exit gates: check the repository's pin, build and axiom line yourself (`lean4`, trust and verification).
 
 ## Planning a formalization with a blueprint
 

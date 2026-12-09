@@ -33,7 +33,7 @@ For a failed proof, distinguish the first invalid inference from a false answer.
           assert a == exact[n] % M
   ```
 
-- A Lean-checked step certifies its formal statement: compare it with the intended wording (answer set, domain, ℕ including 0); `math-lean-formalization` owns the workflow. `nlinarith` with the right squares closes many explicit inequalities.
+- A Lean-checked step certifies its formal statement: compare it with the intended wording (answer set, domain, ℕ including 0); `lean4` owns the workflow. `nlinarith` with the right squares closes many explicit inequalities.
 
 ## Check an analytic shortcut
 

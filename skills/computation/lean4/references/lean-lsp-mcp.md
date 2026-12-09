@@ -11,10 +11,23 @@
 | `lean_local_search` | Confirm a declaration exists in the project and its dependencies (`rg` plus the server's symbol index) | An empty result means absence only when its `index` field says `consulted` |
 | `lean_leansearch`, `lean_loogle`, `lean_leanfinder(query, num_results=5, version)`, `lean_hammer_premise(file_path, line, column)` | Retrieval by natural language, pattern, meaning (Lean Finder snapshots `v4.19.0`, `v4.24.0`, `v4.28.0`) or goal state (premise server) | Heuristic, over the service's mathlib snapshot: `#check` every hit |
 | `lean_build(clean?, fetch_cache?)` | `lake build`, then restart the server | — |
+| `lean_code_actions(file_path, line)` | Turn the `Try this` of `simp?`, `exact?`, `apply?` on that line into concrete edits (text plus range) | The agent still applies and rebuilds |
+| `lean_run_code(code)` | Elaborate an independent snippet; with `LEAN_REPL=true` repeated calls with the same imports reuse the cached import environment | Says nothing about the live file's context |
+| `lean_hover_info`, `lean_term_goal`, `lean_file_outline` | Type and docstring of a symbol, expected type of a term, declarations of a file | — |
 
-Read `removable` as a finding: either the statement carries a hypothesis it does not need (state the stronger result) or the proof never touched what the informal argument needs (suspect a misformalized or vacuous statement; `statement-fidelity.md`).
+Read `removable` as a finding: either the statement carries a hypothesis it does not need (state the stronger result) or the proof never touched what the informal argument needs (suspect a misformalized or vacuous statement; `math-lean-formalization`, statement fidelity).
 
 Rate limits are client-side in `config.py` at that commit: Loogle 3 requests per 30 s, Lean Finder 10, premise search 6, LeanSearch 90 (docs/tools.md still says most tools 3 per 30 s). Avoid the Loogle limit with `--loogle-local` or `LEAN_LOOGLE_LOCAL=true`: Linux or macOS (WSL on Windows), a built mathlib project, and memory (the README measured about 13 GiB peak RSS for the first index, 7 GiB warm). `LEAN_LOOGLE_LOCAL_ONLY=true` refuses the remote fallback; `LOOGLE_URL` or `LEAN_HAMMER_URL` pointing at a self-hosted instance skips the limit.
+
+`lean_state_search` is gone: removed on 2026-09-22 (commit b962a8a) because the LeanStateSearch service was discontinued. Skills written earlier still list it, among them [cameronfreer/lean4-skills](https://github.com/cameronfreer/lean4-skills) (MIT); `lean_hammer_premise` remains as the goal-state search.
+
+## Ladders
+
+Ordering adapted from cameronfreer/lean4-skills (MIT), checked against the tool docs above.
+
+- Search: `lean_local_search` (exact or partial name, no limit) → `lean_leanfinder` (goal text or meaning) → `lean_leansearch` (natural language) → `lean_loogle` (type pattern `?a * ?b = ?b * ?a`, constants) → `lean_hammer_premise` at the goal position (premises to feed `simp only [...]`, `grind [...]` or `aesop`). Stop at the first hit that `#check` confirms in the project.
+- Scratch work: the live file with `lean_goal`, `lean_multi_attempt`, `lean_diagnostic_messages` when the question depends on its context → `lean_run_code` for an isolated experiment → a temporary file outside the repository, checked with `lake env lean` from the project root. Never a scratch file in the repository root.
+- Apply suggestions through `lean_code_actions` rather than retyping a `Try this` line by hand.
 
 ## How it changes the loop
 

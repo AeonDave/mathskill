@@ -6,7 +6,7 @@ A formalization of a paper makes two claims: each Lean statement says what the p
 
 | Situation | Do | Why a plausible shortcut fails |
 |---|---|---|
-| The paper's proof cites a result (another paper, a "well-known" lemma) you have not proved | Make it a named hypothesis of every theorem that uses it: `(hCite : Smith2019_Thm4)` where `def Smith2019_Thm4 : Prop := ...` states it in full, with the citation in the docstring. Report the theorem as conditional on it until it is proved | An `axiom` leaves no visible trace at the statement; a `Prop` field inside a structure that also carries data, or a `[Class]` assumption, hides the dependency from a reader, from `#print axioms` and from `lean_minimal_hypotheses` (`trust-and-verification.md`) |
+| The paper's proof cites a result (another paper, a "well-known" lemma) you have not proved | Make it a named hypothesis of every theorem that uses it: `(hCite : Smith2019_Thm4)` where `def Smith2019_Thm4 : Prop := ...` states it in full, with the citation in the docstring. Report the theorem as conditional on it until it is proved | An `axiom` leaves no visible trace at the statement; a `Prop` field inside a structure that also carries data, or a `[Class]` assumption, hides the dependency from a reader, from `#print axioms` and from `lean_minimal_hypotheses` (`lean4`, trust and verification) |
 | A statement takes an object of the paper as a parameter instead of constructing it | Add the property that defines the object, or construct it (`n.minFac`, not "some prime `p ∣ n`") | Without it the theorem is about every object satisfying the other hypotheses: a different, usually false, statement (example below) |
 | Lean's representation differs from the paper's (indices from 0, `List` for a family, a bundled mathlib structure, a concrete model of an object defined up to isomorphism) | Prove a bridge lemma connecting the two and record the choice | Assumed equivalence is an unproved step; off-by-one and up-to-isomorphism gaps live exactly there |
 | A proof step fails | Find a correct argument for the printed statement; record the gap in the paper's proof | Adding the hypothesis the step "needs" weakens the paper's result silently. A gap in a proof is not a false statement |
@@ -80,7 +80,7 @@ Paper.thm1' reaches: []
 
 ## Packaging the claim
 
-- Put the paper's statements, with their definitions, in a Challenge module reviewed line by line against the TeX by someone other than the writer, and check the proofs with `lake comparator` against it (`trust-and-verification.md`). Comparator certifies statement identity and allowed axioms, not the route.
+- Put the paper's statements, with their definitions, in a Challenge module reviewed line by line against the TeX by someone other than the writer, and check the proofs with `lake comparator` against it (`lean4`, trust and verification). Comparator certifies statement identity and allowed axioms, not the route.
 - Label each Lean result with the paper's number in its docstring (`/-- Theorem 1.2 (thm:main). -/`) so route and status tables can be generated.
 - Status vocabulary per numbered result: proved by the paper's route; proved by another route (state which); conditional on named hypotheses (list them); statement false (counterexample, checked in Lean); corrected misprint; not formalized. A README that says "formalized" for a result in the third class overclaims.
 - Finish with the exit gates: `#print axioms` on every main theorem ⊆ the standard three, `#check @thm` read for binders, route differences each with a reason.

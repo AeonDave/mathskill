@@ -1,6 +1,6 @@
 # Checking categorical claims: mathlib, string diagrams, tools, enumeration
 
-Lean workflow, search and statement fidelity belong to `math-lean-formalization`; this file says what the category theory library contains and where it bites. Runs below: Lean 4.37.0-rc2 with mathlib commit `0c200c9` (2026-12-03), lab, 2026-12-09.
+The Lean workflow and search belong to `lean4`, statement fidelity to `math-lean-formalization`; this file says what the category theory library contains and where it bites. Runs below: Lean 4.37.0-rc2 with mathlib commit `0c200c9` (2026-12-03), lab, 2026-12-09.
 
 ## mathlib's category theory library
 

@@ -40,7 +40,7 @@ Check the top candidate first against the source and version actually cited (`ma
 
 - `script/check_map.py` validates structure (unknown IDs, empty reasons, duplicates, cycles) and computes the target's slice and its gaps; it trusts your statements and edge reasons.
 - A LaTeX extraction finds only explicit references; implicit uses ("by the above", unnamed standard facts) must be added by reading. Treat the extracted graph as a lower bound on the edges.
-- leanblueprint `\leanok` and green nodes are claims by the authors; `leanblueprint checkdecls` checks only that each `\lean{...}` name exists. Proof status comes from building the project and `#print axioms` on those names (`math-lean-formalization`).
+- leanblueprint `\leanok` and green nodes are claims by the authors; `leanblueprint checkdecls` checks only that each `\lean{...}` name exists. Proof status comes from building the project and `#print axioms` on those names (`lean4`).
 - `lake exe graph` shows module imports: a module can import another without using any of its theorems, and `--mark-sorry` marks modules containing `sorry`, not the theorems that depend on one (two-module run 2026-12-09: only the module holding the `sorry` was highlighted).
 
 ## Load on demand
@@ -48,4 +48,4 @@ Check the top candidate first against the source and version actually cited (`ma
 - Load [graph-format.md](references/graph-format.md) for the JSON input of the checker, its commands and outputs, and the offline HTML viewer.
 - Load [extracting-graphs.md](references/extracting-graphs.md) when extracting a graph from a paper's LaTeX source, a leanblueprint, a Lean project (import graph, declaration dependencies, axioms), or ranking weak links mechanically.
 
-Siblings, optional: `math-lean-formalization` (building, axiom audits, blueprint planning), `math-research-conduct` (claim status, source checks), `math-theorem-dissection` (which hypothesis each step consumes).
+Siblings, optional: `lean4` (building, axiom audits), `math-lean-formalization` (blueprint planning), `math-research-conduct` (claim status, source checks), `math-theorem-dissection` (which hypothesis each step consumes).

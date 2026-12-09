@@ -84,7 +84,7 @@ Gaps.lean:20:8: warning: The instance assumption `[KeyLemma]` does not contain f
 'Demo.main'' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-All three are axiom-clean and prove only "missing mathematics implies result". The last two examples are the test that exposes it: an `IsEmpty`/`¬` proof shows the assumption unsatisfiable; constructing an instance shows it satisfiable. The `linter.concreteInstances` warning flags only a class assumption without free variables; a binder or a structure field gets no warning. `lean_minimal_hypotheses` (lean-lsp-mcp) skips instance binders. Audit rule: list every explicit, instance and structure-field hypothesis of `#check @thm` that is not a standard mathematical hypothesis of the informal statement; each one is a named condition of the claim (`formalizing-a-paper.md`).
+All three are axiom-clean and prove only "missing mathematics implies result". The last two examples are the test that exposes it: an `IsEmpty`/`¬` proof shows the assumption unsatisfiable; constructing an instance shows it satisfiable. The `linter.concreteInstances` warning flags only a class assumption without free variables; a binder or a structure field gets no warning. `lean_minimal_hypotheses` (lean-lsp-mcp) skips instance binders. Audit rule: list every explicit, instance and structure-field hypothesis of `#check @thm` that is not a standard mathematical hypothesis of the informal statement; each one is a named condition of the claim (how to carry cited results as hypotheses: `math-lean-formalization`, formalizing a paper).
 
 ## Oracle tactics
 
@@ -132,14 +132,11 @@ Output: `looks_like_add : 2 * 3 = 6`. Axioms are standard; the source text lies.
 
 ## Pinning and reproducibility
 
-- `lean-toolchain` fixes the Lean version (e.g. `leanprover/lean4:v4.37.0-rc2`); `lake-manifest.json` fixes every dependency by git `rev` (mathlib `inputRev` `v4.37.0-rc2`, commit hash in `rev`). Both files must be committed; a claim without them cannot be rebuilt.
-- `lake exe cache get` downloads prebuilt mathlib `.olean` files for the pinned revision; then `lake build` compiles the project. Building mathlib from source takes hours on a laptop.
-- A standalone `.lean` file is not a reproducible artifact: mathlib renames lemmas and changes tactics continually (`polyrith` disappeared; lemma names get deprecated). Ship a `lake new my_project math` repository whose root file imports the module with the main theorem, so `lake build` checks it.
-- Upgrading mathlib (`lake update`) is a separate step with its own breakage; never mix it with the proof check.
+Toolchain and manifest pinning, the cache, `lake update` and the CI gate live in `project-and-toolchain.md`.
 
 ## Exit gates before writing "formally verified"
 
-1. **Statement fidelity.** The `#check @thm` type, read blind, says the intended theorem; vacuity and junk-value checks passed (`statement-fidelity.md`). For a known result, compare with mathlib's or Formal Conjectures' statement; mathlib maintainers vet the statements it states for famous results (Did you prove it?).
+1. **Statement fidelity.** The `#check @thm` type, read blind, says the intended theorem; vacuity and junk-value checks passed (`math-lean-formalization`, statement fidelity). For a known result, compare with mathlib's or Formal Conjectures' statement; mathlib maintainers vet the statements it states for famous results (Did you prove it?).
 2. **Target compilation.** `lake build` succeeds in the pinned repository and the module containing the theorem is in the build graph.
 3. **Transitive axiom audit.** `#print axioms Full.name` ⊆ `[propext, Classical.choice, Quot.sound]`, or the extra axioms are listed in the claim. Every hypothesis of `#check @Full.name` that the informal statement does not have is listed as a condition. For untrusted code add `lake check` or `lake comparator --paranoid`.
 
