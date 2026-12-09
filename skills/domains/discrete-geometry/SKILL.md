@@ -31,7 +31,7 @@ Siblings, optional: `euclidean-geometry` (planar configurations, exact predicate
 - Normaliz: exact integer arithmetic. `polytope` input needs `amb_space d+1` (one more than the point length); otherwise "Unexpected number ... when expecting a type".
 - cdd: `lcdd`/`scdd` float; `lcdd_gmp` exact rational. lrs is exact (doc-verified, not in the lab). SciPy `ConvexHull` (Qhull) is floating and reports triangulated facets: the cube gives 12 simplices, not 6 facets.
 - polymake (doc-verified): homogeneous coordinates with leading 1; `EHRHART_POLYNOMIAL` depends on the LattE or libnormaliz extension; `H_VECTOR` is the toric h-vector, equal to the combinatorial one only for simplicial polytopes.
-- Packing and kissing upper bounds from LP/SDP are numerical until a rational or interval certificate is checked; many 2026 table entries are preprints or repositories. Lower bounds are proved by their coordinates.
+- Packing and kissing upper bounds from LP/SDP are numerical until a rational or interval certificate is checked; many 2026 table entries are preprints or repositories. Lower bounds are proved by their coordinates; the tables also list numerical ones (n = 12, 841), so check before citing.
 - SAT results (Keller dimension 7, empty hexagon 30) are proved modulo the encoding and any unverified symmetry breaking; read the paper's certificate chain.
 - Dates: every record below carries a year and source. Re-check Cohn's tables and arXiv before claiming a record or novelty.
 
