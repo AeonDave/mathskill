@@ -18,7 +18,7 @@ metadata:
 | Invert or solve Au = f; is the range closed | Open mapping, closed graph, Fredholm alternative, index | Index is stable under compact and small perturbation; finite sections of A can have the wrong spectrum | operators |
 | Is a differential operator self-adjoint; which extension | Deficiency indices, Friedrichs extension, Weyl limit point/limit circle | Symmetric is not self-adjoint; the spectrum depends on the extension | operators |
 | Compute or enclose a spectrum | Finite sections + residual bounds; pseudospectra; SCI classification | General bounded operators need three limits (no error control); self-adjoint two | operators |
-| Nontrivial invariant subspace | Lomonosov; Read, Enflo counterexamples on Banach spaces | Hilbert-space case open as of the last check (2026-12): re-check | operators |
+| Nontrivial invariant subspace | Lomonosov; Read, Enflo counterexamples on Banach spaces | Hilbert-space case: no refereed answer as of 2026-12, conflicting unrefereed claims; re-check | operators |
 | K-groups, classification, traces of a C*-algebra | Pimsner–Voiculescu, graph-algebra formula, Elliott invariant | Classification needs simple, separable, unital, nuclear, Z-stable and UCT | algebras |
 | Norm of a random matrix / noncommutative polynomial | Free probability, strong convergence, intrinsic freeness | Asymptotic or nonasymptotic with explicit constants; check which | algebras |
 | Existence of a solution of a nonlinear equation | Banach, Schauder, Leray–Schauder, degree, Minty–Browder, mountain pass | Each needs compactness or monotonicity; Palais–Smale is the usual gap | fixed-points |
