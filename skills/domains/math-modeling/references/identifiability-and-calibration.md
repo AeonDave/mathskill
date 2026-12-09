@@ -73,3 +73,27 @@ Sloppy but identifiable: for y = Σ exp(−kᵢ t) with five rates 0.25·2^i on 
 - Integrator tolerances must be well below the noise level, or finite-difference sensitivities are noise; prefer forward sensitivity or adjoint equations (`math-numerical-methods`).
 - Sampler diagnostics ([Vehtari, Gelman, Simpson, Carpenter, Bürkner 2021](https://arxiv.org/abs/1903.08008)): run at least four chains from dispersed starts; use draws only if rank-normalized split-R-hat < 1.01 and bulk and tail ESS > 400; inspect rank plots rather than trace plots. HMC divergences indicate geometry the sampler cannot explore (funnels, ridges): reparametrize (non-centred hierarchy, identifiable combinations) rather than raise `adapt_delta` alone.
 - Report the fitted model with: parameter estimates and profile intervals or posterior intervals, the identifiable combinations, residual diagnostics (ACF, QQ), and the prediction interval on held-out data (validation reference).
+
+## Check the fitting code before trusting a fit
+
+- Run the solver on the [NIST StRD nonlinear regression](https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml) problems, which come with certified parameters and starting values: measure the log relative error against the certified values. `success=True` means a termination test passed, not that the minimum was found. On BoxBOD from the first start, MINPACK `lm` stops where exp(−b₂x) has underflowed, the gradient vanishes, and it reports `gtol` success with a residual sum of squares 8 times the certified one; `trf` finds the certified values.
+- `curve_fit` rescales `pcov` by the reduced χ² unless `absolute_sigma=True`. With the default, multiplying every σ by 10 leaves the reported standard errors unchanged. Use `absolute_sigma=True` when σ are known measurement errors; otherwise the errors describe the residual scatter, not your σ.
+
+```python
+import numpy as np
+from scipy.optimize import curve_fit, least_squares
+x = np.array([1., 2., 3., 5., 7., 10.]); y = np.array([109., 149., 149., 191., 213., 224.])  # NIST BoxBOD
+certified, rss_certified = np.array([213.80940889, 0.54723748542]), 1168.0088766
+res = lambda b: b[0] * (1 - np.exp(-np.minimum(b[1] * x, 700))) - y
+lm = least_squares(res, [1., 1.], method="lm")
+assert lm.success and 2 * lm.cost > 5 * rss_certified           # "success" at a plateau, b2 ~ 111
+trf = least_squares(res, [1., 1.], method="trf")
+assert np.allclose(trf.x, certified, rtol=1e-4) and abs(2 * trf.cost - rss_certified) < 1e-3
+
+rng = np.random.default_rng(0)
+t = np.linspace(0, 1, 20); z = 2 * t + 1 + rng.normal(0, 0.1, 20)
+line = lambda t, a, b: a * t + b
+se = lambda s, absolute: np.sqrt(np.diag(curve_fit(line, t, z, sigma=np.full(20, s), absolute_sigma=absolute)[1]))
+assert np.allclose(se(0.1, False), se(1.0, False))              # default: sigma scale ignored
+assert np.allclose(se(1.0, True), 10 * se(0.1, True))           # absolute: errors scale with sigma
+```
