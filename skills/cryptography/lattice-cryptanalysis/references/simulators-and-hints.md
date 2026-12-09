@@ -43,7 +43,7 @@ r_gsa = LWE.primal_usvp(schemes.Kyber512)                              # β=406,
 r_cn  = LWE.primal_usvp(schemes.Kyber512, red_shape_model=simulator.CN11)  # β=417, rop ≈2^146.8
 ```
 
-**Trust flag.** Both simulators are heuristic: they assume the local SVP oracle returns a vector at or near the Gaussian heuristic, and CN11 misses the head concavity observed in experiments ([Yu–Ducas (2017)](https://eprint.iacr.org/2017/1139)). A simulator output is a prediction, not a certificate of the reduced profile. Run actual reduction on small instances to calibrate.
+**Trust flag.** Both simulators are heuristic: they assume the local SVP oracle returns a vector at or near the Gaussian heuristic, and CN11 misses the head concavity observed in experiments ([Yu–Ducas, SAC 2017](https://doi.org/10.1007/978-3-319-72565-9_1)). A simulator output is a prediction, not a certificate of the reduced profile. Run actual reduction on small instances to calibrate.
 
 ## Dimensions for free
 
@@ -51,9 +51,9 @@ r_cn  = LWE.primal_usvp(schemes.Kyber512, red_shape_model=simulator.CN11)  # β=
 
 **Practical effect on cost.** A BKZ-β tour with sieving pays the sieve cost not in dimension β but in dimension β−f. This reduces the exponent in the sieve cost by an additive factor proportional to f.
 
-**Estimator formula.** The lattice-estimator (commit `67e4e7d`) implements `d4f(β) = max(β·log(4/3)/log(β/(2πe)), 0)` for cost models that account for it (`RC.MATZOV`, `RC.Kyber`, `RC.GJ21`). At β=406: f≈36.9. Models `RC.BDGL16` and `RC.ADPS16` do **not** include dimensions for free and therefore give higher cost estimates. If a quoted estimate uses a dims-for-free-aware model, state that; otherwise the numbers are not comparable.
+**Estimator formula.** The lattice-estimator (commit `67e4e7d`) implements `d4f(β) = max(β·log(4/3)/log(β/(2πe)), 0)` for cost models that account for it (`RC.MATZOV`, `RC.Kyber`, `RC.GJ21`). At β=406: f≈36.9. Models `RC.BDGL16` (`2^(0.292β+16.4)` per call) and `RC.ADPS16` (`2^(0.292β)` in classical mode) apply no dimensions for free; `RC.Kyber`, `RC.GJ21` and `RC.MATZOV` sieve in β−⌊d4f(β)⌋ (`reduction.py`, commit `67e4e7d`). Their exponents differ too, so name the model; the numbers are not comparable.
 
-**G6K's default.** G6K's BKZ implementation uses `default_dim4free_fun(β) = int(11.5 + 0.075·β)`, a linear fit to exact-SVP experiments ([G6K source, `g6k/algorithms/bkz.py`](https://github.com/fplll/g6k)). At β=100 this gives 19; at β=400 it gives 41. The linear approximation is intentionally conservative compared to the theoretical Θ(β/log β).
+**G6K's default.** G6K's BKZ implementation uses `default_dim4free_fun(β) = int(11.5 + 0.075·β)`, a linear fit to exact-SVP experiments ([G6K source, `g6k/algorithms/bkz.py`](https://github.com/fplll/g6k)). At β=100 this gives 19; at β=400 it gives 41 (`dim4free_wrapper` caps it at (β−40)/2). This is not the estimator's formula, which gives ≈16.3 and ≈36.5 at those block sizes: the two tools cost different sieve dimensions.
 
 ## LWE with hints: leaked coordinates and side information
 
@@ -64,21 +64,21 @@ r_cn  = LWE.primal_usvp(schemes.Kyber512, red_shape_model=simulator.CN11)  # β=
 | Hint | Meaning | Effect on DBDD |
 |---|---|---|
 | **Perfect** | ⟨s, v⟩ = ℓ for a known v, ℓ | Intersects Λ with a hyperplane; dimension drops by 1. Equivalent to fixing a linear combination of secret/error coordinates. |
-| **Modular** | ⟨s, v⟩ ≡ ℓ (mod k) | Sparsifies the lattice by a factor k along the hint direction; dimension unchanged, volume may change. |
+| **Modular** | ⟨s, v⟩ ≡ ℓ (mod k) | Sparsifies the lattice; dimension unchanged, volume grows by a factor k under a primitivity condition (§4.2). |
 | **Approximate** | ⟨s, v⟩ ≈ ℓ with variance σ² | Updates the covariance Σ (Bayesian conditioning); no lattice change, but the target distribution tightens. |
-| **Short vector** | v ∈ Λ is a known short lattice vector | Enriches the lattice with a known relation; can be used to project out a direction, reducing effective dimension. |
+| **Short vector** | A short v ∈ Λ supplied by the scheme's design (e.g. a q-vector), not by leakage | Project orthogonally to v: dimension drops by 1. A dimension–volume trade-off, not always worth integrating (§4.5). |
 
 Each hint changes the predicted block size needed for lattice reduction to succeed. A perfect hint on one coordinate reduces the dimension by 1 and can lower β; enough perfect hints (e.g., from a cold-boot attack recovering part of the secret) may bring an otherwise infeasible instance into range. Approximate hints (e.g., from noisy side-channel traces) contribute less per hint but accumulate.
 
 **Security estimation.** The framework tracks log(det Λ) and tr(Σ) across hint integrations and predicts the required β from the final DBDD geometry. The prediction uses the GSA or a simulator, so the trust flags of those models apply.
 
-**Toolkit.** The [leaky-LWE-Estimator](https://github.com/lducas/leaky-LWE-Estimator) is a Sage toolkit implementing the framework. The [repository metadata](https://api.github.com/repos/lducas/leaky-LWE-Estimator) consulted on 2026-12-09 shows a last push on 2023-08-19 and targets Sage 9.0. It is not part of the lattice-estimator and may require adaptation for current Sage versions. [Duvignau et al. (2023)](https://eprint.iacr.org/2023/777) extend the framework to integrate arbitrary numbers of perfect and modular hints in a single step, avoiding incremental recomputation.
+**Toolkit.** The [leaky-LWE-Estimator](https://github.com/lducas/leaky-LWE-Estimator) is a Sage toolkit implementing the framework. The [repository metadata](https://api.github.com/repos/lducas/leaky-LWE-Estimator) consulted on 2026-12-09 shows a last push on 2023-08-19 and targets Sage 9.0. It is not part of the lattice-estimator and may require adaptation for current Sage versions. [May–Nowakowski (ASIACRYPT 2023)](https://eprint.iacr.org/2023/777) integrate an arbitrary number of perfect and modular hints in a single step and build the bases far faster than DDGR's implementation: Kyber-512 keys fall to plain LLL after 449 mod-q hints or 234 perfect hints.
 
-**Practical scope.** Applications beyond side channels: decryption failures (each failure reveals an approximate hint about error coordinates), scheme-specific constraints (ternary or sparse secrets in NTRU, LAC, Round5 impose perfect hints when coordinates are known), and partial key recovery from cold-boot or fault attacks.
+**Practical scope.** Beyond side channels: decryption failures, and scheme constraints. LAC, Round5 and NTRU-HPS fix the numbers of 1's and −1's in their ternary secret, which induces one or two perfect hints by design (§6.3). Noisy leakage with high guessing confidence, as in a cold-boot scenario, becomes a perfect hint when the guess is made, at the cost of success probability (§4.1, §6.1).
 
 ## Small nonce leakage: when lattice attacks stop, Fourier analysis continues
 
-Lattice-based HNP attacks require that the target vector is distinguishably shorter than unrelated lattice vectors. For ECDSA on a curve of group order q with b bits of nonce leakage per signature, this requires roughly b ≥ log₂ q / m where m is the number of signatures—so at a fixed corpus size, reducing b eventually makes the target vector indistinguishable. At 1 bit of nonce leakage per signature on a 256-bit curve, the lattice approach is believed to fail ([LadderLeak, §1](https://eprint.iacr.org/2020/615)).
+Lattice-based HNP attacks require that the target vector is distinguishably shorter than unrelated lattice vectors. For ECDSA they are efficient once well over 4 nonce bits are known on a 256-bit curve and from at least 2 bits on a 160-bit curve; for single-bit leakage they are believed to fail with high probability, because the secret's vector is no longer expected to be significantly shorter than the others. They also need exact leaked bits and behave very poorly with erroneous leakage ([LadderLeak, §1](https://eprint.iacr.org/2020/615)).
 
 **The Bleichenbacher/Fourier route.** Bleichenbacher (unpublished, 2000; described at IEEE P1363) proposed a statistical approach: combine signatures via linear combinations to amplify bias, then use a discrete Fourier transform to recover the most significant bits of the secret key. This works for *arbitrarily small* biases given enough signatures, and tolerates erroneous samples.
 
@@ -86,17 +86,17 @@ Key publications formalizing and extending the approach:
 
 | Work | Contribution | Parameters |
 |---|---|---|
-| [De Mulder, Burmester, Galbraith, Smart (2013)](https://doi.org/10.1007/s00145-014-9183-9) | First formal publication of Bleichenbacher's method | 160-bit DSA, 2–3 bit leakage |
-| [Takahashi, Tibouchi, Abe (2019)](https://doi.org/10.1007/978-3-030-36938-5_14) | Improved space complexity; broke qDSA variant | Reduced memory from O(2^(2b)) to O(2^b) for b-bit bias |
-| [Aranha, Novaes, Takahashi, Tibouchi, Yarom (CCS 2020), "LadderLeak"](https://eprint.iacr.org/2020/615) | Broke ECDSA with <1 bit nonce leakage (MSB known with probability <1) | sect163r1 and NIST P-192. Experiments (§5.2, Table 3): P-192 with 2^29 error-free or 2^35 erroneous (ε = 0.001) MSB samples; sect163r1 with 2^23 and 2^24 signatures. The earlier implementation of Aranha et al. 2014 would need over 2^33 |
+| [De Mulder, Hutter, Marson, Pearson (CHES 2013)](https://doi.org/10.1007/978-3-642-40349-1_25) | First formally published treatment of Bleichenbacher's method | 384-bit ECDSA, 5-bit bias; LadderLeak notes lattice attacks are cheaper there |
+| [Takahashi, Tibouchi, Abe (TCHES 2018)](https://doi.org/10.46586/tches.v2018.i3.331-371) | Schroeppel–Shamir range reduction removes the memory barrier of earlier Bleichenbacher implementations; broke qDSA | qDSA on Curve25519 (252-bit subgroup) with 2- and 3-bit nonce exposure obtained by fault |
+| [Aranha, Novaes, Takahashi, Tibouchi, Yarom (CCS 2020), "LadderLeak"](https://eprint.iacr.org/2020/615) | Broke ECDSA with <1 bit nonce leakage (MSB known with probability <1) | sect163r1 and NIST P-192. Experiments (Table 3): P-192 with 2^29 error-free or 2^35 erroneous (ε = 0.01) MSB samples; sect163r1 with 2^23 and 2^24 signatures. Aranha et al. (ASIACRYPT 2014) had needed 2^33 signatures for 160 bits with 1-bit bias (§4.1) |
 
 **Where each approach applies:**
 
 | Leakage regime | Method | Key constraint |
 |---|---|---|
-| ≥ 2 bits known per nonce, 256-bit curve | Lattice (HNP) | ~100 signatures suffice; exact leakage assumed |
-| 1 bit known, 160-bit curve | Lattice or Fourier | Lattice marginal; Fourier more robust |
+| > 4 bits known per nonce, 256-bit curve; ≥ 2 bits on a 160-bit curve | Lattice (HNP) | Efficient ([LadderLeak, §1]); the leaked bits must be exact |
+| 1 bit known, 160-bit curve | Fourier (Bleichenbacher) | Records: 2^33 signatures (Aranha et al. 2014), 2^23 (LadderLeak); lattice believed to fail with high probability |
 | < 1 bit (probabilistic MSB), any curve | Fourier/Bleichenbacher only | Requires very large signature corpus; memory intensive |
 | Noisy/erroneous leakage | Fourier preferred | Lattice attacks degrade sharply with errors |
 
-**The "lattice barrier."** For a given curve size, the lattice approach becomes impractical when the number of leaked bits per signature drops below roughly 1 (for 160-bit curves) to 2 (for 256-bit curves). Below this, the HNP lattice vector is not expected to be significantly shorter than unrelated vectors. Fourier methods do not face this geometric barrier but trade it for a sample-count and memory barrier: the number of signatures grows as ~2^(curve_bits − leaked_info_bits) and the FFT/collision-finding step uses comparable memory. The figures in the LadderLeak paper's Table 1 (reproduced above) are records for specific curve sizes, not general lower bounds.
+**The "lattice barrier."** The lattice approach stops at single-bit leakage on every curve size; the 1-bit "lattice barrier" was crossed by Fourier analysis, not by lattices ([LadderLeak, §1–2, Table 1]). Fourier methods trade it for a time–space–data trade-off (LadderLeak §4.1, Table 2): their experiments take 2^23–2^35 signatures and up to 4 TB for the FFT table (Table 3). LadderLeak's Table 1 lists which works cover each (curve size, leaked bits) pair; the counts above are records for those instances, not general lower bounds.
