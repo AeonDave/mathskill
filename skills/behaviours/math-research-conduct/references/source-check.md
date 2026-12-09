@@ -3,7 +3,7 @@
 ## Check a result before a deduction rests on it
 
 1. Write the missing implication in mathematical language: object class, conclusion, and the hypothesis most likely to limit it. Search the project's own definitions and earlier attempts first when its terminology is local.
-2. Locate the statement with the endpoints below, then read the theorem and every definition its wording imports. Match each assumption to a fact about the current object. Check the direction of the conclusion, the domain, and which constants are uniform or effective. If only a weaker consequence applies, state it and name the premise that would recover the step.
+2. Locate the statement with the endpoints below, then read the theorem and every definition its wording imports. Match each assumption to a fact about the current object; when you read extracted PDF or OCR text, check every exponent, sign and quantifier you use against the page image. Check the direction of the conclusion, the domain, and which constants are uniform or effective. If only a weaker consequence applies, state it and name the premise that would recover the step.
 3. Record author, title, version, theorem or equation locator and the specific use. Check later versions and errata. If the original is inaccessible, attribute the assertion to the source actually read and keep its use conditional. A zbMATH review or an abstract establishes what the paper claims, not that the hypotheses fit. [arXiv versions](https://info.arxiv.org/help/versions.html)
 
 ## Endpoints
