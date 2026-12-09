@@ -52,6 +52,7 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`math-representation-theory`](skills/domains/math-representation-theory/SKILL.md) | Character tables, Lie-theoretic branching, symmetric-function coefficients, status of the local-global conjectures |
 | [`math-homological-algebra`](skills/domains/math-homological-algebra/SKILL.md) | Spectral sequences, derived functors and categories, the exactness and size errors that break arguments |
 | [`math-commutative-algebra`](skills/domains/math-commutative-algebra/SKILL.md) | Dimension, depth and Cohen-Macaulayness, free resolutions and local cohomology, characteristic p methods |
+| [`math-category-theory`](skills/domains/math-category-theory/SKILL.md) | Universal constructions and adjunctions in practice, monads, Kan extensions, higher categories and toposes, formal checks |
 | [`math-algebraic-geometry`](skills/domains/math-algebraic-geometry/SKILL.md) | Groebner bases, real algebraic geometry and SOS certificates, certified numerical solving, scheme-theoretic traps |
 | [`math-linear-algebra`](skills/domains/math-linear-algebra/SKILL.md) | Exact and integer certificates, perturbation bounds, numerical rank, random matrices |
 
