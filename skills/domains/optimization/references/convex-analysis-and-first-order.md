@@ -67,7 +67,7 @@ Real output (WSL lab, CVXPY 1.9.4 with SCS, 2026-12-09): `optimal 0.099999441478
 
 | Method | Convergence hypothesis | Failure mode |
 |---|---|---|
-| ADMM, two blocks: min f(x) + g(z), Ax + Bz = c | f, g closed proper convex and the unaugmented Lagrangian has a saddle point: residual → 0, objective → p*, dual iterates converge ([Boyd et al. 2011](https://doi.org/10.1561/2200000016), §3.2) | Iterates x, z need not converge without further rank conditions on A, B |
+| ADMM, two blocks: min f(x) + g(z), Ax + Bz = c | f, g closed proper convex and the unaugmented Lagrangian has a saddle point: residual → 0, objective → p*, dual iterates converge ([Boyd et al. 2011](https://doi.org/10.1561/2200000016), §3.2) | Iterates x, z need not converge; §3.2 promises that only "under additional assumptions", none named there |
 | Direct three-block extension of ADMM | None in general | Counterexample with divergence ([Chen–He–Ye–Yuan 2016](https://doi.org/10.1007/s10107-014-0826-5), Math. Prog. 155) |
 | Douglas–Rachford for 0 ∈ A x + B x | A, B maximal monotone, zer(A + B) ≠ ∅: weak convergence of the governing sequence; its resolvent image (shadow) solves the inclusion ([Lions–Mercier 1979](https://doi.org/10.1137/0716071)) | Inconsistent problems: governing sequence diverges, the shadow may still carry information |
 | Nonconvex ADMM/DR | Only problem-specific results (smoothness of one block, penalty above a threshold, KL property) | Divergence or cycling on generic nonconvex data |

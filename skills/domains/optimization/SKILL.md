@@ -24,7 +24,7 @@ metadata:
 | Low-rank SDP, matrix factorization, ML landscape | Burer–Monteiro, benign-landscape theorems | Each result needs its rank and genericity hypothesis; tight at rank ≈ √(2m) | nonconvex |
 | Expensive black-box objective | Bayesian / derivative-free optimization | A witness and its score, never optimality | nonconvex |
 | Worst-case rate of a first-order method | PEP: SDP over Gram matrices, PEPit | A tight numerical rate; a proof needs the dual multipliers made exact | convex |
-| Duality, conjugates, splitting | Fenchel–Rockafellar under a CQ, ADMM, Douglas–Rachford | Strong duality fails without the CQ; 3-block ADMM can diverge | convex |
+| Duality, conjugates, splitting | Fenchel–Rockafellar under a CQ, ADMM, Douglas–Rachford | Strong duality is not guaranteed without the CQ; 3-block ADMM can diverge | convex |
 
 Siblings, optional: `algebraic-geometry` (SOS, real algebraic geometry), `computational-complexity` (hardness of approximation), `math-research` (SAT/CP certificates for finite search), `extremal-and-probabilistic-combinatorics` (flag algebras), `discrete-geometry` (polytopes), `coding-theory` (Delsarte LP bounds), `rigorous-numerics` (interval verification).
 
