@@ -35,7 +35,7 @@ Label every claim in a handoff. A conclusion inherits undischarged hypotheses; a
 | proved in text | The complete argument, a locator for each cited result that was opened, and which failure-mode tests it passed. |
 | formally verified | Declaration name, toolchain, printed axioms, and a separate check that the formal statement is the intended one. |
 | computer-verified with certificate | The saved witness or proof file, an independent checker, the exact instance, and the coverage argument for any exclusion. |
-| conditional on H | H stated precisely: which conjecture, for which objects, or which unproved lemma. |
+| conditional on H | H stated precisely: which conjecture, for which objects, or which unproved lemma. Premise census: H lists every residual premise as an explicit antecedent, "if H₁, …, Hₖ then T": each cited theorem used as a black box (locator, hypotheses matched at the use site), each assumed lemma, each computation without a certificate. A premise missing from the list silently upgrades the claim. [MerLean trust gates](https://github.com/MerLeanProver/MerLean/blob/main/docs/trust-and-instantiation-gates.md) |
 | heuristic | The model or non-rigorous step, and where that model is known to fail. |
 | numerical evidence up to N | Range, precision and method. No statement beyond N. |
 | conjecture | The proposed statement, with any evidence labelled separately. |

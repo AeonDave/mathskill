@@ -10,6 +10,8 @@ So: try to refute a statement before proving it, whoever supplied it, and hardes
 
 ## Defects and their discriminating tests
 
+Rows marked † adapt checks 17, 18, 19 and 58 of [Anthropic's olympiad verifier patterns](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/math-olympiad/skills/math-olympiad/references/verifier_patterns.md) (Apache-2.0; ideas only, our examples).
+
 | Defect | Test that exposes it |
 |---|---|
 | **A different or weaker statement was proved.** | Write the theorem the last line actually establishes without looking at the target. Compare domain, quantifier order, strictness, "sufficiently large", parameter dependence and every side condition. Evaluate both statements on an instance where they would differ. A formal proof does not remove this: [Erdős problem 124](https://www.erdosproblems.com/124) has a Lean-checked proof of the reading with all powers allowed and no gcd condition, while the Burr–Erdős–Graham–Li conjecture on the same page restricts the exponents and assumes coprimality. |
@@ -18,9 +20,13 @@ So: try to refute a statement before proving it, whoever supplied it, and hardes
 | **The argument proves too much.** | Substitute a sibling object for which the conclusion is false or open and check which step breaks. A termination argument for 3x+1 that uses nothing specific to 3 also applies to 5x+1, where 13 → 66 → 33 → 166 → 83 → 416 → 208 → 104 → 52 → 26 → 13 never reaches 1. A superlinear time lower bound for 3SAT whose steps give the same bound for 2SAT in the same input model is wrong. For a proof by contradiction, rerun the computation without the assumption being refuted; a contradiction that survives comes from an error. [Tao, be sceptical of your own work](https://terrytao.wordpress.com/career-advice/be-sceptical-of-your-own-work/) · [Aaronson, signs 3 and 4](https://scottaaronson.blog/?p=304) |
 | **A lemma or citation is invented or used outside its scope.** | Open the source before the step counts ([source check](source-check.md)). Match every hypothesis: compact, finite, abelian, Noetherian, characteristic, algebraically closed, effective or ineffective constant, one direction or both, asymptotic or for all n. A "well-known lemma" with no locator remains unproved unless you prove it; a numerical instance can refute it but cannot fill the citation gap. Never supply author, year or theorem number from memory. |
 | **Circularity.** | Number the lemmas; each proof may cite only lower numbers and external results. For each external result, check that its standard proof does not pass through the target. L'Hôpital's rule for lim sin(x)/x is circular if the sine derivative was derived from that limit. |
+| **Tautological reduction.** † | Substitute every identity the chain has already proved into its final "it suffices to show X". If X turns back into the target, or something at least as strong, nothing was reduced. Squaring an exponential sum gives \|S\|² = N + R exactly, R the sum over shifts h ≠ 0; "it suffices that \|R\| ≤ (C²−1)N" is \|S\|² ≤ C²N, the target squared. Van der Corput differencing gains only through a shift window H much smaller than N. |
+| **Quantifier direction when a domain shrinks.** † | Read the statement with its quantifier explicit. Shrinking the domain of a ∀ weakens it (fewer obligations); shrinking the domain of an ∃ strengthens it (fewer witnesses). "p² ≡ 1 (mod 24) for primes p > 3" is weaker than the same for all n coprime to 6 and does not extend to odd n: 9² ≡ 9. A counterexample search confined to a subfamily that finds nothing says nothing outside it. |
 | **Invalid "without loss of generality".** | Name the symmetry that justifies it and check it preserves every hypothesis and the conclusion. Two reductions must be achievable simultaneously. a²b + b²c + c²a is cyclic, not symmetric: it is 23 at (1,2,3) and 25 at (3,2,1), so a ≥ b ≥ c cannot be assumed, only that a is the largest. |
 | **Hidden degenerate case.** | Find every division, cancellation, inverse, "choose an element", "the maximum", "the smallest prime factor", "the line through P and Q". Evaluate at 0, 1, the empty set, coincident points, the zero vector, equal eigenvalues, characteristic 2, dimension 1. A maximum needs an attainment argument, not just a finite supremum; a statement about all elements of an empty set is vacuous and may be all the proof used. |
 | **Illegal interchange of limits.** | Name the theorem licensing each swap of limit, sum, integral, derivative or supremum, and exhibit its dominating function or uniform bound. Test the swap on n·1₍₀,₁⁄ₙ₎, whose integrals are 1 with pointwise limit 0, and on m/(m+n), whose iterated limits are 0 and 1. |
+| **Obstruction computed on a proxy.** † | Name the object an obstruction is about: the original, or one a reduction produced (contraction, substitution, quotient, truncation, limit). Recompute it on the original before it kills a route, above all when one obstruction kills several routes. Contracting an edge of the 4-cycle gives a triangle, so "the reduced graph has an odd cycle" says nothing about the bipartite C₄. |
+| **Small cases stop before the structure starts.** † | Ask what makes the checked cases easy, find the first parameter where that degeneracy ends, and count only evidence beyond it. The first n with three distinct odd prime factors is 105, and Φ₁₀₅ is the first cyclotomic polynomial with a coefficient outside {−1, 0, 1} (it has −2): "checked n ≤ 100" tested nothing (check below). |
 | **Existence passed off as construction.** | Ask the proof for its object at the smallest instance. Extract the witness or a separate construction and cost argument; an averaging proof alone may not supply one. To join an eventual theorem to a finite verification, prove that the verified range reaches the theorem's cutoff. |
 | **Inequality direction or sign.** | Evaluate both sides of every displayed inequality at two admissible points and at the claimed equality case. Check each multiplication by a quantity of unknown sign, each reciprocal, each decreasing function, the convexity direction in Jensen, and denominators bounded from the wrong side. A chain A ≤ B ≥ C proves nothing. |
 | **Induction base or range.** | Carry out the step from the base case to the next by hand. At the first application check that every earlier case the step cites is already established, including any off-by-one dependency. |
@@ -42,6 +48,18 @@ assert all(gcd(m, n) > 1 for m, n in bad)
 ```
 
 The unrestricted claim d(mn) = d(m)d(n) fails at (2, 2). The computed pattern suggests the coprime version; prove it by factoring m and n and multiplying the prime-power divisor counts.
+
+The cyclotomic row of the table, checked:
+
+```python
+from sympy import Poly, cyclotomic_poly, primefactors, symbols
+
+x = symbols('x')
+coeffs = lambda n: Poly(cyclotomic_poly(n, x), x).all_coeffs()
+first = next(n for n in range(1, 200) if not set(coeffs(n)) <= {-1, 0, 1})
+assert first == 105 and min(coeffs(105)) == -2
+assert all(len([p for p in primefactors(n) if p > 2]) <= 2 for n in range(1, 105))
+```
 
 ## When the result would settle a famous problem
 

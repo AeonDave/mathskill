@@ -23,10 +23,13 @@ Check every edge before work starts: the "supplies" of a child must match the "c
 
 ## Review that finds real errors
 
+Gate order, cheapest first ([proofQED regulator](https://github.com/proofQED/QED/blob/main/prompts/decomposition-prover/regulator.md), MIT; idea only): statement integrity (the candidate proves the target as written, conventions unchanged), then completeness of the lemma graph and its edges, then citations against sources, then step-by-step checking. If statement integrity fails, stop: a step review of a proof of the wrong statement is wasted.
+
 1. **Fresh context, blind first pass.** Give the reviewer the target, the exact candidate version (archive ID) and the node contracts. Withhold the prover's reasoning and other verdicts. Same-context second passes are self-review: label them so.
 2. **Instruct for refutation, not approval.** Ask for the first step that does not follow, with a counterexample or a failed instance, or else a reconstruction of the most vulnerable step in the reviewer's own words. Have the reviewer run the proof-failure-mode tests (`math-research-conduct`, `references/proof-failure-modes.md`): weaker statement proved, quantifier slip, unused hypothesis, proves too much, invalid WLOG, degenerate case, illegal interchange, circularity. Also require a check of each cited result against its source.
 3. **Resolve mathematically.** Replay a counterexample against every hypothesis. A valid defect invalidates its step regardless of votes. Trace which dependent nodes survive. A repair creates a new candidate version; approvals of the old text do not carry over. Re-review only the changed node and its dependents.
-4. **Formalize the critical lemma.** When one node carries the risk and is formalizable, have one participant write the Lean statement and another prove it. Review the statement against the informal node, and keep the informal review for the rest.
+4. **Map the failure to an action.** An execution error (wrong computation, missed case, unjustified detail in a sound plan): repair the step and resubmit. A structural gap (missing intermediate claim, wrong dependency, a node too ambitious for one proof): re-split the lemma graph and recheck its edges. Repeated failure at the same node across repairs: change the strategy for that node or its parent, not the wording.
+5. **Formalize the critical lemma.** When one node carries the risk and is formalizable, have one participant write the Lean statement and another prove it. Review the statement against the informal node, and keep the informal review for the rest.
 
 ## Stop rules
 

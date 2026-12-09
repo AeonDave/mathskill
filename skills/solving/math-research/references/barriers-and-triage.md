@@ -14,6 +14,22 @@ Before investing in an approach, check whether the target implies a named hard p
 5. **Explain the record.** Find the current best result, its year and method, and the reason its authors give for stopping there. If your method is theirs and yields more, locate the new ingredient. If none can be named, the extra strength is probably an error; run the failure-mode tests in `math-research-conduct`.
 6. **Decide.** Proceed with the named new ingredient; or re-scope to a partial result below; or switch to the nearest target not covered by the barrier. Record the triage in the handoff so the next session does not repeat it.
 
+## Ideal-ceiling gate before attacking a bound
+
+- **Fix the target twice.** Obtain the record from two independent routes, the latest survey and the primary paper, or the stated value and a recomputation from the published witness, and attack only when they agree. Search authors' pages too (`math-research-conduct`, novelty protocol).
+- **Compute the ceiling.** Before launching a route, compute the best its method class could deliver under the most favourable assumptions: perfect cancellation, the conjectured exponent for every input, optimal free parameters, a union bound with no loss. If that ceiling misses the needed value, drop the route without running it. A kill resting on a published theorem (a proved limit of the method, an exact value) is final; a ceiling that hinges on an unsettled judgement is not a kill until settled. One multi-agent campaign found about a quarter of its attack runs decided by such a check ([ceiling gate](https://github.com/OctopusTide/claude-math-research-skill/blob/main/references/routes_and_attack.md), MIT; idea only).
+
+Discriminating example. As of 2026, 43 ≤ R(5,5) ≤ 46: Exoo's 1989 colouring of K₄₂, re-verified with proofs in [arXiv:2212.12630](https://arxiv.org/abs/2212.12630), and [Angeltveit and McKay 2024](https://arxiv.org/abs/2409.15709), whose computations both authors implemented independently. Raising the lower bound needs a 2-colouring of K₄₃ with no monochromatic K₅. A uniformly random colouring has expected C(n,5)·2⁻⁹ monochromatic K₅, below 1 only for n ≤ 11, and deleting one vertex per bad K₅ does no better: the first-moment route tops out near 11 vertices against 43 needed.
+
+```python
+from fractions import Fraction
+from math import comb
+
+union = max(n for n in range(5, 100) if comb(n, 5) < 2**9)
+deletion = max(n - Fraction(comb(n, 5), 2**9) for n in range(5, 100))
+assert union == 11 and deletion < 11 < 43
+```
+
 ## Five barriers and what each redirects
 
 Each row is a statement about a class of methods, with its own hypotheses. Read the source before asserting that a barrier applies to, or is evaded by, a specific argument.
