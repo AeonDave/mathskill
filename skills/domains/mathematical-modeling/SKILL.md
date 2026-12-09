@@ -1,6 +1,6 @@
 ---
 name: mathematical-modeling
-description: "Formulate, identify and validate a mathematical model. Distinguish observations that discriminate mechanisms from fits that admit incompatible explanations."
+description: "Build, reduce, calibrate and validate a mechanistic or data-driven model of a real system: model class and scaling, structural and practical identifiability, uncertainty and sensitivity, model selection, and what a fit, a threshold quantity or a discovered equation establishes."
 license: MIT
 metadata:
   author: AeonDave
@@ -9,14 +9,37 @@ metadata:
 
 # Mathematical Modeling
 
-## Choose the measurement that can identify the model
+## Triage: question -> model class -> identification and validation -> what it certifies
 
-- Specify observable outputs, latent states, units, initial conditions, forcing and plausible regimes. Decide whether stochastic variability belongs to the dynamics, observation process or both. Write conservation laws or exclusion constraints before fitting. State which approximation would fail at the edge of the regime.
-- Form the dimension matrix and compute its rank r. With n quantities there are n−r independent dimensionless groups under the usual dimensional-homogeneity assumptions. Derive which groups can control the response, then design comparisons that vary them independently. Scaling alone cannot identify the unknown dimensionless function.
-- Match a mechanism to observations: saturation vs exponential growth, coupled populations vs external forcing, compartment transitions vs observation lag, diffusion vs advection or diffusion plus reaction. For network processes check direction, weights and normalization. Time-homogeneous well-mixed assumptions can erase important heterogeneity.
-- Assess structural and practical identifiability separately. If data see kx with both k and the scale of x unknown, increasing sample count at the same measurement settings does not separate them. Seek an additional calibration or perturbation. Residual shape, sensitivity columns and profile likelihood can expose confounding even with a good fit.
-- Choose local derivatives for questions about small boundary-respecting perturbations and global methods for parameter interactions across a distribution. For Monte Carlo distinguish sampling uncertainty from model error. Check variance reduction against an analytic or high-precision reference and compare estimators at equal computational cost.
-- Validate on held-out times, experiments or regimes chosen for the proposed use. Preserve temporal or group dependence in splits. Report predictions in units, ranges of validity, uncertainty, alternative mechanisms consistent with the data, and an observation that could separate them.
-- For MCMC check whether the transition preserves the target, whether the accessible states communicate and whether the chain explores relevant modes. Use multiple dispersed starts and an effective sample size for the observable of interest. For network or compartment dynamics, specify how contact and observation rates scale before interpreting a threshold. A parameter that changes prevalence cannot in general be identified from growth rate alone.
+| Modelling question | Model class and reduction | Identification / validation | Tool | What the output certifies | Load |
+|---|---|---|---|---|---|
+| Which dimensionless groups control the response | Dimension matrix, Buckingham pi | Vary each group independently in data | SymPy `Matrix.rank`, `nullspace` | n − rank groups; never the unknown function of them | scaling |
+| Can a fast variable be eliminated | QSSA / slow manifold | Check Tikhonov (attracting) or Fenichel (normally hyperbolic) hypotheses, then the small parameter | asymptotics by hand; simulate full vs reduced | O(ε) error on finite time, only while hypotheses hold | scaling |
+| Outbreak / invasion threshold | Compartmental ODE, network model | Next-generation matrix at the disease-free equilibrium | SymPy `F*V.inv()` eigenvalues | Sign of R0 − 1 decides local stability; the number depends on the F/V split | scaling |
+| Agents or ODE; stochastic or deterministic | ABM vs mean field; CTMC vs ODE | Propagation of chaos; Kurtz LLN hypotheses | Gillespie vs ODE at several N | Finite-horizon agreement as N → ∞, not long-time behaviour | scaling |
+| Can these parameters be learned from these outputs at all | Any ODE with observation map | Structural identifiability | StructuralIdentifiability.jl, SIAN, DAISY, Taylor series in SymPy | Generic local/global identifiability, usually with a stated success probability | ident |
+| How well are they determined by this data | Same | Profile likelihood, FIM spectrum | `scipy.optimize.least_squares`, finite-difference sensitivities | Likelihood-based intervals; flat profile = non-identifiable | ident |
+| Fit the model | LSQ, likelihood, Bayes | Multistart, MCMC diagnostics | SciPy; Stan/PyMC | R-hat < 1.01 and ESS > 400 certify the sampler, not the model | ident |
+| Which inputs drive output variance | Forward UQ, PCE | Sobol indices | SALib `sobol.analyze`, or the NumPy estimator | Variance shares under independent inputs and the stated input law | valid |
+| Which of several models | Nested/non-nested candidates | AIC/BIC, blocked or rolling-origin CV | log-likelihoods by hand; scikit-learn `TimeSeriesSplit(gap=h)` | Ranking within the candidate set only | valid |
+| Find the equations from data | SINDy, symbolic regression | Out-of-regime prediction, stability of support | PySINDy, PySR | A sparse model consistent with data in that library; not mechanism | valid |
 
-Load [worked checks](references/worked-checks.md) when checking identifiability, dimensional scaling or fit against a second regime.
+Siblings, optional: `differential-equations` (well-posedness, solution methods), `partial-differential-equations`, `dynamical-systems` (bifurcation, slow manifolds as geometry), `probability-theory` (Markov processes, limit theorems), `numerical-methods` (stiff integrators, sensitivities, adjoints), `optimization` (nonconvex fitting, global solvers), `mathematical-statistics` (likelihood theory, intervals, tests in depth).
+
+## Trust flags
+
+- **Structural identifiability tools are probabilistic by default.** StructuralIdentifiability.jl `assess_identifiability(ode)` and SIAN `identifiability_ode(ode, get_parameters(ode))` use `prob_threshold`/`p = 0.99`: the answer is correct with probability at least 0.99 (bound documented as conservative). Answers are generic: they can fail on a measure-zero set of parameters or initial conditions (for example x(0) = 0). Single-experiment is the default; `type = :ME` asks multi-experiment.
+- **Taylor-series rank in SymPy.** Full rank of the Jacobian of finitely many output derivatives proves local identifiability at generic points. Rank deficiency of a finite truncation is only evidence; exhibit the symmetry (a scaling such as c → λc, x0 → x0/λ) to prove non-identifiability.
+- **FIM at the estimate is local.** Wald intervals from the inverse FIM are symmetric and can be finite for a practically non-identifiable parameter; profile likelihood is the check ([Raue et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19505944)).
+- **A good fit is not identification.** A flat profile, a FIM condition number near 1/machine-epsilon, or posterior marginal = prior marginal: the data do not constrain that direction.
+- **MCMC diagnostics** (rank-normalized R-hat < 1.01, bulk and tail ESS > 400 over at least four chains; [Vehtari et al. 2021](https://arxiv.org/abs/1903.08008)) certify convergence of the sampler to its target. They say nothing about identifiability or model adequacy.
+- **R0 values from different papers are not comparable** unless the same F/V split and the same infected compartments were used: only the threshold R0 = 1 is invariant.
+- **Sobol indices** assume independent inputs; with correlated inputs the variance decomposition is not unique. Report the bootstrap interval (`S1_conf`); negative estimates are zero within error.
+- **SINDy and symbolic regression** return a model sparse in the chosen library. A wrong library yields a confident, accurate-in-sample, wrong model; only out-of-regime prediction and perturbation tests discriminate.
+- **AIC/BIC** rank candidates under regular likelihoods (identifiable, interior optimum, n large). Both break for singular models (mixtures, non-identifiable parameters, boundary parameters).
+
+## Load on demand
+
+- Load [identifiability-and-calibration.md](references/identifiability-and-calibration.md) when deciding whether parameters can be estimated, fitting an ODE or stochastic model to data, reading a profile likelihood or FIM spectrum, diagnosing MCMC, or facing sloppy parameters.
+- Load [model-classes-and-scaling.md](references/model-classes-and-scaling.md) when nondimensionalizing, reducing by time-scale separation, computing R0 or another threshold, or choosing between agent-based, mean-field, stochastic and deterministic descriptions.
+- Load [validation-and-uncertainty.md](references/validation-and-uncertainty.md) when designing a validation that can fail, propagating uncertainty, computing Sobol indices or polynomial chaos, selecting among models, or judging an equation-discovery output.
