@@ -51,10 +51,14 @@ Interior-point and first-order SDP solvers assume strict feasibility on both sid
 ```python
 import cvxpy as cp
 X = cp.Variable((2, 2), symmetric=True)
-p = cp.Problem(cp.Minimize(X[0, 0]), [X >> 0, X[0, 1] == 1]); p.solve()   # inf = 0, not attained
+p = cp.Problem(cp.Minimize(X[0, 0]), [X >> 0, X[0, 1] == 1]); p.solve(solver="SCS")   # inf = 0, not attained
+assert p.status == "optimal" and p.value < 1e-2 and X.value[1, 1] > 1e3   # "optimal" on an unattained infimum
 Y = cp.Variable((2, 2), symmetric=True)
-q = cp.Problem(cp.Minimize(0), [Y >> 0, Y[0, 0] == 0, Y[0, 1] == 1]); q.solve()   # infeasible
-assert p.status == "optimal" and q.status == "optimal"   # both "optimal" with the default solver
+q = cp.Problem(cp.Minimize(0), [Y >> 0, Y[0, 0] == 0, Y[0, 1] == 1])       # infeasible: det Y = -1 < 0
+q.solve(solver="SCS")
+if q.status.startswith("optimal"):    # the lab's SCS said "optimal"; read the point, not the status
+    y00, y01, y11 = Y.value[0, 0], Y.value[0, 1], Y.value[1, 1]
+    assert y00 * y11 - y01 ** 2 < -0.5 or abs(y00) > 1e-3 or abs(y01 - 1) > 1e-3   # not feasible
 ```
 
 Real output (WSL lab, CVXPY 1.9.4, 2026-12-09): `optimal 5.5988324193308985e-05 SCS [[0.0, 1.0], [1.0, 31953.88]]` and `optimal SCS` for the infeasible one; `q.solve(solver="CLARABEL")` raised `SolverError`. Installed CVXPY solvers in the lab: CLARABEL, SCS, GLPK, GLPK_MI, CVXOPT, SCIPY, HIGHS, GLOP, PDLP, OSQP. Read `p.solver_stats.solver_name`; the default differs across versions and installed backends.
