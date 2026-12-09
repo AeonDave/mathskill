@@ -120,6 +120,7 @@ galoisinit(x^3-2)                       \\ 0: not Galois
 ## Sage and Magma equivalents
 
 ```sage
+x = polygen(QQ)
 K.<a> = NumberField(x^2 + 10^12 + 39)
 proof.number_field()                    # True
 K.class_group(proof=False).order()      # 1113261 in 0.02 s

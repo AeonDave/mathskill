@@ -42,10 +42,9 @@ gap> G:=F/[a^2,b^3,(a*b)^5];; Size(G); Length(LowIndexSubgroupsFpGroup(G,6));
 gap> T:=F/[a^2,b^3,(a*b)^7];; AbelianInvariants(T); Length(LowIndexSubgroupsFpGroup(T,7));
 [  ]
 3
-gap> Size(T);   # infinite (hyperbolic triangle group); killed after 20 s
-#I  Coset table calculation failed -- trying with bigger table limit
-#I  Coset table calculation failed -- trying with bigger table limit
 ```
+
+`Size(T)` on the infinite (2,3,7) triangle group never returns: GAP prints `#I  Coset table calculation failed -- trying with bigger table limit` repeatedly (killed after 20 s in the lab).
 
 - `LowIndexSubgroupsFpGroup(G, n)` returns conjugacy-class representatives of all subgroups of index ≤ n: exhaustive, so an empty answer beyond the trivial subgroup proves "no proper subgroup of index ≤ n". The (2,3,7) result counts G itself and two classes of index 7 (from the quotient PSL(2,7)).
 - Knuth–Bendix: GAP's library completes rewriting systems of fp monoids, `KnuthBendixRewritingSystem(M)` then `MakeConfluent`; the S3 example gives 5 rules. A finite confluent system solves the word problem; completion may not terminate, and the ordering decides whether it does. kbmag (`KBMAGRewritingSystem`, `AutomaticStructure`; [kbmag manual](https://docs.gap-system.org/pkg/kbmag/doc/chap0.html)) computes automatic structures, which give a quadratic-time word problem.
@@ -58,12 +57,13 @@ gap> Size(T);   # infinite (hyperbolic triangle group); killed after 20 s
 | Solvable quotient | `EpimorphismSolvableQuotient(G, n)` | — | `param` as in `SolvableQuotient` (size bound or primes) |
 
 ```gap
+gap> F:=FreeGroup("a","b");; a:=F.1;; b:=F.2;;
 gap> H:=F/[a^4,b^4,(a*b)^4];; Size(Image(EpimorphismPGroup(H,2,4)));
 1024
 gap> Size(Image(EpimorphismSolvableQuotient(F/[a^2,b^3,(a*b)^6], 432)));
 216
-gap> EpimorphismNilpotentQuotient(F/[], 3);
-Error, infinite quotients currently impossible at .../lib/pquot.gi:1848 called from ...
 ```
+
+`EpimorphismNilpotentQuotient(F/[], 3)` stops with `Error, infinite quotients currently impossible`: the library handles finite quotients only.
 
 - Going the other way, `IsomorphismFpGroup(G)` gives a presentation of a finite group; check a hand-made presentation by enumerating its order and comparing with |G| before using it.

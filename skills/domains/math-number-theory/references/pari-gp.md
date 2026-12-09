@@ -36,11 +36,11 @@ Tested with GP/PARI 2.17.4 (64-bit), `gp -q -f` at default real precision unless
 ```gp
 Mod(3,7)^-1                                  \\ Mod(5, 7)
 chinese([Mod(2,3),Mod(3,5),Mod(2,7)])        \\ Mod(23, 105)
-chinese(Mod(1,4),Mod(2,6))                   \\ error: inconsistent chinese
+iferr(chinese(Mod(1,4),Mod(2,6)),E,E)        \\ error: inconsistent chinese
 chinese(Mod(1,4),Mod(3,6))                   \\ Mod(9, 12): moduli need only agree mod gcd
 matsolvemod([6,10;15,21],[30,35]~,[4,7]~)    \\ [14, 52]~ (linear system modulo a vector of moduli)
 matsnf([6,4;10,14])                          \\ [22, 2]
-sqrt(Mod(4,15))                              \\ error: not a prime number in sqrt [modulus]
+iferr(sqrt(Mod(4,15)),E,E)                  \\ error: not a prime number in sqrt [modulus]
 [kronecker(2,15), issquare(Mod(2,15))]       \\ [1, 0]: Jacobi symbol 1 is not a square
 polrootspadic(x^2+7, 2, 8)                   \\ two 2-adic roots (Hensel lifting)
 znstar(100)                                  \\ [40, [20, 2], [Mod(77,100), Mod(51,100)]]
@@ -94,8 +94,8 @@ bestappr(Pi, 1000)                           \\ 355/113
 thue(thueinit(x^13-5), -4)                   \\ [[1, 1]]; unconditional because h = 1
 P=x^3-2*x^2+3*x-17; thue(thueinit(P,1),-15)  \\ [[1, 1]] proved; without flag 1 the answer assumes GRH (h = 3)
 thue(thueinit(x^3-3*x+1,1),1)                \\ six solutions, [[-3,-2],[-1,-1],[0,1],[1,0],[1,3],[2,-1]]
-thue(x^3+2, 10^30)                           \\ error: overflow in thue (SmallSols)
-thueinit(x^2-2)                              \\ domain error: a real quadratic form is Pell, use qfbsolve
+iferr(thue(x^3+2, 10^30),E,E)                \\ error: overflow in thue (SmallSols)
+iferr(thueinit(x^2-2),E,E)                   \\ domain error: a real quadratic form is Pell, use qfbsolve
 E=ellinit([0,0,0,0,-2]); ellrank(E)          \\ [1, 1, 0, [[3, 5]]]
 ellratpoints(E, 10^3)                        \\ [[3,5],[3,-5],[129/100,383/1000],[129/100,-383/1000]]
 ellrank(ellinit([-113^2,0]))                 \\ [0, 2, 0, []]: the rank stays undetermined

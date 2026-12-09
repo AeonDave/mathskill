@@ -18,7 +18,7 @@ Inputs: [SEC 2 v2 (2010), §§2.4.1–2, secp256k1 and secp256r1](https://www.se
 
 **Replay (Sage 10.10, about 85 s on one core; output below pasted from the run of 2026-12-09).** Save the [SafeCurves prime-proof index](https://safecurves.cr.yp.to/primeproofs.html) as `primeproofs.html` in the working directory (162,001 bytes on that date). It supplies factor hints so the check does not have to rediscover large factors of `r−1` or `4p−t²`. No downloaded code or claimed proof is run: each used factor is proved prime and divided out to exhaustion. For the two CM families, the square-quotient test against the fundamental discriminant −3 suffices. For each curve the prime-order point and Hasse bound certify the count independently of PARI. Without the hint file, `factor(proof=True)` and `Mod(p,r).multiplicative_order()` reproduce every entry for the six other curves in under two minutes each and the Ed448 twist and discriminant in a few more; only the Ed448 embedding degree needs the hints (Sage did not factor the 446-bit `r−1` in 15 minutes).
 
-```sage
+```sage fragment
 # Sage syntax. The abscissa suffices: the two lifts are negatives.
 p256 = 2^256-2^224+2^192+2^96-1
 p448 = 2^448-2^224-1

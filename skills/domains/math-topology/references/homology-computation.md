@@ -27,15 +27,16 @@ sage: simplicial_complexes.KleinBottle().homology()
 {0: 0, 1: Z x C2, 2: 0}
 sage: X = K.product(K, rename_vertices=True); X.homology(), X.f_vector()
 ({0: 0, 1: C2 x C2, 2: C2, 3: C2, 4: 0}, [1, 36, 405, 1270, 1500, 600])
-sage: simplicial_complexes.KleinBottle().cohomology_ring(ZZ)
-ValueError: the coefficient ring must be a field
 ```
+
+`simplicial_complexes.KleinBottle().cohomology_ring(ZZ)` raises `ValueError: the coefficient ring must be a field` (Sage 10.10).
 
 H₃(RP² × RP²) = Tor(Z/2, Z/2) = Z/2: a Künneth Tor term in a degree where neither factor has homology. A rational or F₃ computation sees nothing; F₂ sees extra classes in degrees 2, 3 and 4.
 
 Cohomology rings and Steenrod squares (field coefficients; basis elements are `h^{deg,index}`):
 
 ```sage
+sage: K = simplicial_complexes.RealProjectivePlane()
 sage: H = K.cohomology_ring(GF(2)); x = H.basis()[1,0]
 sage: x**2, x.Sq(1)
 (h^{2,0}, h^{2,0})

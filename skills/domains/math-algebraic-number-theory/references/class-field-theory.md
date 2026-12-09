@@ -56,7 +56,7 @@ Power form: let K(n,S) = {x ∈ K : x ∈ K_𝔭^n for all 𝔭 ∉ S}. Then K(n
 ```gp
 prod(i=2, 1229, ispower(Mod(16, prime(i)), 8))   \\ 1: 16 is an 8th power mod every odd p < 10^4 (Hensel lifts)
 nfislocalpower(nfinit(y), idealprimedec(nfinit(y),2)[1], 16, 8)   \\ 0: not an 8th power in Q_2
-nfgrunwaldwang(nfinit(y), [2], [8], Vecsmall([0]))
+iferr(nfgrunwaldwang(nfinit(y), [2], [8], Vecsmall([0])),E,E)
 \\ error: sorry, nfgrunwaldwang for nonprime degree is not yet implemented.
 nfgrunwaldwang(nfinit(y), [2,3], [2,2], Vecsmall([-1]))   \\ x^2 + Mod(13, y): Q(√−13), complex, local degree 2 at 2 (ramified) and 3 (inert)
 ```

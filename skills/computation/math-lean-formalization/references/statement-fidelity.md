@@ -100,7 +100,7 @@ Tests: (1) state `example (hyps) : False` and throw `simp`, `linarith`, `nlinari
 
 ## Testing the statement before proving it
 
-```lean
+```lean session
 example : ∀ n : ℕ, n - 1 < n := by plausible
 -- error: Found a counter-example!  n := 0  issue: 0 < 0 does not hold
 ```
