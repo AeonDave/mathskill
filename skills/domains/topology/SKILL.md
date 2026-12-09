@@ -29,7 +29,7 @@ Siblings, optional: `low-dimensional-topology` (knots, 3- and 4-manifolds, SnapP
 ## Trust flags
 
 - Sage `homology()`, `cohomology()`: proved (exact SNF over Z or rank over a field). `reduced=True` by default; pass `reduced=False` before comparing with an Euler characteristic. CHomP is no longer an algorithm option in Sage 10.10 (`'no_chomp'` is a synonym of `'auto'`).
-- Sage `cohomology_ring(F)`: field only. Rings over Z or mod-p for torsion-rich spaces need several primes plus the universal coefficient theorem; a product over GF(2) does not lift to Z.
+- Sage `cohomology_ring(F)`: field only. The integral ring of a torsion-rich space is not computed: combine the F_p rings at several primes with the universal coefficient theorem; a product over GF(2) does not lift to Z.
 - Sage `minimal_model(i)`, `is_formal(i)`: proved through degree i when they return; "not granted to finish", raises on undecided criteria (Sage docstring, 10.10).
 - Kenzo `homotopy_group(n)` (Sage interface, optional package): constructive, but "assumes that the underlying space is simply connected. You might get wrong answers if it is not" (Sage docs).
 - Published stable stems: proved except the "carefully enumerated uncertainties" of [Isaksen–Wang–Xu 2020](https://arxiv.org/abs/2001.04511); re-check later work before using a stem past 61.

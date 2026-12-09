@@ -6,7 +6,7 @@ Run versions: SageMath 10.10 (lab, 2026-12-09) for the CDGA calls. Kenzo was not
 
 | Need | Source | Status and caveat |
 |---|---|---|
-| Unstable π_{n+k}(S^n), small k | Toda, *Composition methods in homotopy groups of spheres* (1962); the [Wikipedia table](https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres#Table_of_homotopy_groups_of_spheres) is built on it | Read the convention: entry `∞⋅2³` means Z × (Z/2)³ |
+| Unstable π_{n+k}(S^n), k < 19 | Toda, *Composition methods in homotopy groups of spheres* (1962); the [Wikipedia table](https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres#Table_of_homotopy_groups_of_spheres) is built on it (its stated range: k < 19) | Read the convention: entry `∞⋅2³` means Z × (Z/2)³ |
 | Stable stems 0–90 at p = 2 | [Isaksen–Wang–Xu, arXiv 2001.04511](https://arxiv.org/abs/2001.04511) (Publ. IHÉS 2023) | "except for some carefully enumerated uncertainties": check the stem you need against their list |
 | Survey, streamlined 0–61 | [Isaksen–Wang–Xu, arXiv 2001.04247](https://arxiv.org/abs/2001.04247) | Machine-assisted Adams computations; method less error-prone than hand charts |
 | Later corrections and new stems | [Burklund–Isaksen–Xu, arXiv 2408.00987](https://arxiv.org/abs/2408.00987) (2024), F₂-synthetic Adams SS | Search arXiv for later stem work before claiming a value past 90 |
@@ -25,7 +25,7 @@ Run versions: SageMath 10.10 (lab, 2026-12-09) for the CDGA calls. Kenzo was not
 
 | Theorem (Hatcher, [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/ATpage.html), Ch. 4) | Hypotheses that matter | Witness when dropped |
 |---|---|---|
-| Whitehead: weak equivalence ⇒ homotopy equivalence | Both spaces CW (or homotopy-equivalent to CW) | Warsaw circle: simply connected, not contractible ([π-Base S000205](https://topology.pi-base.org/spaces/S000205)); a sphere's image cannot run around the limit arc, so every π_n vanishes and the map to a point is a weak equivalence |
+| Whitehead: weak equivalence ⇒ homotopy equivalence | Both spaces CW (or homotopy-equivalent to CW) | Warsaw circle: simply connected, not contractible ([π-Base S000205](https://topology.pi-base.org/spaces/S000205)); every π_n vanishes ([Wikipedia, Shape theory § Warsaw circle](https://en.wikipedia.org/wiki/Shape_theory_(mathematics)#Warsaw_circle)) because a sphere's image cannot run around the limit arc, so the map to a point is a weak equivalence |
 | Homology Whitehead: H_*-iso ⇒ homotopy equivalence | Both simply connected CW, map induces the iso | An acyclic non-simply-connected complex (Poincaré homology sphere minus a point) is not contractible |
 | Hurewicz: π_n ≅ H_n for the first nonvanishing degree | (n−1)-connected, n ≥ 2; for n = 1, H₁ = π₁^{ab} only | |
 | Cellular approximation, CW pairs | Maps between CW complexes | Point-set spaces: use `point-set-and-continuum` |

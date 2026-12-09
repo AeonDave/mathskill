@@ -48,7 +48,7 @@ print([name[s] for s in known if known[s].get('P000016') is True and known[s].ge
 | Locally Euclidean + Hausdorff ⇒ metrizable/paracompact | Long line (S000149), long ray | Locally metrizable, path connected, countably compact, not compact, not paracompact, not metrizable, not contractible |
 | Products preserve normality / Lindelöf | Sorgenfrey plane (S000076) | Sorgenfrey line: Lindelöf, separable, first countable, paracompact, not second countable, not metrizable. Its square: separable, regular, not normal, not Lindelöf |
 | Compact ⇒ sequentially compact | βω (S000108), [0,1]^𝔠 | Compact, not sequentially compact |
-| Connected ⇒ path connected | Topologist's sine curve; cofinite topology on ω; closed long ray | listed by the deduction query above |
+| Connected ⇒ path connected | Topologist's sine curve (S000113), cofinite topology on ω (S000015), closed long ray (S000039) | Connected, not path connected (blob, 2026-12-09) |
 | Trivial π₁ (or all πₙ) ⇒ contractible | Warsaw circle (S000205) | Compact, path connected, simply connected, not contractible, not locally connected; still has the fixed point property |
 | π₁ of a compact planar 1-dim set is free / covering theory applies | Infinite earring (S000201; not the countable bouquet of circles S000139, the CW wedge with a finer topology) | Not semilocally simply connected, π₁ uncountable, H₁ contains the Baer–Specker group ∏Z ([Wikipedia summary with sources](https://en.wikipedia.org/wiki/Hawaiian_earring)) |
 | Singular homology vanishes above the dimension | k-dimensional earring, k ≥ 2 (Barratt–Milnor) | H_q(ℍ_k; Q) uncountable for q > 1, q ≡ 1 mod (k−1): a compact 2-dimensional set in R³ with rational homology in every degree ≥ 2 |

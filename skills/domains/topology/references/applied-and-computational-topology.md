@@ -56,7 +56,7 @@ The outlier case is consistent with stability (the input moved by 4 in Hausdorff
 | Package | Call | Defaults that change results |
 |---|---|---|
 | Ripser ([ripser.py source](https://github.com/scikit-tda/ripser.py)) | `ripser(X, maxdim=1, thresh=np.inf, coeff=2, distance_matrix=False, metric="euclidean", n_perm=None)` → dict with `dgms`, `cocycles`, `num_edges`, `dperm2all` | F₂ coefficients; `n_perm` subsamples by greedy permutation with a stated bottleneck error bound; pass `distance_matrix=True` for a precomputed (possibly sparse) matrix |
-| GUDHI ([Rips](https://gudhi.inria.fr/python/latest/rips_complex_user.html), [bottleneck](https://gudhi.inria.fr/python/latest/bottleneck_distance_user.html)) | `gudhi.RipsComplex(points=..., max_edge_length=...)`, `.create_simplex_tree(max_dimension=2)`, `st.persistence()`; `gudhi.bottleneck_distance(d1, d2, e=None)` | `max_dimension=k` computes H_j reliably only for j < k; `sparse=ε` builds an approximate sparse Rips; `e=None` allows last-bits error, `e=0` exact; `gudhi.hera.bottleneck_distance(X, Y, delta=0.01)` is (1+δ)-approximate and rejects diagonal points |
+| GUDHI ([Rips](https://gudhi.inria.fr/python/latest/rips_complex_user.html), [bottleneck](https://gudhi.inria.fr/python/latest/bottleneck_distance_user.html)) | `gudhi.RipsComplex(points=..., max_edge_length=...)`, `.create_simplex_tree(max_dimension=2)`, `st.persistence()`; `gudhi.bottleneck_distance(d1, d2, e=None)` | `max_dimension=k` computes H_j reliably only for j < k; `sparse=ε` builds an approximate sparse Rips; `e=None` allows last-bits error, `e=0` exact; `gudhi.hera.bottleneck_distance(X, Y, delta=0.01)` is (1+δ)-approximate; diagonal points are unsupported and must be filtered out first |
 | giotto-tda ([VietorisRipsPersistence](https://giotto-ai.github.io/gtda-docs/latest/modules/generated/homology/gtda.homology.VietorisRipsPersistence.html)) | `VietorisRipsPersistence(homology_dimensions=(0, 1), coeff=2, max_edge_length=inf, infinity_values=None, reduced_homology=True, collapse_edges=False)` | Infinite H₀ bar dropped (`reduced_homology=True`); `infinity_values=None` replaces infinite deaths by `max_edge_length` per the docs |
 | Perseus 6 ([page](https://people.maths.ox.ac.uk/nanda/perseus/), 6.1.0) | Rips, clique, cubical inputs | Reports the rational barcode plus every prime where F_p differs, with a certificate; also homology over Z (as stated on the page) |
 
@@ -65,7 +65,7 @@ The outlier case is consistent with stability (the input moved by 4 in Hausdorff
 
 ## Statistical inference on barcodes
 
-- Confidence sets: [Fasy–Lecci–Rinaldo–Wasserman 2014](https://arxiv.org/abs/1303.7117) (Annals of Statistics 42(6)) build a band of half-width c_n around the diagonal from subsampling or bootstrap bounds on Hausdorff or bottleneck distance; only points outside the band are significant. A bar length compared with other bars of the same diagram has no inferential meaning.
+- Confidence sets: [Fasy–Lecci–Rinaldo–Wasserman–Balakrishnan–Singh 2014](https://arxiv.org/abs/1303.7117) (Annals of Statistics 42(6)) build a band of half-width c_n around the diagonal from subsampling or bootstrap bounds on Hausdorff or bottleneck distance; only points outside the band are significant. A bar length compared with other bars of the same diagram has no inferential meaning.
 - Means of diagrams are not unique (Fréchet means in the space of diagrams); vectorize first (landscapes, persistence images) when a test or classifier needs a vector space, and report which vectorization.
 - Permutation tests on diagram distances test equality of distributions of diagrams, not of underlying spaces.
 
@@ -81,5 +81,5 @@ The outlier case is consistent with stability (the input moved by 4 in Hausdorff
 
 ## Configuration spaces and topological complexity
 
-- Normalization: [Farber, arXiv math/0111197](https://arxiv.org/abs/math/0111197) uses the unreduced TC (number of open sets): TC(X) = 1 iff X contractible, TC(S^n) = 2 for n odd and 3 for n even, cat(X) ≤ TC(X) ≤ 2 cat(X) − 1, TC(X) ≤ 2 dim X + 1, and TC(X) exceeds the zero-divisor cup length of H^*(X; k). Much later work uses reduced TC (one less): convert before comparing values.
+- Normalization: [Farber, arXiv math/0111197](https://arxiv.org/abs/math/0111197) uses the unreduced TC (number of open sets): TC(X) = 1 iff X contractible, TC(S^n) = 2 for n odd and 3 for n even, cat(X) ≤ TC(X) ≤ 2 cat(X) − 1 for X path-connected paracompact (his Thm 5; his `cat` counts categorical open sets, so cat(Sⁿ) = 2, not 1), TC(X) ≤ 2 dim X + 1, and TC(X) exceeds the zero-divisor cup length of H^*(X; k). Much later work uses reduced TC (one less): convert before comparing values.
 - The zero-divisor cup length is a lower bound only; it is computable from the cohomology ring (`homology-computation` for the Sage ring over a field). Field choice matters: the cup length over F₂ and over Q can differ.
