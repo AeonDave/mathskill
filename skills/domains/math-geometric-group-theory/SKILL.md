@@ -12,7 +12,7 @@ metadata:
 
 | Shape | Machinery | Tool call or theorem | What it certifies, or the barrier | Load |
 |---|---|---|---|---|
-| Is this presentation hyperbolic? | Small cancellation; RSym/pregroup test; automatic structure + geodesics | Exact C'(1/6) or C'(1/4)–T(4) check; walrus `IsHyperbolic(P, 1/6)`; kbmag `AutomaticStructure` | A success is a proof (linear Dehn function). Failure means nothing: hyperbolicity is undecidable in general | hyperbolicity, computation |
+| Is this presentation hyperbolic? | Small cancellation; RSym/pregroup test; automatic structure + geodesics | Exact C'(1/6) or C'(1/4)–T(4) check; walrus `IsHyperbolic(P, 1/6)`; standalone kbmag `gpgeowa` | A success is a proof (linear Dehn function); kbmag `AutomaticStructure` alone proves only automaticity. Failure means nothing: hyperbolicity is undecidable in general | hyperbolicity, computation |
 | Word, conjugacy, isomorphism problem for a hyperbolic group | Dehn algorithm; Sela, Dahmani–Guirardel | Theorems; no general implementation of isomorphism | All solvable, torsion allowed (2011) | hyperbolicity |
 | Splittings, ends, JSJ | Stallings, Bass–Serre, JSJ deformation space | Stallings' ends theorem; Guirardel–Levitt | Infinitely many ends iff a splitting over a finite subgroup | hyperbolicity, qi |
 | Linear? residually finite? subgroup separable? | Cubulation → Agol → Haglund–Wise | Sageev construction from codimension-1 subgroups | Cubulated hyperbolic ⇒ virtually special ⇒ ℤ-linear, QCERF | hyperbolicity |
@@ -20,7 +20,7 @@ metadata:
 | Quasi-isometry classification, rigidity | QI invariants: ends, growth type, hyperbolicity, amenability, boundary | Theorems | A differing invariant proves non-QI; agreement proves nothing | qi |
 | Polynomial / intermediate / exponential growth | Gromov, Milnor–Wolf, Grigorchuk group | BFS sphere counts; kbmag `GrowthFunction` | Counts on a ball are evidence; rational series only from a proved normal form | qi, computation |
 | Amenable? | Følner, Kesten, elementary amenable closure | Return probabilities, Følner ratios | Numerics never prove amenability or its failure | qi |
-| Property (T) | Ozawa: Δ² − λΔ is a sum of squares in ℝG | SDP + interval-arithmetic residual bound (PropertyT.jl) | Exact proof only after the residual check; Aut(F_n) has (T) for n ≥ 4 (preprints 2017–2020) | qi, computation |
+| Property (T) | Ozawa: Δ² − λΔ is a sum of squares in ℝG | SDP + interval-arithmetic residual bound (PropertyT.jl) | Exact proof only after the residual check; Aut(F_n) has (T) for n ≥ 4 (KNO 2019, Nitsche preprint 2020, KKN 2021; no for n ≤ 3) | qi, computation |
 | 3-manifold group, mapping class group | Geometrization, SnapPy/Regina | `snappy.Manifold(M).fundamental_group()` | Route to `math-low-dimensional-topology` | — |
 
 Siblings, optional: `math-group-theory` (finite groups, GAP, coset enumeration, the decidability table, Burnside, Thompson's group F, Kourovka citations), `math-low-dimensional-topology` (3-manifold groups, mapping class group computations), `math-topology` (covering spaces, homology of groups as spaces), `math-dynamical-systems` (ergodic actions, rigidity of measure-preserving actions), `math-optimization` (SDP solvers and duality certificates).

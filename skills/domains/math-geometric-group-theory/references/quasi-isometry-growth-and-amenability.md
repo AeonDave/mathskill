@@ -13,7 +13,7 @@ Finitely generated groups G, H with finite generating sets; Švarc–Milnor make
 | Finite presentability; Dehn function up to ≃ | | ℤ² has quadratic, hyperbolic linear, Baumslag–Solitar BS(1,2) exponential |
 | Asymptotic dimension, property A | | Coarse invariants used for Novikov/Baum–Connes |
 
-- Property (T) is **not** a QI invariant (standard example: a central ℤ-extension of a cocompact lattice in Sp(2n,ℝ), n ≥ 2, can have (T) while being QI to Γ × ℤ, which surjects onto ℤ); do not transfer it along a QI. It does pass to quotients and to finite-index subgroups and overgroups.
+- Property (T) is **not** a QI invariant ([de Cornulier–Stalder–Valette, arXiv:1403.5446, intro](https://arxiv.org/abs/1403.5446)); do not transfer it along a QI. (The example usually quoted, a lattice in the universal cover of Sp(2n,ℝ), n ≥ 2, with (T) and QI to the base lattice times ℤ, was not source-checked here.) It does pass to quotients and to finite-index subgroups and overgroups.
 - Agreement of all invariants above proves nothing. Rigidity theorems that identify: QI to ℤⁿ ⇒ virtually ℤⁿ (Gromov + Bass–Guivarc'h); QI to a free group of rank ≥ 2 ⇒ virtually free (Stallings + Dunwoody accessibility).
 
 ## Growth
@@ -24,7 +24,7 @@ Finitely generated groups G, H with finite generating sets; Švarc–Milnor make
 | Virtually nilpotent, degree | Bass–Guivarc'h: d = Σ_k k · rank(γ_k G/γ_{k+1} G) | Heisenberg group: 1·2 + 2·1 = 4 |
 | Solvable (or virtually solvable) | Milnor–Wolf: polynomial iff virtually nilpotent, otherwise exponential | No intermediate growth among solvable groups |
 | Linear over a field | Tits alternative: virtually solvable or contains F₂ | Linear groups have no intermediate growth |
-| Intermediate growth | First Grigorchuk group: lim log log v(n)/log n = α₀ = log 2/log λ₀ ≈ 0.7674, λ₀ the positive root of X³ − X² − 2X − 4 ([Erschler–Zheng, arXiv:1802.09077](https://arxiv.org/abs/1802.09077), abstract; Invent. Math. 2020) | Settles the exponent; earlier bounds were only upper/lower estimates |
+| Intermediate growth | First Grigorchuk group: lim log log v(n)/log n = α₀ = log 2/log λ₀ ≈ 0.7674, λ₀ the positive root of X³ − X² − 2X − 4 ([Erschler–Zheng, arXiv:1802.09077](https://arxiv.org/abs/1802.09077), abstract; Invent. Math. 219 (2020) 1069–1155) | Settles the exponent; earlier bounds were only upper/lower estimates |
 | Gap conjecture (Grigorchuk) | Growth below e^{√n} ⇒ polynomial; reduced to simple and residually finite groups ([Grigorchuk, arXiv:1202.6044](https://arxiv.org/abs/1202.6044), abstract) | Open as stated there (2012); re-check before citing |
 
 - Exponential growth certificate: two elements generating a free subsemigroup, or a free subgroup. Growth rate lim |S(n)|^{1/n} depends on the generating set; exponential vs not does not.
@@ -49,10 +49,10 @@ Status (as of the sources below; re-check):
 |---|---|---|
 | SL_n(ℤ), n ≥ 3 | Yes; explicit Kazhdan constant lower bounds improved for n > 6 | [Kaluba–Kielak–Nowak, arXiv:1812.03456](https://arxiv.org/abs/1812.03456), abstract |
 | Aut(F₅) | Yes, computer-assisted; κ(SAut(F₅), transvections) > 0.18 | [Kaluba–Nowak–Ozawa, Math. Ann. 375 (2019), arXiv:1712.07167](https://arxiv.org/abs/1712.07167), Thm 1 |
-| Aut(F_n), n ≥ 6 | Yes, computer-assisted, with explicit Kazhdan-constant lower bounds for SAut(F_n) | KKN, abstract; Annals 2021 |
+| Aut(F_n), n ≥ 6 | Yes, computer-assisted, with explicit Kazhdan-constant lower bounds for SAut(F_n) | KKN, abstract; Annals of Math. 193 (2021) 539–562 |
 | Aut(F₄) | Yes, via a simplified SDP using strong duality | [Nitsche, arXiv:2009.05134](https://arxiv.org/abs/2009.05134), abstract (2020) |
 | Aut(F_n), all but finitely many n | Computer-free proof | [Nitsche, arXiv:2312.13917](https://arxiv.org/abs/2312.13917) (2023) |
-| Aut(F₂), Aut(F₃) | No (a secondary summary records "Aut(F_n) has (T) iff n ≥ 4") | [MathOverflow 333020](https://mathoverflow.net/posts/333020/revisions); primary sources not opened |
+| Aut(F₂), Aut(F₃) | No: Aut(F₂) ↠ Out(F₂) ≅ GL₂(ℤ), virtually free; Aut(F₃) ↠ Out(F₃), virtually residually torsion-free nilpotent (McCool), and Aut(F₃) is large (Grunewald–Lubotzky) | [KKN, §1](https://arxiv.org/abs/1812.03456) |
 | Out(F_n), n ≥ 4 | Yes, as a quotient of Aut(F_n) | follows from the rows above |
 | Random groups, density > 1/3 | Yes w.h.p. (Żuk) | cited in [Ollivier, intro](https://arxiv.org/abs/math/0301187) |
 
