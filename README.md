@@ -51,6 +51,7 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`math-fields-and-galois-theory`](skills/domains/math-fields-and-galois-theory/SKILL.md) | Certify Galois groups, irreducibility and factorizations, finite-field computations, transcendence claims |
 | [`math-representation-theory`](skills/domains/math-representation-theory/SKILL.md) | Character tables, Lie-theoretic branching, symmetric-function coefficients, status of the local-global conjectures |
 | [`math-homological-algebra`](skills/domains/math-homological-algebra/SKILL.md) | Spectral sequences, derived functors and categories, the exactness and size errors that break arguments |
+| [`math-commutative-algebra`](skills/domains/math-commutative-algebra/SKILL.md) | Dimension, depth and Cohen-Macaulayness, free resolutions and local cohomology, characteristic p methods |
 | [`math-algebraic-geometry`](skills/domains/math-algebraic-geometry/SKILL.md) | Groebner bases, real algebraic geometry and SOS certificates, certified numerical solving, scheme-theoretic traps |
 | [`math-linear-algebra`](skills/domains/math-linear-algebra/SKILL.md) | Exact and integer certificates, perturbation bounds, numerical rank, random matrices |
 
@@ -75,12 +76,14 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`math-discrete-geometry`](skills/domains/math-discrete-geometry/SKILL.md) | Polytopes and lattice points, packing and covering, incidences, convexity |
 | [`math-differential-geometry`](skills/domains/math-differential-geometry/SKILL.md) | Comparison theorems and flows with exact hypotheses, symbolic curvature |
 | [`math-topology`](skills/domains/math-topology/SKILL.md) | Homology and homotopy computations, point-set counterexamples, persistent homology |
+| [`math-geometric-group-theory`](skills/domains/math-geometric-group-theory/SKILL.md) | Groups through their actions: hyperbolicity and cubulation, quasi-isometry invariants, growth, amenability and property (T) |
 | [`math-low-dimensional-topology`](skills/domains/math-low-dimensional-topology/SKILL.md) | Knots, 3- and 4-manifolds with SnapPy, Regina and KnotInfo |
 
 ### Analysis, probability and applied mathematics
 
 | Skill | Use it to |
 |---|---|
+| [`math-calculus-of-variations`](skills/domains/math-calculus-of-variations/SKILL.md) | Existence and regularity of minimizers, relaxation and Gamma-convergence, geometric measure theory |
 | [`math-real-analysis`](skills/domains/math-real-analysis/SKILL.md) | Limit interchanges, measure and integration, sharp inequalities, counterexamples |
 | [`math-complex-analysis`](skills/domains/math-complex-analysis/SKILL.md) | Contours and certified zero counts, conformal maps, value distribution, branch conventions |
 | [`math-functional-analysis`](skills/domains/math-functional-analysis/SKILL.md) | Banach and Hilbert space machinery, spectra, operator algebras, fixed points |
