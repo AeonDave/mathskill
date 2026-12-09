@@ -50,7 +50,8 @@ assert abs(stable + 1e-8) / 1e-8 < 1e-15 and abs(naive + 1e-8) / 1e-8 > 0.2
 - Version trap: since CPython 3.12 the builtin `sum()` of floats uses compensated summation ("Changed in version 3.12", [built-in functions](https://docs.python.org/3/library/functions.html)), so a demonstration of naive summation written with `sum` silently stops failing. `numpy.sum` uses partial pairwise summation (error O(u log n)·Σ\|x_i\|), but along an axis the improvement "will depend on which axis is summed" ([numpy.sum](https://numpy.org/doc/stable/reference/generated/numpy.sum.html)).
 
 ```python
-import math
+import math, sys
+from fractions import Fraction
 def naive(xs):
     s = 0.0
     for v in xs: s += v
@@ -70,9 +71,12 @@ def neumaier(xs):
 xs = [1.0, 1e100, 1.0, -1e100]                         # exact sum 2
 assert naive(xs) == 0.0 and kahan(xs) == 0.0           # Kahan fails: summand larger than running sum
 assert neumaier(xs) == 2.0 and math.fsum(xs) == 2.0
-assert sum(xs) == 2.0                                  # CPython >= 3.12 builtin sum is compensated
+if sys.version_info >= (3, 12):
+    assert sum(xs) == 2.0                              # CPython >= 3.12 builtin sum is compensated
 a = 1 + 2**-30
-assert math.fma(a, a, -(a*a)) == 2**-60                # exact rounding error of the product (Python >= 3.13)
+assert Fraction(a) * Fraction(a) - Fraction(a * a) == Fraction(2**-60)  # rounding error, exactly
+if hasattr(math, "fma"):                              # math.fma exists from Python 3.13
+    assert math.fma(a, a, -(a * a)) == 2**-60          # TwoProduct recovers it in one operation
 ```
 
 ## Forward error, backward error, conditioning

@@ -35,6 +35,7 @@ Runs on 2026-12-09 with python-flint 0.9.0 and Python 3.14. GCC behaviour is quo
 
 ```python
 import math
+from fractions import Fraction
 from flint import arb, fmpq, ctx
 
 with ctx.workprec(64):
@@ -48,7 +49,10 @@ assert fmpq(1, 10) + fmpq(2, 10) == fmpq(3, 10)     # equality needs exact arith
 x = arb("0 +/- 1e-30")
 assert not (x < 0) and not (x >= 0)                 # "not negative" is not "nonnegative"
 assert not (arb(1) / x).is_finite()
-assert math.fma(0.1, 10, -1) != 0.1 * 10 - 1        # one rounding versus two
+fused = float(Fraction(0.1) * 10 - 1)               # what one rounding gives: 2**-54 = 5.55e-17
+assert fused == 2**-54 and 0.1 * 10 - 1 == 0.0      # two roundings lose it
+if hasattr(math, "fma"):                            # math.fma exists from Python 3.13
+    assert math.fma(0.1, 10, -1) == fused
 ```
 
 ## Example: precision does not cure dependency; reformulate, centre, subdivide
