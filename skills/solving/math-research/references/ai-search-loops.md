@@ -46,6 +46,8 @@ Rules that follow:
 4. Save the object, not the score. Re-verify it in a fresh process with code that shares nothing with the generator.
 5. Fix seeds and time budgets, and log failed and timed-out candidates; a score that depends on machine load is not reproducible.
 
+Freeze the evaluator for the length of a comparison. When a candidate fails, log the rejection; editing the checker until a candidate passes restarts the comparison and voids earlier scores. For an object small enough to write down, have the model emit it as data (JSON, a list of integers) and parse it with a fixed verifier, instead of evolving code that computes and scores its own output.
+
 ## Beat the baselines at equal compute
 
 Compare against the loop's own seed program with random restarts and the strongest relevant baseline: an exact method (SAT, ILP or CP-SAT) on sizes where it certifies optimality; simulated annealing or tabu search for discrete search; gradient or basin-hopping for continuous search. Use the same verifier and compare verified value at stated wall time, CPU budget and API cost; a classical baseline need not buy LLM calls.
