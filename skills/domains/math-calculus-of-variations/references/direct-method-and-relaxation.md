@@ -85,14 +85,14 @@ Metric space X: F_ε Γ-converges to F if (liminf) x_ε → x implies F(x) ≤ l
 
 - Compactness (Prop. 2.14): in a separable metric space every sequence has a Γ-convergent subsequence. Γ-limits are l.s.c.; the constant sequence F converges to its l.s.c. envelope, not to F. Convexity, homogeneity and being a quadratic form pass to the limit (Prop. 2.13).
 - Fundamental theorem (Thm 2.10): if (F_ε) is equicoercive, min F = lim inf_X F_ε and cluster points of asymptotically minimizing sequences minimize F. Not every minimizer of F is a limit of minimizers (Rem. 2.11: F_ε(t) = εt²). Without equicoercivity nothing follows about minima; choosing the topology is the main modelling decision (§1).
-- Stability: F_ε + G → F + G only for G continuous in the chosen topology. A volume constraint ∫u = C is not L¹-continuous on the relevant sets and needs its own argument (§7.2.1).
+- Stability: F_ε + G → F + G only for G continuous in the chosen topology. A volume constraint ∫u = C is closed under L¹(Ω)-convergence, so the limit stays constrained; what needs its own construction is a recovery sequence that respects it (§7.2.2, Prop. 7.8).
 - Modica–Mortola (Thm 7.3): W ≥ 0 vanishing exactly at 0 and 1, F_ε(u) = ∫ W(u)/ε + ε\|Du\|², Γ-limit in L¹: c_W·Per({u = 1}) on {0,1}-valued u, c_W = 2∫_0^1 √W. The constant depends on the normalization: with (ε/2)\|Du\|² it becomes ∫√(2W). A runnable profile check is in [regularity-and-computation.md](regularity-and-computation.md).
 - Higher-order Γ-development: rescale (F_ε − min F)/δ_ε to select among the minimizers of F (handbook, development by Γ-convergence).
 
 ## Homogenization by Γ-convergence
 For ∫f(x/ε, ∇u) with f periodic in y and p-growth, the Γ-limit is ∫f_hom(∇u), with f_hom given by an asymptotic formula over cubes of growing size (Braides, Thm 5.1).
 - Convex f(y,·): a single periodic cell problem suffices (§5.2).
-- Vectorial nonconvex: the single-cell formula is false (Müller, ARMA 99 (1987) 189–212); even its quasiconvexification can differ from f_hom ([Barchiesi–Gloria, three counterexamples](https://cvgmt.sns.it/document/1537)). Compute with the multi-cell formula or bound f_hom from both sides.
+- Vectorial nonconvex: the single-cell formula is false (Müller, ARMA 99 (1987) 189–212); even its quasiconvexification can differ from f_hom ([Barchiesi–Gloria, ARMA 195 (2010) 991–1024](https://cvgmt.sns.it/document/1537)). Compute with the multi-cell formula or bound f_hom from both sides.
 - Polyconvexity is not preserved by homogenization; convexity is (Braides, Rem. 5.5). Linear case: the effective tensor is not the average of the coefficients.
 
 ## Euler–Lagrange equation: when a minimizer is a weak solution

@@ -14,11 +14,11 @@ Survey used for locators: [Mingione, *Regularity of minima: an invitation to the
 Vectorial counterexamples, smallest first (M §3):
 - De Giorgi (1968): quadratic functional with bounded measurable coefficients, n = N ≥ 3, unbounded local minimizer u(x) = x\|x\|^{−γ}, γ = (n/2)(1 − 1/√((2n−2)² + 1)); so DGNM has no vectorial version. Impossible for n = 2 (higher integrability + Sobolev give Hölder continuity).
 - Giusti–Miranda: analytic coefficients depending on u; x/\|x\| is a minimizer for n large.
-- Nečas: analytic F(Dv), uniformly elliptic with quadratic growth, n ≥ 5, minimizer u_{ij} = x_i x_j/\|x\| Lipschitz but not C¹.
+- Nečas: analytic F(Dv), uniformly elliptic with quadratic growth, n ≥ 5, minimizer u_{ij} = x_i x_j/\|x\| − \|x\|δ_{ij}/n (M (3.9)), Lipschitz but not C¹.
 - Šverák–Yan ([PNAS 99 (2002)](https://pmc.ncbi.nlm.nih.gov/articles/PMC137705)): smooth uniformly convex F with non-Lipschitz minimizers (n = 3, N = 5 and n = 4, N = 3) and unbounded minimizers (n ≥ 5, dimensionally optimal since minimizers are Hölder for n ≤ 4).
 - Open in the 2006 survey: a non-C¹ minimizer for n = N = 3 (the elasticity case); re-check before claiming either way.
 
-Decision: for a vectorial problem aim at partial regularity plus a structure condition that gives full regularity (Uhlenbeck structure F = g(\|Du\|), small data, n = 2), not at everywhere smoothness. Regularity of the Euler–Lagrange PDE itself (Schauder, Calderón–Zygmund) belongs to `math-partial-differential-equations`.
+Decision: for a vectorial problem aim at partial regularity plus a structure condition that rules out singularities of minima, not at everywhere smoothness. The only structure the 2006 survey lists as doing so is Uhlenbeck's F(z) = g(\|z\|) with the growth and ellipticity bounds (2.14) kept (M §4.7, (4.19)). Regularity of the Euler–Lagrange PDE itself (Schauder, Calderón–Zygmund) belongs to `math-partial-differential-equations`.
 
 ## Free boundary problems
 
@@ -30,14 +30,14 @@ Decision: for a vectorial problem aim at partial regularity plus a structure con
 
 d* status as of 2026-12-09 ([AIM problem 157, reviewed 2026-10-13](https://github.com/MColbrook/AIM/blob/main/problems/157-one-phase-critical-dimension.md)):
 - Refereed: 5 ≤ d* ≤ 7. Lower bound: Jerison–Savin (GAFA 25, 2015) flatness of stable cones in dimension 4 and below. Upper bound: De Silva–Jerison (Crelle 635, 2009), a minimizing nonflat cone in R^7. Recorded as 5 ≤ d* ≤ 7 by [Firester–Tsiamis–Wang, arXiv:2601.16966](https://arxiv.org/abs/2601.16966) (2026).
-- Claimed: d* = 7 in an OpenAI manuscript dated 2026-09-24 (flatness of all minimizing cones in dimensions ≤ 6). Not refereed; its Lean formalization covers only the 7-dimensional cone. Cite as a claim.
-- The vectorial Bernoulli problem inherits the same d* ∈ {5,6,7} ([Anal. PDE 13 (2020)](https://msp.org/apde/2020/13-3/apde-v13-n3-p05-p.pdf)).
+- Claimed: d* = 7 in an OpenAI manuscript dated 2026-09-24 (flatness of all minimizing cones in dimensions ≤ 6). The AIM entry marks the problem solved on an AI statement-level review of that manuscript (2026-10-13), explicitly not an independent audit of the proof; the Lean formalization covers only the 7-dimensional cone. Cite as a claim.
+- The vectorial Bernoulli problem inherits the same d* ∈ {5,6,7} (Mazzoleni–Terracini–Velichkov, [Anal. PDE 13 (2020) 741–764](https://msp.org/apde/2020/13-3/apde-v13-n3-p05-p.pdf)).
 
 Tools: Weiss's monotonicity (homogeneity of blow-ups), Almgren's frequency (singular and thin-obstacle points), Alt–Caffarelli–Friedman (two-phase), improvement of flatness (De Silva). The Monge–Ampère and obstacle PDE estimates live in `math-partial-differential-equations`.
 
 ## Optimal transport as a variational problem
 - Kantorovich (plans, a linear program) always has a minimizer for l.s.c. costs bounded below; Monge (maps) may have none (a Dirac cannot be split). Duality gives the certificate: a feasible plan and a c-concave potential pair with equal values prove optimality; for discrete problems that is LP duality.
-- Brenier ([CPAM 44 (1991)](https://www.ceremade.dauphine.fr/~carlier/Brenier91.pdf)): quadratic cost, source absolutely continuous, finite second moments: the optimal plan is unique and given by ∇φ with φ convex; the paper's polar factorization u = ∇ψ∘s holds under its stated technical assumptions. Uniqueness and the map structure rely on strict convexity of the cost; for cost \|x − y\| maps are not unique, for concave costs the monotone matching is not optimal (snippet).
+- Brenier ([CPAM 44 (1991), Thms 1.2–1.3](https://www.ceremade.dauphine.fr/~carlier/Brenier91.pdf)): quadratic cost, source absolutely continuous, finite second moments: the optimal plan is unique and given by ∇φ with φ convex; the paper's polar factorization u = ∇ψ∘s holds under its stated technical assumptions. Uniqueness and the map structure rely on strict convexity of the cost; for cost \|x − y\| maps are not unique, for concave costs the monotone matching is not optimal (snippet).
 - Regularity of ∇φ (Caffarelli for convex targets, Ma–Trudinger–Wang for general costs): route to `math-partial-differential-equations`.
 - Computation: exact discrete OT is an assignment problem or LP (`scipy.optimize.linear_sum_assignment`, run here; POT `ot.emd(a, b, M)` network simplex and `ot.emd2` for the value, doc-verified from the [POT quickstart](https://pythonot.github.io/quickstart.html), not installed). `ot.sinkhorn(a, b, M, reg)` solves the entropically regularized problem: its cost is biased by the regularization, an approximation, not the Wasserstein distance.
 

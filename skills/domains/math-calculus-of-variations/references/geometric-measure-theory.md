@@ -36,13 +36,13 @@ The varieties of "minimal": area-minimizing (compared with all competitors with 
 
 | Setting | Singular set | Sharpness and source |
 |---|---|---|
-| Codimension one: minimizing hypersurface I^{n−1} in M^n (or perimeter minimizer in R^n) | dim ≤ n−8 (Federer 1970); (n−8)-rectifiable with locally finite H^{n−8} measure ([Naber–Valtorta, arXiv:1505.03428](https://arxiv.org/abs/1505.03428)) | Simons cone in R^8 is minimizing (Bombieri–De Giorgi–Giusti, Invent. Math. 7 (1969)); hence smooth for n ≤ 7. Same papers: entire minimal graphs over R^k are affine iff k ≤ 7 |
-| Codimension > 1: m-dimensional integral current | dim ≤ m−2 (Almgren's "big regularity paper"; new proof De Lellis–Spadaro, [arXiv:1306.1195](https://arxiv.org/abs/1306.1195), [1306.1191](https://arxiv.org/abs/1306.1191), [1306.1194](https://arxiv.org/abs/1306.1194)) | Sharp: holomorphic curves (calibrated) have branch points. Countably (m−2)-rectifiable with unique tangent cones H^{m−2}-a.e. ([De Lellis–Minter–Skorobogatova, arXiv:2304.11553](https://arxiv.org/abs/2304.11553), series of 2023 preprints) |
+| Codimension one: minimizing hypersurface I^{n−1} in M^n (or perimeter minimizer in R^n) | dim ≤ n−8 (Federer, [Bull. AMS 76 (1970) 767–771](https://doi.org/10.1090/s0002-9904-1970-12542-3)); (n−8)-rectifiable with locally finite H^{n−8} measure ([Naber–Valtorta, arXiv:1505.03428](https://arxiv.org/abs/1505.03428)) | Simons cone in R^8 is minimizing (Bombieri–De Giorgi–Giusti, Invent. Math. 7 (1969)); hence smooth for n ≤ 7. Same papers: entire minimal graphs over R^k are affine iff k ≤ 7 |
+| Codimension > 1: m-dimensional integral current | dim ≤ m−2 (Almgren, *Big Regularity Paper*, World Scientific monograph 2000, announced Bull. AMS 1983; new proof De Lellis–Spadaro, [arXiv:1306.1195](https://arxiv.org/abs/1306.1195), [1306.1191](https://arxiv.org/abs/1306.1191), [1306.1194](https://arxiv.org/abs/1306.1194)) | Sharp: holomorphic curves (calibrated) have branch points. Countably (m−2)-rectifiable with unique tangent cones H^{m−2}-a.e. ([De Lellis–Minter–Skorobogatova, arXiv:2304.11553](https://arxiv.org/abs/2304.11553), series of 2023 preprints) |
 | Codim > 1 inside a C^{2,α} submanifold Σ | dim ≤ m−2 | [arXiv:2404.17407](https://arxiv.org/abs/2404.17407) (2024) |
 | Currents mod p | dim ≤ m−1 | arXiv:1909.05172 |
 | Semicalibrated currents | (m−2)-rectifiable | [arXiv:2409.03037](https://arxiv.org/abs/2409.03037) (2024) |
 
-Pitfalls: "n−7" (n = dimension of the hypersurface) and "n−8" (n = ambient dimension) state the same theorem. Codimension-one regularity uses that a minimizer is locally a boundary of a perimeter minimizer; it does not extend to higher codimension, where branch points force Almgren's multivalued-function machinery (center manifold, frequency). Boundary regularity is a separate theory with multiplicity issues (Allard-type boundary theorems with multiplicity Q: [arXiv:2111.02991](https://arxiv.org/abs/2111.02991), [arXiv:2410.04566](https://arxiv.org/abs/2410.04566)).
+Pitfalls: "n−7" (n = dimension of the hypersurface) and "n−8" (n = ambient dimension) state the same theorem. Codimension-one regularity uses that a minimizer is locally a boundary of a perimeter minimizer; it does not extend to higher codimension, where branch points force Almgren's multivalued-function machinery (center manifold, frequency). Boundary regularity is a separate theory with multiplicity issues (Allard-type boundary theorems with multiplicity Q: [arXiv:2111.02991](https://arxiv.org/abs/2111.02991) (2-dimensional currents), [arXiv:2410.04566](https://arxiv.org/abs/2410.04566)).
 
 ## Isoperimetric problems
 - Euclidean: balls are the unique minimizers among sets of finite perimeter (De Giorgi; Maggi Ch. 14). Quantitative form: Per(E) − Per(B) ≥ c(n)·α(E)²·Per(B) with α the Fraenkel asymmetry; exponent 2 is sharp (Fusco–Maggi–Pratelli, Ann. Math. 2008, as summarized in [this Oxford abstract](https://www.maths.ox.ac.uk/node/8539)). Use it to turn near-optimal energy into closeness to a ball, e.g. in stability of liquid drops.
@@ -51,7 +51,7 @@ Pitfalls: "n−7" (n = dimension of the hypersurface) and "n−8" (n = ambient d
 | Case | Status | Source |
 |---|---|---|
 | Double bubble R^3 | Proved (Hutchings–Morgan–Ritoré–Ros) | cited in [Milman–Neeman, arXiv:2205.09102](https://arxiv.org/abs/2205.09102) |
-| Double bubble R^n, S^n (n ≥ 2); triple R^n, S^n (n ≥ 3); quadruple (n ≥ 4) | Proved, with uniqueness | Milman–Neeman, arXiv:2205.09102 |
+| Double bubble R^n, S^n (n ≥ 2); triple R^n, S^n (n ≥ 3); quadruple (n ≥ 4) | Proved, with uniqueness | Milman–Neeman, arXiv:2205.09102, Acta Math. 234 (2025) 71–188 |
 | Quintuple S^n (n ≥ 5); quintuple R^n (n ≥ 5) | Proved; on R^n without uniqueness | [Milman–Neeman, arXiv:2307.08164](https://arxiv.org/abs/2307.08164) |
 | All q ≤ n+1 on S^n, R^n | Conditional on higher-dimensional Plateau laws for the singularities | same |
 | Gaussian measure, q ≤ n+1 cells | Proved: simplicial clusters, unique | [Milman–Neeman, arXiv:1805.10961](https://arxiv.org/abs/1805.10961) |
