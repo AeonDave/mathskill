@@ -9,3 +9,4 @@ python-sat
 ortools
 z3-solver
 cvxpy
+osqp

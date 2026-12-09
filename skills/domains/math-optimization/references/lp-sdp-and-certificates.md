@@ -44,6 +44,28 @@ The square-system route assumes a nondegenerate basis with |act| = |supp|; under
 - **QSopt_ex**: executable `esolver file.mps`; GMP-based exact simplex, GPL 3 fork at [jonls/qsopt-ex](https://github.com/jonls/qsopt-ex) of the original by Applegate, Cook, Dash and Espinoza.
 - Exact LP is the inner engine of SCIP's exact MIP mode (`integer-and-combinatorial.md`).
 
+## QP: OSQP statuses and infeasibility certificates
+
+OSQP solves min ½xᵀPx + qᵀx s.t. l ≤ Ax ≤ u by ADMM; complementarity holds by construction, so read the residuals and the status ([OSQP status values](https://osqp.org/docs/interfaces/status_values.html), [solver page](https://osqp.org/docs/solver/index.html)):
+
+- The `... inaccurate` statuses mean the optimality or infeasibility test passed only at tolerances ten times larger than those set. Report them as unconverged.
+- Non-convexity is detected only when an eigenvalue of P is clearly negative (P + σI not PSD). A missing `non convex` status does not prove P ⪰ 0; check it.
+- Check the feasibility of a returned x before comparing objectives: a point that violates a constraint slightly can have a lower objective than the true optimum, which looks like an improvement.
+- An infeasibility status comes with a vector you can check. Primal: v with Aᵀv = 0 and uᵀv₊ + lᵀv₋ < 0, where v₊ may only touch finite u and v₋ only finite l. Dual (unbounded objective): s with Ps = 0, qᵀs < 0 and As in the recession cone of [l, u] (zero on two-sided rows, ≥ 0 if uᵢ = ∞, ≤ 0 if lᵢ = −∞). Normalize by ‖·‖∞ before judging a tolerance, then round to rationals and check exactly, as for an LP Farkas ray.
+
+```python
+import numpy as np, scipy.sparse as sp, osqp
+from fractions import Fraction as F
+P = sp.csc_matrix(np.eye(2)); q = np.zeros(2)
+A = sp.csc_matrix([[1., 1.], [1., 1.]]); l = np.array([2., -np.inf]); u = np.array([np.inf, 1.])  # x1+x2 >= 2 and <= 1
+solver = osqp.OSQP(); solver.setup(P, q, A, l, u, verbose=False); res = solver.solve()
+assert res.info.status == "primal infeasible"
+v = res.prim_inf_cert / np.abs(res.prim_inf_cert).max()
+assert np.abs(A.T @ v).max() < 1e-4 and v[0] < 0 < v[1]       # v- on the finite l, v+ on the finite u
+vr = [F(round(t)) for t in v]                                  # rational candidate (-1, 1)
+assert vr[0] + vr[1] == 0 and 1 * vr[1] + 2 * vr[0] < 0        # exact: A^T v = 0, u.v+ + l.v- = -1
+```
+
 ## SDP: what the numbers do not tell you
 
 Interior-point and first-order SDP solvers assume strict feasibility on both sides. Without it ([Drusvyatskiy–Wolkowicz 2017](https://arxiv.org/abs/1706.03705), survey): the duality gap can be positive, the optimum can be unattained, and the problem can be weakly infeasible (infeasible at distance 0 from feasible data). Solvers then report success anyway.

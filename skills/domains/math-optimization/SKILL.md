@@ -20,6 +20,7 @@ metadata:
 | Feasibility of a finite combinatorial object | CP-SAT, SAT | `OPTIMAL` means within the gap limit; INFEASIBLE needs a DRAT/LRAT proof (`math-research`) | integer |
 | Structured bound by decomposition | Lagrangian relaxation, column generation | Cannot beat the LP bound when the subproblem has the integrality property | integer |
 | Global minimum of a nonconvex program | Spatial B&B: BARON, Couenne, SCIP, Gurobi `NonConvex` | Float tolerances; route a rigorous claim through interval methods (`math-rigorous-numerics`) | nonconvex |
+| Orthogonality, fixed rank, sphere constraints | Riemannian methods (Manopt, Pymanopt), constraint dissolving | A feasible stationary point; check ‖XᵀX − I‖ | nonconvex |
 | Convergence of a local method | KL property, stationarity theorems | Limit points are critical points, not minimizers | nonconvex |
 | Low-rank SDP, matrix factorization, ML landscape | Burer–Monteiro, benign-landscape theorems | Each result needs its rank and genericity hypothesis; tight at rank ≈ √(2m) | nonconvex |
 | Expensive black-box objective | Bayesian / derivative-free optimization | A witness and its score, never optimality | nonconvex |

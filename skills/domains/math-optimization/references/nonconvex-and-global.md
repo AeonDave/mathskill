@@ -56,3 +56,21 @@ Discriminating checks: "almost every cost" excludes structured costs you may car
 ## Bayesian optimization claims
 
 GP-UCB regret bounds ([Srinivas et al. 2010](https://arxiv.org/abs/0912.3995)) hold when f is a sample from the assumed GP or has bounded RKHS norm for the chosen kernel, and scale with the maximal information gain γ_T of that kernel. A practitioner's kernel and hyperparameters fitted from data do not certify either hypothesis, so a BO run yields a best observed point and its value: a witness for a lower bound on a maximum, never a certificate of global optimality. Report evaluations, seeds and the incumbent; for a claimed optimum, switch to a method with a bound (Lipschitz constant with proof, interval B&B, relaxation).
+
+## Orthogonality and other manifold constraints
+
+For XᵀX = I (Stiefel), fixed-rank matrices, spheres, oblique or Grassmann manifolds, optimize on the manifold: project the Euclidean gradient onto the tangent space, step, and retract (QR or polar). Theory and rates: [Absil–Mahony–Sepulchre 2008](https://press.princeton.edu/absil), [Boumal 2023](https://doi.org/10.1017/9781009166164); software: Manopt, [Pymanopt](http://www.jmlr.org/papers/v17/16-177.html). Constraint dissolving ([Xiao–Liu–Toh, Math. Oper. Res. 2023](https://doi.org/10.1287/moor.2023.1360)) replaces the manifold by an unconstrained penalty with the same stationary points near the manifold, so an unconstrained solver applies; its equivalence holds only for a penalty parameter above the paper's threshold. What any of these returns is a stationary point that is feasible to rounding: check ‖XᵀX − I‖ and the Riemannian gradient norm, and claim a global optimum only where one is known, as in the trace example below (Ky Fan: the maximum of tr XᵀAX over n×p Stiefel matrices is the sum of the p largest eigenvalues).
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+n, p = 8, 3
+M = rng.normal(size=(n, n)); A = M + M.T
+X, _ = np.linalg.qr(rng.normal(size=(n, p)))
+for _ in range(3000):
+    G = 2 * A @ X                                  # Euclidean gradient of tr(X^T A X)
+    R = G - X @ (X.T @ G + G.T @ X) / 2            # Riemannian gradient (tangent projection)
+    X, _ = np.linalg.qr(X + 0.01 * R)              # step, then QR retraction
+assert np.linalg.norm(X.T @ X - np.eye(p)) < 1e-12 and np.linalg.norm(R) < 1e-8
+assert abs(np.trace(X.T @ A @ X) - np.sort(np.linalg.eigvalsh(A))[-p:].sum()) < 1e-9
+```
