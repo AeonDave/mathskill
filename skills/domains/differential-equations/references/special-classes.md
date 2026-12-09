@@ -41,7 +41,7 @@ assert abs(np.trace(monodromy(1.5, 0.1))) < 2                           # betwee
 
 - Riccati y' = q0 + q1y + q2y² linearizes by y = −u'/(q2u) to q2u'' − (q2' + q1q2)u' + q0q2²u = 0. Solvability in closed form is therefore Kovacic's question for the linear equation (`symbolic-solution.md`). y' = x² + y² linearizes to u'' + x²u = 0, solved by Bessel functions of order 1/4 times √x, and has no Liouvillian solution. One known particular solution reduces the rest to quadratures; three give the general one through the constant cross-ratio of four solutions.
 - SymPy `1st_rational_riccati` finds rational particular solutions only; failure says nothing about other closed forms.
-- Abel equations of the first kind y' = f3y³ + f2y² + f1y + f0 have no linearization; solvable families are classified by invariants under the equivalence group, and Maple matches against these classes ([Cheb-Terrab–Roche, arXiv:math-ph/0001037](https://arxiv.org/abs/math-ph/0001037); the AIR class maps to Riccati and ₂F₁, [arXiv:math-ph/0402040](https://arxiv.org/abs/math-ph/0402040)). Outside the known classes, no general method exists.
+- Abel equations of the first kind y' = f3y³ + f2y² + f1y + f0 have no linearization; solvable families are classified by invariants under the equivalence group, and Maple matches against these classes ([Cheb-Terrab–Roche, arXiv:math-ph/0001037](https://arxiv.org/abs/math-ph/0001037); the AIR class maps to Riccati and ₂F₁, Cheb-Terrab alone, [arXiv:math-ph/0402040](https://arxiv.org/abs/math-ph/0402040)). Outside the known classes, no general method exists.
 
 ## Limit cycles of planar polynomial fields (Hilbert's 16th problem, second part)
 

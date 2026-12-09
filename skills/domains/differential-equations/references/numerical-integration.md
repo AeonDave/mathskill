@@ -55,7 +55,7 @@ dv = np.array(dv); k = len(dv)//10
 assert dv.max() < 1e-3 and dv[-k:].max() < 1.5*dv[:k].max()   # bounded, no drift
 ```
 
-RK45 here took 8598 steps (about 52000 evaluations) and its energy error grew from 3.0e−5 in the first tenth to 3.0e−4 in the last; Verlet with 40000 evaluations stayed below 2.7e−4 throughout. At equal cost the drift makes RK45 lose for long horizons; at short horizons the high-order method wins. Adaptive step size destroys the symplectic property unless the step is chosen by a reversible rule.
+RK45 here took 8598 steps and 67976 evaluations (`sol.nfev`; rejected steps add cost) and its energy error grew from 3.0e−5 in the first tenth to 3.0e−4 in the last; Verlet with 40000 evaluations stayed below 2.7e−4 throughout. With fewer evaluations Verlet already wins on energy; at short horizons the high-order method wins. Adaptive step size destroys the symplectic property unless the step is chosen by a reversible rule.
 
 ## From numbers to a theorem
 
