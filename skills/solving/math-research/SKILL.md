@@ -20,12 +20,14 @@ Start from the question or artifact the user has. Make a checkable advance: cons
 ## Load for the bottleneck
 
 - [Proof strategies and reductions](references/proof-strategies.md) when a deduction stalls, an estimate loses strength, or a method needs to extend across parameters.
-- [Discovery from data](references/discovery-from-data.md) when terms, numerical constants or generated examples suggest a formula or a reusable construction.
+- [Discovery from data](references/discovery-from-data.md) when terms, numerical constants or generated examples suggest a formula or a reusable construction, when judging how far numerical evidence can be trusted, or when running an integer-relation or recurrence-guessing tool.
 - [Finite construction and extremal search](references/finite-search.md) when extending a witness, certifying a bound, dividing a search into cases, or comparing competing search methods.
 - [Computational tools](references/computational-tools.md) when choosing a representation, solver, arithmetic backend or way to accelerate a measured bottleneck.
 - [From computation to proof](references/proof-and-computation.md) when an experimental identity, numerical sign, solver answer or formal theorem carries part of the argument.
+- [AI search loops](references/ai-search-loops.md) when a construction or bound is to be found by LLM-driven program search, a learned generator or reinforcement learning: fit, evaluator design, baselines, and turning a float-found object into an exact one.
+- [Barriers and hardness triage](references/barriers-and-triage.md) before committing to a hard target, when a result looks stronger than the known record, or when a full proof is out of reach and a partial result must be scoped.
 
-For a fixed lemma, a single solver can use `math-proof-solo`. Use `math-proof-siege` when independent attempts or audits justify multiple contexts. Return the proved lemma, counterexample or remaining dependency to the main argument. Use `math-research-conduct` when conflicting evidence, repeated retries or an inherited result threaten the direction of the investigation.
+For a fixed lemma, a single solver can use `math-proof-solo`. Use `math-proof-siege` when independent attempts or audits justify multiple contexts. Return the proved lemma, counterexample or remaining dependency to the main argument. Use `math-research-conduct` when conflicting evidence, repeated retries or an inherited result threaten the direction of the investigation, and for its proof failure-mode tests, literature and novelty protocol, and claim-status labels before a proof or a claim of novelty is reported.
 
 ## Hand off a research session
 

@@ -30,6 +30,7 @@ For integer matrices, a nonzero minor modulo a prime certifies its nonvanishing 
 **Weighted selection with incompatible pairs.** Recalculate the score from the chosen items, then pose the strict improvement as a separate feasibility question.
 
 ```python
+from itertools import combinations
 from ortools.sat.python import cp_model
 
 weights = {"a": 5, "b": 4, "c": 3}
@@ -50,10 +51,15 @@ k = sum(weights[item] for item in chosen)
 model.clear_objective()
 model.add(score >= k + 1)
 status = solver.solve(model)
-print(sorted(chosen), k, solver.status_name(status))
+assert (sorted(chosen), k, solver.status_name(status)) == (["b", "c"], 7, "INFEASIBLE")
+
+# Independent of the encoding: enumerate the eight subsets against the original conflicts and weights.
+admissible = [set(s) for r in range(4) for s in combinations(weights, r)
+              if not any(a in s and b in s for a, b in conflicts)]
+assert max(sum(weights[item] for item in s) for s in admissible) == k
 ```
 
-Here the witness is `["b", "c"]` with score 7. At threshold 8, `INFEASIBLE` records the solver's conclusion on the encoded model. To verify this tiny exclusion independently, enumerate its eight subsets and check the original conflicts and weights. For a larger exclusion requiring independent replay, retain a checkable proof.
+Here the witness is `["b", "c"]` with score 7. At threshold 8, `INFEASIBLE` records the solver's conclusion on the encoded model; the enumeration checks this tiny exclusion without the solver. For a larger exclusion requiring independent replay, retain a checkable proof.
 
 ## Approximate discovery and certified numerics
 
@@ -62,10 +68,12 @@ Use SciPy sparse solvers for candidate eigenpairs or large linear systems. A `Li
 ```python
 from flint import arb, ctx
 
+verdict = {}
 for bits in (32, 128):
     with ctx.workprec(bits):
         gap = arb(2).sqrt() - arb("1.4142135623730950488")
-        print(bits, gap > 0, 0 in gap)
+        verdict[bits] = (bool(gap > 0), 0 in gap)
+assert verdict == {32: (False, True), 128: (True, False)}
 ```
 
 Here 32 bits leave zero inside the ball and 128 bits certify positivity. Rebuild the inputs at each precision. If increasing precision leaves the width dominated by uncertain inputs or interval dependency, tighten the input, subdivide or reformulate.
