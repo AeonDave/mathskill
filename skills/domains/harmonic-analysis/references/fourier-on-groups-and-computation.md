@@ -40,7 +40,7 @@ assert not np.isclose(lhs, sum(np.sum(abs(F)**2) for d, F in hat)/6)     # abeli
 | numpy `fft.fft`, `scipy.fft.fft` | e^{−2πijk/n} | `norm="backward"` (default): none forward, 1/n inverse; `"ortho"`: 1/√n both; `"forward"`: 1/n forward | k = 0..n/2−1, then negatives; `fftfreq`, `fftshift` |
 | FFTW ([manual §4.8.1](https://www.fftw.org/fftw3_doc/The-1d-Discrete-Fourier-Transform-_0028DFT_0029.html), 3.3.11) | FFTW_FORWARD = sign −1 | unnormalized both ways: forward then backward multiplies by n | positive frequencies first, negatives backwards in the second half |
 | FINUFFT `nufft1d1(x, c, n_modes, eps=1e-6, isign=1)` ([docs](https://finufft.readthedocs.io/en/latest/python.html)) | type 1 default sign **+1**; points x in [−π, π) | none | modes −N/2..N/2−1 (centered); `modeord=1` gives FFT order |
-| Mathematica `Fourier` | set by `FourierParameters` | 1/√n by default (its cyclic-convolution example multiplies by `Sqrt[n]`) | 1-based |
+| Mathematica `Fourier` ([docs](https://reference.wolfram.com/language/ref/Fourier.html)) | default `FourierParameters -> {0,1}`: e^{+2πi(r−1)(s−1)/n}, sign opposite to numpy/FFTW | 1/√n by default | 1-based |
 
 FINUFFT and Mathematica are doc-verified only here. FINUFFT `eps` is a requested relative tolerance, not a proved error bound.
 
@@ -76,7 +76,7 @@ assert abs(S.max() - limit) < 1e-3 and abs((limit - 1)/2 - 0.0895) < 1e-3
 | Hausdorff–Young, 1 < p ≤ 2 | Gaussians; Babenko–Beckner constant | theorem |
 | Tomas–Stein L²(S²) → L⁴(R³) | constants | theorem ([Foschi, arXiv 1310.2510](https://arxiv.org/abs/1310.2510)) |
 | L^q(S^{d−1}) → L^{2k}(R^d): k = 2, q ≥ 2, 3 ≤ d ≤ 7; k = 2, q ≥ 4, d ≥ 8; k ≥ 3, q ≥ 2k | constants (complex extremizers characterised) | theorem ([Carneiro–Oliveira e Silva, arXiv 1404.1106](https://arxiv.org/abs/1404.1106)) |
-| Tomas–Stein endpoint L²(S^{d−1}) → L^{2(d+1)/(d−1)}, d ≠ 3 (incl. circle, L⁶) | constants conjectured | open; partial families in [arXiv 2410.23106](https://arxiv.org/abs/2410.23106) (2024) |
+| Tomas–Stein endpoint L²(S^{d−1}) → L^{2(d+1)/(d−1)}, d ≠ 3 (incl. circle, L⁶) | constants conjectured | open; the sharp L² → L⁴ families of [arXiv 2410.23106](https://arxiv.org/abs/2410.23106) (2024, all d ≥ 3) meet this endpoint only in d = 3 |
 | Strichartz for Schrödinger, d = 1 (L⁶) and d = 2 (L⁴) | Gaussians | theorem ([Foschi, arXiv math/0404011](https://arxiv.org/abs/math/0404011)); other d: Gaussians conjectured |
 | Agmon–Hörmander L² restriction on spheres | switches between constants and non-symmetric at Bessel zeros | [arXiv 2107.14273](https://arxiv.org/abs/2107.14273) |
 

@@ -31,7 +31,7 @@ Siblings, optional: `real-analysis` (Riesz–Thorin, Marcinkiewicz, basic inequa
 ## Trust flags
 
 - CZ boundedness needs the L^2 bound proved separately (Plancherel or T(1)); kernel estimates alone give nothing. A discretized operator is bounded on every L^p, so grid norms never decide a p-range or a weighted constant.
-- Restriction (d≥3), Kakeya (d≥4), Bochner–Riesz (d≥3) and local smoothing (n≥3 space dims) are open. Kakeya sets in R^3 have dimension 3 (Wang–Zahl, arXiv 2025). Exponent records carry an arXiv date: re-check before claiming an improvement. Decoupling N^ε constants are ineffective.
+- Restriction (d≥3), Kakeya (d≥4) and Bochner–Riesz (d≥3) are open. Local smoothing (n≥3) has a Nov 2026 preprint claiming the full proof (arXiv 2611.30274, unchecked here): verify its status. Kakeya sets in R^3 have dimension 3 (Wang–Zahl, arXiv 2025). Exponent records carry an arXiv date: re-check before claiming an improvement. Decoupling N^ε constants are ineffective.
 - Lean: `classical_carleson` (continuous f) and the metric-space Carleson theorem are axiom-clean in `fpvandoorn/carleson`; the L^p statement `carleson_hunt` still used `sorry` (README, read 2026-12-09). That repository is not mathlib.
 - numpy/scipy `fft` default `norm="backward"` (forward unnormalized, inverse 1/n): Parseval needs `norm="ortho"`. FINUFFT type 1 defaults to sign +1 and `eps=1e-6`, a requested tolerance, not a bound.
 - A numerically optimized test function (extension constant, sign uncertainty, Cohn–Elkies LP) proves only the one-sided bound it attains, and only after its constraints are checked rigorously; the sharp constant needs a proof or a dual certificate.
