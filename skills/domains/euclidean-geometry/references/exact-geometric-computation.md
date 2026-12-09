@@ -62,7 +62,7 @@ print(P.det(), P.det().sign())          # 0 0   (exactly collinear: y = sqrt(2) 
 ## Constructibility
 
 - **Ruler and compass**: a real (or complex) number is constructible from Q iff it lies in a tower of quadratic extensions, iff the Galois closure of Q(α) has 2-power degree. Degree [Q(α):Q] not a power of 2 refutes; a 2-power degree alone does not prove constructibility.
-- **Origami** (single-fold axioms): Alperin's hierarchy ([NYJM 6 (2000) 119–133](https://nyjm.albany.edu/j/2000/6-8.html)) gives Thalian ⊂ Pythagorean ⊂ Euclidean ⊂ Origami numbers, the last tied to pencils of conics; the origami field adds cube roots, so angle trisection and the cube root of 2 become possible. Test: the Galois closure is reached by a tower of degree-2 and degree-3 steps (order 2^a·3^b and solvable). Multi-fold origami goes further.
+- **Origami** (single-fold axioms): Alperin's hierarchy ([NYJM 6 (2000) 119–133](https://nyjm.albany.edu/j/2000/6-8.html), Theorem 5.2) gives Thalian ⊂ Pythagorean ⊂ Euclidean ⊂ Origami numbers, the last tied to pencils of conics; the origami field O is the smallest subfield of C closed under square roots, cube roots and complex conjugation, so angle trisection and the cube root of 2 become possible. Galois-theoretic test (standard equivalent, not Alperin's wording): the Galois closure of Q(α) is reached by a tower of degree-2 and degree-3 steps (order 2^a·3^b, solvable). Multi-fold origami goes further.
 
 ```python
 from sympy import cos, pi, symbols, minimal_polynomial, degree, Poly, galois_group
@@ -71,7 +71,7 @@ assert minimal_polynomial(cos(2*pi/7), x) == 8*x**3 + 4*x**2 - 4*x - 1   # degre
 assert minimal_polynomial(cos(2*pi/9), x) == 8*x**3 - 6*x + 1            # trisecting 60 degrees is impossible
 assert degree(minimal_polynomial(cos(2*pi/17), x), x) == 8                # 17-gon: Gauss, Galois group cyclic of order 8
 G, _ = galois_group(Poly(x**4 - 4*x + 2, x), by_name=True)               # irreducible (Eisenstein at 2)
-assert G.name == 'S4'      # degree 4 = 2^2 yet order 24: roots not constructible (but origami-constructible)
+assert G.name == 'S4'      # degree 4 = 2^2 yet order 24: roots not ruler-and-compass constructible (S4 is solvable with 2^2·3, so origami-constructible)
 ```
 
 `galois_group` covers degree at most 6 and may raise after `max_tries` Tschirnhausen attempts instead of answering; beyond degree 6 use PARI `polgalois` (lab: degree 8 answered, degree 12 raises "galois of degree higher than 11 is not yet implemented") or Magma (`fields-and-galois-theory`). For a regular n-gon use Gauss–Wantzel directly: n = 2^k times distinct Fermat primes.
