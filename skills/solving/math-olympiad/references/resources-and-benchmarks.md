@@ -4,10 +4,10 @@
 
 | Source | Content | Access |
 |---|---|---|
-| [IMO official problems](https://www.imo-official.org/problems.aspx) | Papers by year and language | Plain HTTP works. Shortlists with solutions at `https://www.imo-official.org/problems/IMO<year>SL.pdf`: `IMO2024SL.pdf` returned 200, `IMO2025SL.pdf` returned 404 |
+| [IMO official problems](https://www.imo-official.org/problems.aspx) | Papers by year and language | Plain HTTP redirects to HTTPS. Shortlists with solutions at `https://www.imo-official.org/problems/IMO<year>SL.pdf`, which redirects to `/assets/documents/problems/<year>/`: `IMO2024SL.pdf` returned 200, `IMO2025SL.pdf` returned 404 |
 | IMO Shortlist | About 30 problems per year with official solutions and proposing countries | The 2024 booklet states it "has to be kept strictly confidential until the conclusion of the following International Mathematical Olympiad" (General Regulations §6.6). Older shortlists are also in training data, so a model may recall them |
 | AoPS contest collections (`artofproblemsolving.com/community/c13`) | Largest archive of national, TST and shortlist problems with solution threads | `curl` and extraction got HTTP 403: use a browser, or web-search the statement text |
-| [Kalva copy](https://mks.mff.cuni.cz/kalva/) | Static copy of the old Kalva site: about 4,100 olympiad problems, solutions to about 2,300; IMO, shortlist, Putnam, AIME, APMO, national olympiads | The original `kalva.demon.co.uk` domain no longer resolves |
+| [Kalva copy](https://mks.mff.cuni.cz/kalva/) | Static copy of the old Kalva site as last updated in May 2007: about 4,100 olympiad problems, solutions to about 2,300; IMO, shortlist, Putnam, AIME, APMO, national olympiads | The original `kalva.demon.co.uk` domain no longer resolves |
 | [MathArena](https://matharena.ai/) | Model evaluations on newly released competitions, proof-based ones included (USAMO 2025/2026, IMO 2025, Putnam 2025 listed) | Compare a model on problems released after its training data |
 
 To find whether a problem is known, search a distinctive phrase plus the answer, then a paraphrase: problems recur across national olympiads and TSTs under other wordings.
@@ -33,7 +33,7 @@ To find whether a problem is known, search a distinctive phrase plus the answer,
 
 - **LTE.** For an odd prime p with p | x − y and p ∤ xy: v_p(xⁿ − yⁿ) = v_p(x − y) + v_p(n). For p = 2, x and y odd, and n even: v₂(xⁿ − yⁿ) = v₂(x − y) + v₂(x + y) + v₂(n) − 1. Using the odd-prime form at p = 2 is the classic error: v₂(3² − 1) = 3, not 2.
 - **Zsigmondy.** For coprime a > b ≥ 1 and n ≥ 2, aⁿ − bⁿ has a prime factor dividing no aᵏ − bᵏ with k < n. The exceptions are (a, b, n) = (2, 1, 6) and n = 2 with a + b a power of 2. For aⁿ + bⁿ the only exception is 2³ + 1³.
-- **Orders.** ord_p(a) divides p − 1 and every n with aⁿ ≡ 1. For a prime p, a prime q | aᵖ − 1 with q ∤ a − 1 has ord_q(a) = p, so q ≡ 1 (mod p).
+- **Orders.** For p ∤ a (otherwise the order is undefined), ord_p(a) divides p − 1 and every n with aⁿ ≡ 1 (mod p). For a prime p, a prime q | aᵖ − 1 with q ∤ a − 1 has ord_q(a) = p, so q ≡ 1 (mod p).
 - **Quadratic residues.** −1 is a residue mod an odd prime p iff p ≡ 1 (mod 4). 2 is a residue iff p ≡ ±1 (mod 8). A Jacobi symbol equal to 1 does not make a number a square (`number-theory`).
 
 ## Self-checking examples
@@ -89,12 +89,17 @@ bad = [(a, b, n) for a in range(2, 12) for b in range(1, a) if gcd(a, b) == 1
        for n in range(2, 11) if not primitive(a, b, n)]
 assert (2, 1, 6) in bad and all(n == 2 and ((a+b) & (a+b-1)) == 0
                                 for a, b, n in bad if (a, b, n) != (2, 1, 6))
+plus = lambda a, b, n: set(factorint(a**n + b**n)) - set().union(
+    *(factorint(a**k + b**k) for k in range(1, n)))
+assert all(plus(a, b, n) for a in range(2, 12) for b in range(1, a) if gcd(a, b) == 1
+           for n in range(1, 11) if (a, b, n) != (2, 1, 3))   # a^n + b^n: the one exception
 ```
 
 ## AI on olympiad problems (status as of 2026-12-09; recheck)
 
 - **IMO 2024.** AlphaProof with AlphaGeometry 2 reached the silver-medal standard (28 points, 4 of 6). Experts first translated the problems into Lean, and the run took two to three days ([DeepMind, July 2025](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)).
-- **IMO 2025.** An advanced Gemini Deep Think solved 5 of 6 problems for 35 points. It worked in natural language within 4.5 hours and was graded and certified by IMO coordinators (same source). OpenAI announced a gold-level result from an experimental model and published its proofs ([repository](https://github.com/aw31/openai-imo-2025-proofs)). Harmonic's Aristotle reports gold-medal-equivalent performance with Lean proofs and a geometry solver ([arXiv 2510.01346](https://arxiv.org/abs/2510.01346)). Seed-Prover reports 78.1% of formalized past IMO problems ([arXiv 2507.23726](https://arxiv.org/abs/2507.23726)).
+- **IMO 2025.** An advanced Gemini Deep Think solved 5 of 6 problems for 35 points. It worked in natural language within 4.5 hours and was graded and certified by IMO coordinators (same source). OpenAI announced a gold-level result from an experimental model and published its proofs ([repository](https://github.com/aw31/openai-imo-2025-proofs); its README says only "our experimental reasoning LLM", and the owner's GitHub profile lists OpenAI). Harmonic's Aristotle reports gold-medal-equivalent performance with Lean proofs and a geometry solver ([arXiv 2510.01346](https://arxiv.org/abs/2510.01346)). Seed-Prover reports 78.1% of formalized past IMO problems ([arXiv 2507.23726](https://arxiv.org/abs/2507.23726)).
+- **IMO 2026.** Huawei's Celia and Xiaohongshu's dots-note-3.0 each reported 42/42, against 7 perfect scores among 666 contestants; Xiaohongshu says it got the problems after the human papers, had a time limit and no human intervention, and submitted its solutions to IMO organisers for grading ([AFP, 23 July 2026](https://techxplore.com/news/2026-07-ai-humans-score-math-contest.html)). A vendor-announced score is reported, not official, until the IMO or the proof files confirm it.
 - **Geometry.** AlphaGeometry2: language coverage of IMO 2000–2024 geometry 66% → 88%, 84% solved ([arXiv 2502.03544](https://arxiv.org/abs/2502.03544)); baselines in `euclidean-geometry`.
 - **Formal benchmarks.** A 2025 audit of miniF2F found formal and informal statements disagreeing in more than half of the problems. An end-to-end formalize-then-prove pipeline reached about 36%, against reported 97% autoformalization and 69% proving accuracy ([arXiv 2511.03108](https://arxiv.org/abs/2511.03108)); the audit released miniF2F-v2. For PutnamBench's answer-in-statement convention and the prover table, see `lean-formalization` (formalization landscape).
 

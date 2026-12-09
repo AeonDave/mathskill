@@ -32,7 +32,7 @@ Find out what earns full marks: an exact value with proof of completeness, every
 ## Load on demand
 
 - Load [tactical-choices.md](references/tactical-choices.md) when the first approach stalls: a bound that is loose, an invariant to find, a construction family, an induction that almost closes, an analytic shortcut to check.
-- Load [resources-and-benchmarks.md](references/resources-and-benchmarks.md) to locate a problem in an archive (IMO, shortlists, AoPS, Kalva copy), to get the exact hypotheses of SOS, uvw, pqr, the tangent line trick, LTE, Zsigmondy and the bashing systems with discriminating examples, or to judge an AI-produced or benchmark solution (IMO 2025 results, miniF2F statement errors).
+- Load [resources-and-benchmarks.md](references/resources-and-benchmarks.md) to locate a problem in an archive (IMO, shortlists, AoPS, Kalva copy), to get the exact hypotheses of SOS, uvw, pqr, the tangent line trick, LTE, Zsigmondy and the bashing systems with discriminating examples, or to judge an AI-produced or benchmark solution (IMO 2025 and 2026 results, miniF2F statement errors).
 - Load [submission.md](references/submission.md) when the solution must be written up for submission as text, TeX or PDF.
 
 Siblings, optional: `euclidean-geometry` (synthetic, coordinate and automated proofs), `number-theory`, `combinatorics`, `real-analysis` (inequality machinery), `math-proof-solo` (a lemma that outgrows contest scope), `math-research` (an open-ended variant).
