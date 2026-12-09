@@ -93,4 +93,4 @@ gap> List(MTX.CompositionFactors(M), x->x.dimension); MTX.IsIrreducible(M);
 [ 10, 1 ]
 false
 ```
-- The answers are exact over the given field. Irreducible over F_q need not be absolutely irreducible; splitting fields matter when comparing with Brauer character degrees. For dimensions in the thousands use the C MeatAxe or Magma and condensation; GAP's MeatAxe is the reference implementation for moderate dimension.
+- The answers are exact over the given field. Irreducible over F_q need not be absolutely irreducible; splitting fields matter when comparing with Brauer character degrees. For dimensions in the thousands use the C MeatAxe (Ringe; GAP's `MeatAxe` package, not installed in the lab) or Magma, with condensation. GAP's library `MTX` is the Holt–Rees Smash MeatAxe ([GAP Reference §69.12](https://docs.gap-system.org/doc/ref/chap69.html)), and the order of `MTX.CompositionFactors` output varies between runs.

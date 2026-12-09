@@ -13,12 +13,12 @@ s[1, 1, 1] + s[2, 1] + s[3]
 sage: s[2].plethysm(s[2]), s[2](s[3])
 (s[2, 2] + s[4], s[4, 2] + s[6])
 sage: import sage.libs.lrcalc.lrcalc as lr
-sage: lr.lrcoef([3,2,1],[2,1],[2,1]), lr.mult([2,1],[2,1])[(3,2,1)]
+sage: lr.lrcoef([3,2,1],[2,1],[2,1]), lr.mult([2,1],[2,1])[[3,2,1]]
 (2, 2)
 ```
-- Bases: `Sym = SymmetricFunctions(R)`; `Sym.schur()`, `.monomial()`, `.elementary()`, `.homogeneous()`, `.powersum()`, `.forgotten()`; over a base ring containing the parameters: Hall–Littlewood `Sym.hall_littlewood(t=t).P()`, Jack `Sym.jack(t=t).J()`, Macdonald `Sym.macdonald()` (q, t from the base field `FractionField(QQ['q','t'])`) with `.P()`, `.Q()`, `.J()`, `.H()`, `.Ht()`, LLT `Sym.llt(k)`. Over QQ these constructors fail with `TypeError: t is not a constant polynomial`. Change basis by coercion: `s(p[2,1])`. Transition matrices between s, m, h, e, p are integral except those involving p, which need Q.
+- Bases: `Sym = SymmetricFunctions(R)`; `Sym.schur()`, `.monomial()`, `.elementary()`, `.homogeneous()`, `.powersum()`, `.forgotten()`; over a base ring containing the parameters: Hall–Littlewood `Sym.hall_littlewood(t=t).P()`, Jack `Sym.jack(t=t).J()`, Macdonald `Sym.macdonald()` (q, t from the base field `FractionField(QQ['q','t'])`) with `.P()`, `.Q()`, `.J()`, `.H()`, `.Ht()`, LLT `Sym.llt(k)`. Over QQ these constructors fail with `TypeError: unable to convert 't' to a rational`. Change basis by coercion: `s(p[2,1])`. Transition matrices between s, m, h, e, p are integral except those involving p, which need Q.
 - `f(g)` and `f.plethysm(g)` are plethysm f[g]; `f.kronecker_product(g)` (alias `itensor`) is the internal product: for f = s_λ, g = s_μ it gives Σ g_{λμν} s_ν. `f.scalar(g)` is the Hall inner product, so a coefficient is `s[nu].scalar(F)`.
-- `lrcalc` (Buch) is the fast route for LR coefficients and skew/products at scale: `lrcoef(outer, inner1, inner2)`, `mult`, `skew`, `coprod`. Sage's Schur basis multiplication and coproduct call `lrcalc.mult` and `lrcalc.coprod` (source of `SymmetricFunctionAlgebra_schur`).
+- `lrcalc` (Buch) is the fast route for LR coefficients and skew/products at scale: `lrcoef(outer, inner1, inner2)`, `mult`, `skew`, `coprod`. Sage's Schur basis multiplication and coproduct call `lrcalc.mult` and `lrcalc.coprod` (source of `SymmetricFunctionAlgebra_schur`). `lrcalc.mult` returns a dict keyed by **lists**, so index `[[3,2,1]]`; a tuple key raises `KeyError`.
 - Check plethysm conventions on a known case before trusting a pipeline: s2[s2] = s4 + s22 while s2·s2 = s4 + s31 + s22. The pure-Python check below expands both in four variables against Kostka numbers:
 
 ```python
