@@ -80,4 +80,6 @@ Output: `'not_two_pow_ge_sq' depends on axioms: [propext, Classical.choice, Quot
 
 ## When the formal proof stalls
 
+Hand over a stalled goal in a form the next session can replay: the smallest fragment that reproduces it with the pinned imports, the exact goal state and error copied from Lean, and the tactics and lemmas already tried with the reason each failed.
+
 A missing piece of library (no notion of the object in mathlib) is a formalization project, not a tactic problem: check `math-lean-formalization` (formalization landscape) for an existing project, and estimate the dependency graph with a blueprint before writing code. When formal checking is unavailable, deliver the informal proof with its unresolved obligations listed instead (`math-proof-solo`).

@@ -130,6 +130,21 @@ Output: `looks_like_add : 2 * 3 = 6`. Axioms are standard; the source text lies.
 
 `lake check`/`lake comparator` help pages were read in the lab; neither was run end to end there (no `bubblewrap` setup tested).
 
+## Did the patch keep the statement?
+
+When an agent edits a file, a green build says nothing about whether the theorem still says what it said. Keep a frozen copy of each target statement in a file the agent does not edit, closed by the theorem itself: `example : ∀ n : ℕ, MyPrime n → 2 ≤ n := fun n h => two_le n h`. If a patch adds a hypothesis to `two_le`, this file stops compiling (lab: `Type mismatch ... has type n = 2 → 2 ≤ n but is expected to have type 2 ≤ n`). A text diff of the declaration is weaker: it misses changes made through notation, `variable` blocks and instances. Neither check sees a change inside a definition the statement uses, which only `lake comparator` (above, Linux) or a frozen copy of the definitions catches:
+
+```lean
+import Mathlib
+
+-- The patch weakened the definition; the theorem text and the frozen statement are unchanged.
+def MyPrime (n : ℕ) : Prop := 2 ≤ n
+
+theorem two_le (n : ℕ) (h : MyPrime n) : 2 ≤ n := h
+
+example : ∀ n : ℕ, MyPrime n → 2 ≤ n := fun n h => two_le n h   -- still compiles
+```
+
 ## Pinning and reproducibility
 
 Toolchain and manifest pinning, the cache, `lake update` and the CI gate live in `project-and-toolchain.md`.
