@@ -37,7 +37,7 @@ An agent does not need this table: each skill's description states the task that
 
 ## Layout
 
-Each skill lives in `skills/<group>/<name>/`. Its `SKILL.md` is the entry point and works alone; files under `references/` are loaded only when the entry point says the task needs them. Every name starts with `math-`, so the collection stays together and cannot collide with another pack's `topology` or `optimization` in a flat skills directory.
+Each skill lives in `skills/<group>/<name>/`. Its `SKILL.md` is the entry point and works alone; files under `references/` are loaded only when the entry point says the task needs them. Field and method skills are named `math-<field>`, so they stay together and cannot collide with another pack's `topology` or `optimization` in a flat skills directory; a skill for one program carries the program's name, such as `sagemath` or `lean4`.
 
 | Group | Owns |
 |---|---|
@@ -45,7 +45,7 @@ Each skill lives in `skills/<group>/<name>/`. Its `SKILL.md` is the entry point 
 | [`behaviours`](skills/behaviours) | Research habits: auditing a working state, challenging a proof, checking a source and a novelty claim |
 | [`domains`](skills/domains) | One skill per research field, named as its researchers name it: which method fits which problem, its hypotheses, failure cases, barriers, databases and records |
 | [`cryptography`](skills/cryptography) | Attacks, concrete security estimates and security proofs, at research strength |
-| [`computation`](skills/computation) | Computer algebra, experimental mathematics, rigorous numerics and Lean, with how far each output can be trusted |
+| [`computation`](skills/computation) | SageMath and other computer algebra systems, Lean 4 and formalization, experimental mathematics, rigorous numerics, with how far each output can be trusted |
 | [`understanding`](skills/understanding) | Reading a paper, dissecting a theorem, mapping dependencies, generalizing a result, transferring a method, entering a field |
 | [`writing`](skills/writing) | Turning results into a paper: structure, LaTeX, bibliography, the built PDF and its submission |
 
