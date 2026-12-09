@@ -1,0 +1,105 @@
+# Trust and verification: what a Lean check establishes
+
+Runs: Lean 4.37.0-rc2, mathlib tag v4.37.0-rc2, lab, 2026-12-09. Primary source for the escalation ladder: [Validating a Lean proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) in the Lean reference (sections "Blue double check marks", "Printing axioms", "Re-checking with lean4checker", "Gold standard: comparator"). Community checklist: [Did you prove it?](https://leanprover-community.github.io/did_you_prove_it.html).
+
+## What the kernel checks and what it does not
+
+The kernel type-checks every declaration's proof term against its statement, given the definitions, axioms and imports in scope. It does not check:
+- that the statement means what its name or docstring says (`TheRiemannHypothesis` can be any `Prop`);
+- that notation, macros, instances and coercions in scope elaborate to the expected terms;
+- that axioms are consistent, or that `@[implemented_by]`/`@[extern]` code agrees with its specification when native evaluation is used;
+- that the file you looked at is the one the build compiled, with the toolchain and mathlib revision you think.
+
+## Axiom audit
+
+```lean
+theorem t_sorry : 2 + 2 = 5 := by sorry
+#print axioms t_sorry
+theorem t_native : 2 ^ 64 % 7 = 2 := by native_decide
+#print axioms t_native
+theorem t_decide : 2 ^ 10 % 7 = 2 := by decide
+#print axioms t_decide
+theorem t_classical (p : Prop) : p ∨ ¬ p := Classical.em p
+#print axioms t_classical
+theorem t_rfl : (2 : ℕ) + 2 = 4 := rfl
+#print axioms t_rfl
+axiom myAx : (2 : ℕ) + 2 = 5
+theorem t_ax : (2 : ℕ) + 2 = 5 := myAx
+#print axioms t_ax
+```
+
+Real output (lab):
+
+```text
+Trust.lean:3:8: warning: declaration uses `sorry`
+'t_sorry' depends on axioms: [sorryAx]
+'t_native' depends on axioms: [propext, t_native._native.native_decide.ax_1_1]
+'t_decide' depends on axioms: [propext]
+'t_classical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'t_rfl' does not depend on any axioms
+'t_ax' depends on axioms: [myAx]
+```
+
+| Listed axiom | Meaning | Verdict |
+|---|---|---|
+| subset of `propext`, `Classical.choice`, `Quot.sound` | Lean's standard logic; essentially all of mathlib uses all three | Proved |
+| `sorryAx` | A `sorry`, an elaboration error turned into `sorry`, or an incomplete dependency, anywhere in the transitive closure | Not proved |
+| `X._native.native_decide.ax_N_M` (Lean ≥ 4.29; earlier `Lean.ofReduceBool` with `Lean.trustCompiler`) | A computation trusted from compiled code: compiler plus every `implemented_by`/`extern` reached | Conditional; external checkers cannot replay it |
+| any other name | A declared `axiom` | Conditional on that axiom; it may be false |
+
+`#print axioms` is transitive: it reports axioms used by every lemma the proof depends on, which is why it catches a `sorry` in a helper that the blue tick misses. Run it on the main theorem, not on lemmas. A file containing only `theorem only_sorry : 1 = 2 := by sorry` made `lake env lean` print one warning and exit 0 (lab): exit status and a green CI badge are not an audit.
+
+## Ways to get a misleading green without a visible axiom
+
+- **Wrong `implemented_by` plus native evaluation.** Lab run:
+
+```lean
+def badImpl (n : ℕ) : Bool := false
+@[implemented_by badImpl] def isBig (n : ℕ) : Bool := decide (n > 10)
+theorem bogus : isBig 100 = false := by native_decide
+#print axioms bogus
+example : isBig 100 = true := by decide
+```
+
+Output: `'bogus' depends on axioms: [bogus._native.native_decide.ax_1_1]`, and the `decide` example also compiles: two contradictory facts accepted. Only the axiom line reveals it. `@[extern]` works the same way.
+
+- **Local notation and macros.** Lab run:
+
+```lean
+section
+local macro_rules | `($a + $b) => `($a * $b)
+theorem looks_like_add : (2 : ℕ) + 3 = 6 := by decide
+end
+#check looks_like_add
+```
+
+Output: `looks_like_add : 2 * 3 = 6`. Axioms are standard; the source text lies. Read the statement with `#check`/`#print` outside every section, or pretty-print with `set_option pp.notation false` / `pp.explicit true`. Instance overrides act without any visible change in the printed statement: with `local instance : Add ℕ := ⟨Nat.mul⟩`, `example : (2 : ℕ) + 3 = 6 := by decide` compiles (lab), and `pp.notation false` still prints `HAdd.hAdd 2 3`; only `pp.explicit true` exposes the instance term. Redefined names in a namespace (`def Nat.Prime ...` shadowing) and `open ... renaming` act the same way.
+- **`set_option` and meta-level tricks.** `debug.skipKernelTC` disables kernel checking (named in the Lean reference as plainly dishonest). Custom elaborators, `run_cmd` and `addDecl` with low-level API can add declarations the kernel never saw; `leanchecker` replays the `.olean` and catches that.
+- **Wrong target.** The theorem lives in a file the build never imports, or a same-named declaration in another namespace is the one checked. Build the exact module (`lake build +Module.Path`) and `#print axioms Fully.Qualified.name`.
+
+## Independent re-checking (state in Lean 4.37.0-rc2, 2026-12-09)
+
+| Tool | Status | Call | What it adds |
+|---|---|---|---|
+| `leanchecker` | In the toolchain since v4.28.0; standalone `lean4checker` deprecated ([README](https://github.com/leanprover/lean4checker)) | `lake env leanchecker Module` or `--fresh Module` after `lake build` | Replays `.olean` declarations through the kernel: catches bugs in environment handling and declarations added without kernel check. Trusts the `.olean` format. Binary present in the lab; not exercised (it reported no oleans for the queried module) |
+| `lake check` | In core since v4.35.0 | `lake check [--paranoid] [--json]` | Builds default targets in a `bwrap` sandbox, exports, replays through the kernel, errors on non-standard axioms. `--paranoid` adds `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron` (help text, lab) |
+| `lake comparator` | In core since v4.35.0; standalone repository deprecated ([README](https://github.com/leanprover/comparator)) | `lake comparator --config comparator.json --paranoid` | Judges a solution file against a trusted challenge file: identical statements including transitively used definitions, only permitted axioms, accepted by all configured kernels. Requires a clean build, `bubblewrap` (Linux only), a non-privileged user |
+
+`comparator.json` names `challenge_module`, `solution_module`, `theorem_names` and `permitted_axioms` (e.g. `["propext", "Quot.sound", "Classical.choice"]`). The help text states the limit: comparator "has no way to figure out whether the statements in the challenge file properly correspond to the meaning intended by their author". The challenge file and everything it imports must be written or reviewed in a trusted environment before the solution is ever built. Native-evaluation proofs fail all three tools by design. Use comparator for AI-generated or competition proofs; the Lean reference classifies un-reviewed AI-generated proofs as possibly malicious, not merely buggy. Large projects now ship a challenge/solution pair for this (PFR's `PFRPalomar/Challenge.lean`, Carleson's README recommends comparator).
+
+`lake check`/`lake comparator` help pages were read in the lab; neither was run end to end there (no `bubblewrap` setup tested).
+
+## Pinning and reproducibility
+
+- `lean-toolchain` fixes the Lean version (e.g. `leanprover/lean4:v4.37.0-rc2`); `lake-manifest.json` fixes every dependency by git `rev` (mathlib `inputRev` `v4.37.0-rc2`, commit hash in `rev`). Both files must be committed; a claim without them cannot be rebuilt.
+- `lake exe cache get` downloads prebuilt mathlib `.olean` files for the pinned revision; then `lake build` compiles the project. Building mathlib from source takes hours on a laptop.
+- A standalone `.lean` file is not a reproducible artifact: mathlib renames lemmas and changes tactics continually (`polyrith` disappeared; lemma names get deprecated). Ship a `lake new my_project math` repository whose root file imports the module with the main theorem, so `lake build` checks it.
+- Upgrading mathlib (`lake update`) is a separate step with its own breakage; never mix it with the proof check.
+
+## Exit gates before writing "formally verified"
+
+1. **Statement fidelity.** The `#check @thm` type, read blind, says the intended theorem; vacuity and junk-value checks passed (`statement-fidelity.md`). For a known result, compare with mathlib's or Formal Conjectures' statement; mathlib maintainers vet the statements it states for famous results (Did you prove it?).
+2. **Target compilation.** `lake build` succeeds in the pinned repository and the module containing the theorem is in the build graph.
+3. **Transitive axiom audit.** `#print axioms Full.name` ⊆ `[propext, Classical.choice, Quot.sound]`, or the extra axioms are listed in the claim. For untrusted code add `lake check` or `lake comparator --paranoid`.
+
+Report: declaration name, repository and commit, `lean-toolchain`, mathlib rev, the commands run and the axiom line verbatim. What remains trusted after the gold standard, per the Lean reference: soundness of Lean's logic, the comparator plumbing and sandbox, no bug shared by all kernels used, and a faithful challenge statement.
