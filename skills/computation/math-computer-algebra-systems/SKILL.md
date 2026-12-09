@@ -20,15 +20,14 @@ compatibility: "Recipes were run on SageMath 10.10, PARI/GP 2.17.4, GAP 4.15.1, 
 | Large exact linear algebra over Z/Q | FLINT, LinBox, modular + CRT | `fmpz_mat.det()`, Dixon lifting | Proved with a Hadamard-bound stop; early termination is probabilistic | big |
 | Product, rank, det, kernel claimed by a tool | Certificate | Freivalds, kernel vector, exact substitution | A checked certificate is independent of the tool | big |
 | Integrals, sums, simplification in closed form | Mathematica, Maple, FriCAS, Sage SR, SymPy | `integrate`, `simplify` | Heuristic on branch cuts and generic parameters; check numerically and by differentiation | trust |
-| Pipeline across systems | Sage interfaces, text files | `libgap`, `pari()`, `singular()`, `macaulay2()` | Formats differ (`x2` vs `x^2`); round-trip once and compare | running |
+| Pipeline across systems | Sage interfaces, text files | `libgap`, `pari()`, `singular()`, `macaulay2()` | Formats differ (`x2` vs `x^2`); round-trip once and compare | running, `sagemath` |
 | Batch job, cluster, CI | Non-interactive invocation | per-system table | Several systems exit 0 after an error | running |
 
-Siblings, optional: `math-research` (SAT/CP/LP/interval choice for finite search), `math-rigorous-numerics`, `math-experimental`, `math-lean-formalization`. Field-specific calls live in `math-algebraic-number-theory`, `math-arithmetic-geometry`, `math-group-theory`, `math-algebraic-geometry`, `math-combinatorics`, `math-graph-theory`.
+Siblings, optional: `sagemath` (everything Sage-specific: invocation, parents, proof flags, interfaces), `math-research` (SAT/CP/LP/interval choice for finite search), `math-rigorous-numerics`, `math-experimental`, `math-lean-formalization`. Field-specific calls live in `math-algebraic-number-theory`, `math-arithmetic-geometry`, `math-group-theory`, `math-algebraic-geometry`, `math-combinatorics`, `math-graph-theory`.
 
 ## Trust flags
 
-- **Sage** `proof.all()` is True by default: `is_prime`, `factor`, `K.class_group()` prove (the class group docstring: "compute the class group provably correctly"). `proof.arithmetic(False)` or `proof.number_field(False)` makes them probabilistic or GRH-conditional for the rest of the session, including library code you call; scope it with `with proof.WithProof('arithmetic', False):` ([proof flags](https://doc.sagemath.org/html/en/reference/structure/sage/structure/proof/proof.html)).
-- **Sage symbolic ring**: `bool(a == b)` returns False when it cannot decide, and `bool(y != 0)` is True for a free variable ([expression.pyx `__bool__`](https://github.com/sagemath/sage/blob/develop/src/sage/symbolic/expression.pyx)). Neither is a proof; use an exact ring (`QQ[x]`, `QQbar`, `NumberField`).
+- **Sage**: proved by default under global proof flags that any loaded code can switch off; symbolic-ring `bool(a == b)` is False when undecided. Flags, per-call defaults and upgrades are in `sagemath`.
 - **PARI** `factor` returns pseudoprime factors unless `default(factor_proven,1)`; `bnfinit` is GRH-conditional; `isprime` proves, `ispseudoprime` does not ([GP defaults](https://pari.math.u-bordeaux.fr/dochtml/html/GP_defaults.html)).
 - **GAP** `DefaultStabChainOptions.random = 1000`: permutation-group `Size` is proved; lower values are Monte Carlo (`math-group-theory`).
 - **msolve** over Q: CRT + rational reconstruction checked at further primes, "not a certificate that the result is a Groebner basis"; over Z/p, `-l 42/44/46` are probabilistic and `-l 45` re-proves ([README](https://github.com/algebraic-solving/msolve)).
@@ -41,6 +40,6 @@ Siblings, optional: `math-research` (SAT/CP/LP/interval choice for finite search
 ## Load on demand
 
 - Load [choosing-a-system.md](references/choosing-a-system.md) when deciding which system is strongest for a task, what is free versus commercial, whether OSCAR, FLINT, FriCAS, polymake or a tensor package beats Sage, or when evaluating Jacobian as a typed exact-operation backend (§"Jacobian").
-- Load [running-and-scripting.md](references/running-and-scripting.md) when running a system non-interactively, setting memory, parallelism, seeds, timeouts, saving results, avoiding Sage preparser or SymPy traps, or moving data between systems.
-- Load [trust-model.md](references/trust-model.md) when classifying an output as proved, conditional, probabilistic or heuristic, setting proof flags, handling zero-testing or suspected bugs, or writing a computation receipt.
+- Load [running-and-scripting.md](references/running-and-scripting.md) when running a system non-interactively, setting memory, parallelism, seeds, timeouts, saving results, avoiding SymPy traps, or moving data between systems (Sage specifics: `sagemath`).
+- Load [trust-model.md](references/trust-model.md) when classifying an output as proved, conditional, probabilistic or heuristic, setting PARI/GAP/Magma proof options, handling zero-testing or suspected bugs, or writing a computation receipt.
 - Load [big-computations.md](references/big-computations.md) when an exact computation is too large: modular/p-adic methods, rational reconstruction, CRT bounds, sparse linear algebra, certificates for linear algebra, time estimates and checkpointing.

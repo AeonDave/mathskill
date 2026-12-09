@@ -27,4 +27,4 @@ Choose the mathematical claim before the reducer. “There is a short vector,”
 - Load [Concrete lattice security](references/lwe-concrete-security.md) when comparing estimator outputs, structured instances or standards categories.
 - Load [Simulators, dimensions for free, and LWE with hints](references/simulators-and-hints.md) when predicting a BKZ profile without running reduction, accounting for side information or leaked coordinates, or understanding the sieve dimension actually costed in an estimate.
 
-Use `math-public-key-cryptanalysis` for RSA/DH triage before a bounded-unknown model exists; `math-elliptic-curve-cryptography` for group or curve properties; `math-post-quantum-cryptography` for scheme selection; `math-number-theory` for ordinary factorization.
+Use `math-public-key-cryptanalysis` for RSA/DH triage before a bounded-unknown model exists; `math-elliptic-curve-cryptography` for group or curve properties; `math-post-quantum-cryptography` for scheme selection; `math-number-theory` for ordinary factorization; `sagemath` for writing the attack in Sage (`small_roots` defaults, lattice assembly, the 10.10 API renames).
