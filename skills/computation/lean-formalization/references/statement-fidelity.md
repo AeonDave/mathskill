@@ -109,7 +109,7 @@ example : ∀ n : ℕ, n - 1 < n := by plausible
 
 ## Decidability and classical logic
 
-`decide` needs a `Decidable` instance that reduces. Under `open Classical` every proposition gets the instance `Classical.propDecidable`, which does not compute: `decide` then fails with "its 'Decidable' instance reduced to Classical.choice" (example in the `decide` docstring, Lean reference). This does not change what a statement means, but a definition that branches with `if p then ... else ...` on a classical instance cannot be evaluated by `decide`, `#eval` or `rfl`, so you lose the cheap instance tests above. Keep computable `DecidableEq`/`DecidablePred` instances in definitions you want to test.
+`decide` needs a `Decidable` instance that reduces. Under `open Classical` every proposition gets the instance `Classical.propDecidable`, which does not compute: in the lab (4.37.0-rc2) `decide` on `Real.pi = 0 ∨ Real.pi ≠ 0` failed with `Tactic 'decide' failed to reduce ... reduction got stuck at choice`, the hint naming `propDecidable` from `open scoped Classical`. This does not change what a statement means, but a definition that branches with `if p then ... else ...` on a classical instance cannot be evaluated by `decide`, `#eval` or `rfl`, so you lose the cheap instance tests above. Keep computable `DecidableEq`/`DecidablePred` instances in definitions you want to test.
 
 ## Back-translation protocol
 

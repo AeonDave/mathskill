@@ -40,15 +40,15 @@ A prover result certifies a kernel-checked proof of a given formal statement. It
 | Kimina-Prover Preview | 80.7% miniF2F at pass@8192 ([arXiv 2504.11354](https://arxiv.org/abs/2504.11354), Apr 2025) | Budget 8192 samples per problem |
 | Seed-Prover (ByteDance) | 78.1% of formalized past IMO problems, saturates miniF2F, over 50% PutnamBench; 5 of 6 IMO 2025 problems fully proved ([arXiv 2507.23726](https://arxiv.org/abs/2507.23726), Jul 2025) | Seed-Geometry is a separate engine |
 | Aristotle (Harmonic) | Gold-medal-equivalent on IMO 2025: Lean proof search, informal lemma generation and formalization, geometry solver ([arXiv 2510.01346](https://arxiv.org/abs/2510.01346), Oct 2025) | Which parts are Lean-verified |
-| Gauss (Math Inc) | Autoformalization agent: strong PNT (2025 blog), sphere packing dim 8 (Feb 2026) | Output is a large unreviewed PR; run comparator against a trusted statement |
+| Gauss (Math Inc) | Autoformalization agent: strong PNT, announced 2025 (the math.inc/gauss page is undated; it cites July 2025 progress and says three weeks of effort), sphere packing dim 8 (Feb 2026) | Output is a large unreviewed PR; run comparator against a trusted statement |
 
 Leaderboards move monthly: quote a number with its pass@k, benchmark version and date, and re-check before claiming a record.
 
 ## Benchmarks and their statement errors
 
 - **miniF2F** (2021): 488 statements from AIME, AMC, IMO and coursework, in Lean, Metamath, partly Isabelle and HOL Light ([arXiv 2109.00110](https://arxiv.org/abs/2109.00110)). A 2025 audit found discrepancies between formal and informal statements in more than half the problems and released **miniF2F-v2** with corrected statements; an end-to-end autoformalize-then-prove pipeline went from about 40% on the original to 70% on v2 ([arXiv 2511.03108](https://arxiv.org/abs/2511.03108)). A proof of a mis-stated miniF2F problem may be a proof of an easier or vacuous statement.
-- **PutnamBench** (2024): 1692 formalizations of 640 Putnam problems in Lean 4 and Isabelle, a subset in Coq ([arXiv 2407.11214](https://arxiv.org/abs/2407.11214)); the Lean set was 658 problems in April 2025 (DeepSeek-Prover-V2). Answer problems come with the answer factored out: a score may come from the easier task with the answer written into the statement, or from producing the answer too ([README](https://github.com/trishullab/PutnamBench)); ask which. Leaderboard: trishullab.github.io/PutnamBench/leaderboard.html.
-- **ProofNet** (2023): 371 undergraduate textbook statements with informal statement and proof, originally in Lean 3 ([arXiv 2302.12433](https://arxiv.org/abs/2302.12433)); Lean 4 ports exist, so name the version you evaluate on and audit its statements as for miniF2F.
+- **PutnamBench** (2024): 1692 formalizations of 640 Putnam problems in Lean 4 and Isabelle, a subset in Coq ([arXiv 2407.11214](https://arxiv.org/abs/2407.11214)); the Lean set was 658 problems in April 2025 (DeepSeek-Prover-V2); the README listed 672 Lean 4 and 640 Isabelle problems on 2026-12-09. Answer problems come with the answer factored out: a score may come from the easier task with the answer written into the statement, or from producing the answer too ([README](https://github.com/trishullab/PutnamBench)); ask which. Leaderboard: trishullab.github.io/PutnamBench/leaderboard.html.
+- **ProofNet** (2023): 371 undergraduate textbook statements with informal statement and proof, originally in Lean 3 ([arXiv 2302.12433](https://arxiv.org/abs/2302.12433)); no Lean 4 port is named by the project page, so any Lean 4 evaluation is a third-party port: name it and audit its statements as for miniF2F.
 
 ## Formal Conjectures and misformalization risk
 
