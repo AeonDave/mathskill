@@ -4,7 +4,7 @@ The output of every route below is a statement-level graph you then audit by rea
 
 ## From a paper's LaTeX source
 
-1. Fetch the source: `curl -sL -o src.bin https://arxiv.org/e-print/2501.01234` (append `v2` for a version). A single-file submission arrives as a gzipped `.tex` (`gunzip -c src.bin > paper.tex`), a multi-file one as a gzipped tar (`tar xzf src.bin`); check with `file src.bin`. Observed 2026-12-09 on 1905.02167: `gzip compressed data, was "counterexample.tex"`, 5778 bytes.
+1. Fetch the source: `curl -sL -o src.bin https://arxiv.org/e-print/2501.01234` (append `v2` for a version). A single-file submission arrives as a gzipped `.tex` (`gunzip -c src.bin > paper.tex`), a multi-file one as a gzipped tar (`tar xzf src.bin`); check with `file src.bin`. Observed 2026-12-09 on 1905.02167: `gzip compressed data, was "counterexample.tex"`, 5778 bytes. A multi-file source must be spliced first: the extractor reads one string, so inline each `\input{...}` in order before step 2. Observed the same day on 2102.07889 (31-entry tar): `arxiv.tex` only `\input`s `customized_command` (all `\newtheorem` names), `main-arxiv` and `SI` (all statements); the main file alone gave 0 nodes, the splice 4 nodes with 3 cited supports.
 2. Read the preamble for `\newtheorem` names: that paper uses `obs` and `claim`, not `lemma`, and has a `\ref` only inside a comment. An extractor that assumes standard names or keeps comments returns a wrong graph.
 3. Extract: labels inside theorem-like environments are nodes; `\ref`, `\cref` (comma lists), `\eqref`, `\autoref` inside the proof are edges; `\cite[locator]{key}` becomes external support; words like "computer" or "numerical" flag a computational dependency. A proof headed `[Proof of Theorem~\ref{T}]` belongs to T, not to the preceding statement.
 4. Read for implicit edges: "by the previous lemma", "as above", "standard", unnamed equations, and definitions whose choices (normalization, a constant) are fixed earlier. Add them by hand with the reason.
@@ -25,6 +25,12 @@ TEX = r"""
 \end{proof}
 \begin{lem}\label{L:sum} Weights add over a cover. \end{lem}
 \begin{proof} Immediate. \end{proof}
+\begin{lem}\label{L:aside} A side estimate. \end{lem}
+\begin{proof} See \cite[Lemma 5]{Old}. \end{proof}
+\begin{claim}\label{C:r1} First remark. \end{claim}
+\begin{proof} By Lemma~\ref{L:aside}. \end{proof}
+\begin{claim}\label{C:r2} Second remark. \end{claim}
+\begin{proof} By Lemma~\ref{L:aside} and Lemma~\ref{L:sum}. \end{proof}
 \begin{proof}[Proof of Theorem~\ref{T:main}] Combine \cref{L:bound,C:cover} and Lemma~\ref{L:sum}. \end{proof}
 """
 
@@ -56,19 +62,27 @@ def extract(tex):
 deps, support = extract(TEX)
 assert deps["T:main"] == {"L:bound", "C:cover", "L:sum"}                  # proof placed after the lemmas
 assert deps["L:sum"] == set() and "L:junk" not in set().union(*deps.values())
-assert list(TopologicalSorter(deps).static_order())[-1] == "T:main"
+order = list(TopologicalSorter(deps).static_order())
+assert all(order.index(n) < order.index("T:main") for n in deps["T:main"])  # a cycle raises CycleError
 
 def downstream(node):
     users = {n for n, d in deps.items() if node in d}
     return users.union(*(downstream(u) for u in users))
 
-# Every ancestor of the target is used jointly: rank by trust class, then by load.
-trust = lambda n: 2 if "COMPUTATION" in support.get(n, []) else (1 if support.get(n) else 0)
-ranked = sorted((n for n in deps if trust(n)), key=lambda n: (trust(n), len(downstream(n))), reverse=True)
-assert ranked == ["C:cover", "L:bound"]
+def ancestors(node):
+    used = deps.get(node, set())
+    return used.union(*(ancestors(p) for p in used))
+
+# Every ancestor of the target is used jointly. Rank only the target's ancestors, by doubt class
+# (2 unproved computation, 1 cited support only: entry-point classes 2 and 3), then by load.
+above = ancestors("T:main")
+doubt = lambda n: 2 if "COMPUTATION" in support.get(n, []) else (1 if support.get(n) else 0)
+load = lambda n: len(downstream(n) & above)                   # target ancestors that rest on n
+ranked = sorted((n for n in above if doubt(n)), key=lambda n: (doubt(n), load(n)), reverse=True)
+assert ranked == ["C:cover", "L:bound"]                       # cited L:aside feeds two remarks, none on the target's slice
 ```
 
-To feed the checker, replace characters outside `[A-Za-z0-9_-]` in labels (`T:main` becomes `T_main`), mark computational nodes `gap` until a certificate is attached, mark nodes with no internal edges `premise`, and give each edge the reason "cited in the proof" until you have read it. On this example the checker returned `"order": ["L_bound", "C_cover", "L_sum", "T_main"], "gaps": ["C_cover"]` with exit 0 (run 2026-12-09).
+To feed the checker, replace characters outside `[A-Za-z0-9_-]` in labels (`T:main` becomes `T_main`), mark computational nodes `gap` until a certificate is attached, mark nodes with no internal edges `premise`, and give each edge the reason "cited in the proof" until you have read it. The flags see citations and computation only (entry-point classes 3 and 2): a proof reduced to a cue word, here `L:sum`'s "Immediate.", is class 1, so mark it `gap` by hand. On this example, with `needs` lists sorted, the checker returned `"order": ["C_cover", "L_bound", "L_sum", "T_main"], "gaps": ["C_cover", "L_sum"], "outside_target": ["C_r1", "C_r2", "L_aside"]` with exit 0 (run 2026-12-09). The order is some topological order and follows the JSON's insertion order, so it changes with yours.
 
 ## From a Lean blueprint
 
@@ -76,9 +90,9 @@ To feed the checker, replace characters outside `[A-Za-z0-9_-]` in labels (`T:ma
 
 - `\uses{l1, l2}` inside a statement means the labels are needed to *state* it; inside its proof, needed to *prove* it. For a logical audit take proof-level `\uses`; for a reading order take both.
 - `\proves{label}` attaches a proof that does not immediately follow its statement; without it the proof's `\uses` go to the preceding node.
-- `\lean{Decl.name}` links a node to declarations, `\leanok` claims the statement or proof is formalized, `\mathlibok` marks nodes already in mathlib, `\notready` marks nodes needing more blueprint work.
+- `\lean{Decl.name}` links a node to declarations, `\leanok` claims the statement or proof is formalized, `\mathlibok` marks nodes already in mathlib, `\notready` claims the item is not ready to be formalized, typically because it needs more blueprint work.
 - The graph by default collects `definition`, `lemma`, `proposition`, `theorem`, `corollary`; the `thms=` option of the `blueprint` package changes the list, so read the preamble.
-- `leanblueprint web` renders the graph; `leanblueprint checkdecls` (after `lake build`) checks that the `\lean` names exist. Neither checks proofs.
+- `leanblueprint web` renders the graph; `leanblueprint checkdecls` checks that the `\lean` names exist, after `lake build` and a `web` run: the plasTeX pass writes `blueprint/lean_decls` (`Packages/blueprint.py`), the list passed to `lake exe checkdecls`. Neither checks proofs.
 
 Extract with the LaTeX extractor above, adding `\\uses\{([^}]*)\}` as an edge pattern. Then verify each `\leanok` node: build, and run `#print axioms` on its `\lean` names; any `sorryAx` or extra axiom demotes the node to gap.
 
@@ -111,7 +125,7 @@ Output:
 
 - `getUsedConstantsAsSet` collects constants in the type and the proof term of one declaration: direct dependencies. Recurse over it for the closure (large for mathlib lemmas; restrict to your project's namespace). Filtering to `thmInfo` drops definitions, instances and recursors; keep them when auditing definitions.
 - `#print axioms` is transitive and reports only axioms: it detects a `sorry` (`sorryAx`) or a custom `axiom` anywhere below, but does not name the lemma. Bisect with `#direct_deps` to find it. Trust semantics and the `native_decide` caveat are owned by `lean-formalization`.
-- Module level: `lake exe graph` (from the `importGraph` package that mathlib requires) writes `import_graph.dot` by default; the format follows the extension (`.dot`, `.gexf`, `.html`, or any Graphviz format if Graphviz is installed). Useful flags (`lake exe graph --help`): `--to M` (upstream of M), `--from M` (downstream of M), `--exclude-meta`, `--mark-sorry`, `--show-transitive`, `--include-deps`. Observed: `lake exe graph --to Mathlib.Data.Nat.Prime.Basic --from Mathlib.Data.Nat.Prime.Defs out.dot` wrote a 4-line DOT file with the single edge `"Mathlib.Data.Nat.Prime.Defs" -> "Mathlib.Data.Nat.Prime.Basic"` in under 2 s (first run also builds the executable).
+- Module level: `lake exe graph` (from the `importGraph` package that mathlib requires) writes `import_graph.dot` by default; the format follows the extension (`.dot`, `.gexf`, `.html`, or any Graphviz format if Graphviz is installed). Useful flags (`lake exe graph --help`): `--to M` (upstream of M), `--from M` (downstream of M), `--exclude-meta`, `--mark-sorry`, `--show-transitive`, `--include-deps`. Observed: `lake exe graph --to Mathlib.Data.Nat.Prime.Basic --from Mathlib.Data.Nat.Prime.Defs out.dot` wrote a 4-line DOT file with the single edge `"Mathlib.Data.Nat.Prime.Defs" -> "Mathlib.Data.Nat.Prime.Basic"` (rerun 2026-12-09: 10 s). Pass `--to YourProject` and build it first: without `--to` the target is the root module named after the package in `lake-manifest.json` (`ImportGraphLake/CurrentModule.lean`), not Mathlib as `--help` says, and an unbuilt root gives exit 1: `object file '.../build/lib/lean/Leanproj.olean' of module Leanproj does not exist`.
 
 ## Ranking weak links in a large graph
 

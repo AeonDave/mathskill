@@ -15,7 +15,7 @@ Start at the result the reader wants. For each step ask which earlier fact it co
 | Source | Extract with | Watch for |
 |---|---|---|
 | A proof you are reading or writing | One node per checkable claim; edge = the specific use (which inequality gives the sign, which construction gives the witness) | A teaching order is not a logical edge; keep it in a separate list |
-| A paper (LaTeX on arXiv) | `https://arxiv.org/e-print/ID`, then the extractor in the reference: labels in theorem-like environments, `\ref`/`\cref`/`\eqref` and `\cite` inside proofs | Custom `\newtheorem` names, refs in comments, "Proof of Theorem 1" placed far from its statement, implicit "by the previous claim" |
+| A paper (LaTeX on arXiv) | `https://arxiv.org/e-print/ID`, then the extractor in the reference: labels in theorem-like environments, `\ref`/`\cref`/`\eqref` and `\cite` inside proofs | Custom `\newtheorem` names, statements split over `\input` files, refs in comments, "Proof of Theorem 1" placed far from its statement, implicit "by the previous claim" |
 | A Lean blueprint (leanblueprint) | `\uses{...}` in `blueprint/src/content.tex`; the rendered dependency graph | `\uses` in a statement means "needed to state", in a proof "needed to prove"; `\leanok` is an author claim |
 | A Lean project | `lake exe graph` (modules), a declaration-level meta command, `#print axioms` (transitive axioms) | Module imports over-approximate logical use; `#print axioms` lists axioms, not lemmas |
 | A course or study plan | Map prerequisites of definitions as well as theorems | Route sequencing to `mathematical-study-plan` |
@@ -42,7 +42,7 @@ Check the top candidate first against the source and version actually cited (`ma
 - `script/check_map.py` validates structure (unknown IDs, empty reasons, duplicates, cycles) and computes the target's slice and its gaps; it trusts your statements and edge reasons.
 - A LaTeX extraction finds only explicit references; implicit uses ("by the above", unnamed standard facts) must be added by reading. Treat the extracted graph as a lower bound on the edges.
 - leanblueprint `\leanok` and green nodes are claims by the authors; `leanblueprint checkdecls` checks only that each `\lean{...}` name exists. Proof status comes from building the project and `#print axioms` on those names (`lean-formalization`).
-- `lake exe graph` shows module imports: a module can import another without using any of its theorems, and `--mark-sorry` marks modules containing `sorry`, not the theorems that depend on one.
+- `lake exe graph` shows module imports: a module can import another without using any of its theorems, and `--mark-sorry` marks modules containing `sorry`, not the theorems that depend on one (two-module run 2026-12-09: only the module holding the `sorry` was highlighted).
 
 ## Load on demand
 
