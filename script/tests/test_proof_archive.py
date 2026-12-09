@@ -19,7 +19,8 @@ class ProofArchiveTests(unittest.TestCase):
         self.work = Path(temporary.name)
         self.write("claim.txt", "For all x > 0, x + 1/x > 2.")
         self.write("draft.txt", "Multiplying by x gives (x-1)^2 > 0, since squares are positive.")
-        self.write("finding.txt", "At x = 1 the hypotheses hold and the claimed strict inequality fails.")
+        self.write("finding.txt", "At x = 1 the hypotheses hold and the claimed strict inequality fails.\nEND OF REVIEW\n")
+        self.write("support.txt", "Each step reconstructed; (x-1)^2 > 0 needs x != 1, checked.\nEND OF REVIEW\n")
         self.call("init", "claim.txt")
 
     def write(self, name, body):
@@ -57,7 +58,7 @@ class ProofArchiveTests(unittest.TestCase):
         draft = versions[0]
 
         def review(_):
-            return self.call("review", draft, "A", "supported", "draft.txt")
+            return self.call("review", draft, "A", "supported", "support.txt")
 
         with ThreadPoolExecutor(4) as pool:
             entries = list(pool.map(review, range(4)))
@@ -78,3 +79,104 @@ class ProofArchiveTests(unittest.TestCase):
         self.call("init", "claim.txt", archive="other.sqlite", ok=False)
         with closing(sqlite3.connect(self.work / "other.sqlite")) as db:
             self.assertEqual(db.execute("SELECT name FROM sqlite_master").fetchall(), [("unrelated",)])
+
+    def verdict(self, archive="work.sqlite"):
+        report = json.loads(self.call("report", archive=archive))
+        return report["verdict"], report["reason"]
+
+    def test_settled_needs_two_distinct_reviewers_of_the_newest_candidate(self):
+        self.assertEqual(self.verdict()[0], "OPEN")
+        draft = self.call("submit", "draft.txt")
+        self.call("review", draft, "referee-A", "supported", "support.txt")
+        self.write("again.txt", "Rechecked the same steps a second time.\nEND OF REVIEW\n")
+        self.call("review", draft, "Referee-A ", "supported", "again.txt")
+        verdict, reason = self.verdict()
+        self.assertEqual(verdict, "OPEN")
+        self.assertIn("1 distinct", reason)
+        self.call("review", draft, "referee-B", "supported", "support.txt")
+        self.assertEqual(self.verdict()[0], "SETTLED")
+        report = json.loads(self.call("report"))
+        self.assertEqual(report["newest"], draft)
+
+        self.write("repair.txt", "Restrict to x != 1; then (x-1)^2 > 0.")
+        repair = self.call("submit", "repair.txt")
+        verdict, reason = self.verdict()
+        self.assertEqual(verdict, "OPEN")
+        self.assertIn(repair[:12], reason)
+        self.call("submit", "draft.txt")  # resubmitting old text does not make it newest
+        self.assertEqual(json.loads(self.call("report"))["newest"], repair)
+
+    def test_a_defect_blocks_until_its_author_withdraws_it(self):
+        draft = self.call("submit", "draft.txt")
+        for reviewer in ("A", "B"):
+            self.call("review", draft, reviewer, "supported", "support.txt")
+        self.call("review", draft, "C", "defect", "finding.txt")
+        verdict, reason = self.verdict()
+        self.assertEqual(verdict, "OPEN")
+        self.assertIn("C", reason)
+        self.call("review", draft, "C", "supported", "support.txt")
+        self.assertEqual(self.verdict()[0], "OPEN")
+        self.call("review", draft, "A", "withdrawn", "finding.txt")
+        self.assertEqual(self.verdict()[0], "OPEN")
+        self.call("review", draft, "C", "withdrawn", "finding.txt")
+        self.call("review", draft, "C", "supported", "support.txt")
+        self.call("review", draft, "A", "supported", "support.txt")
+        self.assertEqual(self.verdict(), ("SETTLED", "supported by A, B, C; no unwithdrawn defect"))
+
+    def test_truncated_review_is_rejected(self):
+        draft = self.call("submit", "draft.txt")
+        self.write("cut.txt", "Each step reconstructed; (x-1)^2 > 0 needs")
+        result = subprocess.run(
+            [sys.executable, "-B", str(HELPER), "work.sqlite", "review", draft, "A", "supported", "cut.txt"],
+            cwd=self.work, text=True, capture_output=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("END OF REVIEW", result.stderr)
+        self.write("bare.txt", "END OF REVIEW\n")
+        self.call("review", draft, "A", "supported", "bare.txt", ok=False)
+        self.assertEqual(json.loads(self.call("report", draft))["reviews"], [])
+
+    def test_archives_written_before_the_sentinel_still_open(self):
+        draft = self.call("submit", "draft.txt")
+        with closing(sqlite3.connect(self.work / "work.sqlite")) as db, db:
+            for reviewer in ("A", "B"):
+                db.execute("INSERT INTO review (draft_id, reviewer, verdict, finding) VALUES (?, ?, ?, ?)",
+                           (draft, reviewer, "supported", "Looks fine."))
+        report = json.loads(self.call("report", draft))
+        self.assertEqual(len(report["reviews"]), 2)
+        verdict, reason = self.verdict()
+        self.assertEqual(verdict, "OPEN")
+        self.assertIn("without the end sentinel", reason)
+
+    def settle(self, archive):
+        draft = self.call("submit", "draft.txt", archive=archive)
+        for reviewer in ("A", "B"):
+            self.call("review", draft, reviewer, "supported", "support.txt", archive=archive)
+
+    def test_depends_and_impact_propagate_conditional_support(self):
+        for name, text in (("lemma", "Lemma: (x-1)^2 >= 0."), ("main", "Theorem: x + 1/x >= 2 for x > 0."),
+                           ("cor", "Corollary: x^2 + 1 >= 2x."), ("other", "Unrelated: 2 is prime.")):
+            self.write(f"{name}.txt", text)
+            self.call("init", f"{name}.txt", archive=f"{name}.sqlite")
+        self.call("depends", "main.sqlite", archive="cor.sqlite")
+        self.call("depends", "lemma.sqlite", archive="main.sqlite")
+        self.call("depends", "lemma.sqlite", archive="main.sqlite")  # idempotent
+        self.call("depends", "main.sqlite", archive="main.sqlite", ok=False)
+        self.call("depends", "nothing.sqlite", archive="main.sqlite", ok=False)
+
+        impact = json.loads(self.call("impact", "main.sqlite", "cor.sqlite", "other.sqlite", archive="lemma.sqlite"))
+        self.assertEqual(impact["verdict"], "OPEN")
+        self.assertEqual([(item["archive"], item["via"]) for item in impact["dependents"]],
+                         [("main.sqlite", []), ("cor.sqlite", ["main.sqlite"])])
+
+        self.settle("cor.sqlite")
+        report = json.loads(self.call("report", archive="cor.sqlite"))
+        self.assertEqual(report["verdict"], "SETTLED")
+        self.assertEqual(sorted(report["conditional_on"]), sorted(["Lemma: (x-1)^2 >= 0.",
+                                                                  "Theorem: x + 1/x >= 2 for x > 0."]))
+        self.settle("main.sqlite")
+        self.settle("lemma.sqlite")
+        report = json.loads(self.call("report", archive="cor.sqlite"))
+        self.assertEqual(report["conditional_on"], [])
+        self.assertEqual(report["depends_on"][0]["verdict"], "SETTLED")
+        self.assertEqual(json.loads(self.call("impact", "cor.sqlite", archive="other.sqlite"))["dependents"], [])
