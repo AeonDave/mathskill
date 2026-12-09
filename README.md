@@ -18,23 +18,38 @@ The [domain skills](skills/domains) cover algebra, number theory, logic, discret
 
 ## Use the skills
 
-List the collection or install a method with the [Skills CLI](https://github.com/vercel-labs/skills):
-
-```sh
-npx skills add AeonDave/mathskill --list
-npx skills add AeonDave/mathskill --skill math-research
-```
-
-Three skills use Python helpers. All executable sources live in [script/](script). To install these skills with their helpers, export them from a checkout with Python 3.12. The destination must be a new directory outside the checkout.
+Clone the repository and run either installer with Python 3.10+ available:
 
 ```sh
 git clone https://github.com/AeonDave/mathskill.git
 cd mathskill
+./install.sh                 # Bash
+pwsh -File ./install.ps1     # PowerShell 7+
+```
+
+Use the arrow keys to navigate, Space to select, and C to continue. Choose a destination, format and layout. For an unattended install into an existing skills directory, select names explicitly:
+
+```sh
+./install.sh --skills math-research,math-tools --destination ~/.agents/skills
+```
+
+```powershell
+./install.ps1 -SkillRefs math-research,math-tools -Destination "$HOME/.agents/skills"
+```
+
+The default writes one folder per skill. Use `--format skill` or `--format zip` for archives and `--layout group` to preserve categories. PowerShell accepts `-Format` and `-Layout`. Each installed skill carries its MIT notice. The installer also bundles the calculator for `math-tools`, the graph checker for `dependency-map` and the proof archive for `math-proof-siege`.
+
+Run `./install.sh --list` or `./install.ps1 -List` to see the available names. Reinstalling an identical selection skips it. If an installed copy differs, the installer reports its path before writing any selected package. Move that copy aside and rerun to install the new version while retaining local edits.
+
+For the [Skills CLI](https://github.com/vercel-labs/skills), install a text-only skill directly or export a standalone collection first to include its helpers. The exporter takes a new directory outside the checkout:
+
+```sh
+npx skills add AeonDave/mathskill --skill math-research
 python script/export_skills.py ../mathskill-export math-tools dependency-map math-proof-siege
 npx skills add ../mathskill-export --skill math-tools
 ```
 
-Omit the skill names from the export command to create a standalone copy of every skill. You can also copy any exported skill directory into a host that supports Agent Skills. Each directory includes its instructions, references and MIT notice, plus its helper when applicable.
+Omit the skill names from the export command to create a standalone copy of every skill.
 
 In the checkout, run a helper directly:
 

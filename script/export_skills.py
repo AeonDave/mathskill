@@ -34,6 +34,18 @@ def publish(staged, destination):
         raise
 
 
+def discover(root=ROOT):
+    catalog = {}
+    for entry in sorted((root / "skills").glob("*/*/SKILL.md")):
+        name = entry.parent.name
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
+            raise ValueError(f"Invalid skill directory name: {name}")
+        if name in catalog:
+            raise ValueError(f"Duplicate skill name: {name}")
+        catalog[name] = entry.parent
+    return catalog
+
+
 def export(destination, names, root=ROOT):
     root = root.resolve()
     destination = destination.expanduser()
@@ -43,14 +55,7 @@ def export(destination, names, root=ROOT):
     if destination.is_relative_to(root):
         raise ValueError("Choose a destination outside the repository")
 
-    catalog = {}
-    for entry in sorted((root / "skills").glob("*/*/SKILL.md")):
-        name = entry.parent.name
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
-            raise ValueError(f"Invalid skill directory name: {name}")
-        if name in catalog:
-            raise ValueError(f"Duplicate skill name: {name}")
-        catalog[name] = entry.parent
+    catalog = discover(root)
     selected = list(names) or list(catalog)
     if not selected:
         raise ValueError("No skills found in this checkout")

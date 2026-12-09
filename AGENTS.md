@@ -14,7 +14,7 @@ Use the [Agent Skills format](https://agentskills.io/specification). A skill liv
 
 Prefer a discriminating example, witness, counterexample or executable check over a survey of facts. Specify domains, quantifiers, exceptional inputs and the exact claim carried by a computation. Make frontiers and records conditional on a primary source and date. Check an external method against the author's paper, formal declaration, official documentation or a real run. Keep source links near the decision they support. Write the procedure in original language and preserve third-party authorship when citing work.
 
-Keep every executable source under the root `script/` directory, including tests in `script/tests/`. If a skill needs a helper, add its mapping to the exporter and test the exported copy.
+Keep shared tooling under `script/` and tests in `script/tests/`. The root `install.sh` and `install.ps1` launch the same Python installer. If a skill needs a helper, map it in the exporter and run the installed copy from outside the checkout. Exercise installer changes on Windows, Linux and macOS, including paths with spaces.
 
 Keep the entry point usable in a single context. Name optional sibling skills and link local resources relative to the installed skill. Give a text or standard-library path when a heavier dependency is optional. Keep names of individual research projects, machine paths, credentials, private datasets and historical run reports out of the collection.
 
