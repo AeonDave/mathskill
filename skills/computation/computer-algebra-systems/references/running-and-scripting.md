@@ -8,9 +8,9 @@ Every line below was run in the lab on 2026-12-09 (SageMath 10.10, PARI/GP 2.17.
 |---|---|---|---|
 | Sage, script | `sage file.sage` (preparsed) or `python file.py` with `from sage.all import *` (not preparsed) | traceback, exit 1 | — |
 | Sage, one-liner | `sage -c 'print(factor(2^67-1))'` | exit 1 | — |
-| PARI/GP | `gp -q file.gp` (end the file with `quit` or rely on EOF of stdin) | prints the error and `... skipping file 'err.gp'`, yet the next line (`print("after")`) still ran; **exit 0** | wrap: `iferr(main(), E, print(E); quit(1))` gives exit 1 |
+| PARI/GP | `gp -q file.gp` (end the file with `quit` or rely on EOF of stdin) | prints the error and `... skipping file 'err.gp'`, yet the rest of the file still ran (same with the error inside `print()` or inside `{ }`); **exit 0** | wrap: `iferr(main(), E, print(E); quit(1))` gives exit 1 |
 | GAP | `gap -q --quitonbreak < file.g` | without the flag: enters a break loop, **the remaining lines run inside it**, exit 0; with it: exit 1 | always pass `--quitonbreak` in batch |
-| GAP, file argument | `gap -q file.g < /dev/null` printed its output here; it reads the file at startup, then stdin | an error enters a break loop; exiting it exits GAP | prefer the `<` form plus `--quitonbreak` |
+| GAP, file argument | `gap -q file.g < /dev/null` printed its output here; it reads the file at startup, then stdin | an error stops the rest of the file and GAP exits 0 at EOF; a missing file breaks into a loop, exit 0 | prefer the `<` form plus `--quitonbreak` |
 | Singular | `Singular -q file.sing` ending in `quit;` | prints `? error occurred in or before file line n`, continues, **exit 0** | grep stdout for `? ` lines |
 | Macaulay2 | `M2 --stop file.m2` ending in `exit 0` | backtrace, exit 1 | `--script file.m2` is documented as "first argument" only and failed under this lab's wrapper |
 | msolve | `msolve -f in.ms -o out.ms` | — | input format below |

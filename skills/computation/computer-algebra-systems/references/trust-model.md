@@ -30,7 +30,7 @@ Early termination of CRT/p-adic lifting (stop when the image stabilises) is Mont
 
 ## Zero testing
 
-Richardson's theorem: for expressions built from x, rationals, π, log 2, sin, exp, abs and composition, deciding f ≡ 0 is undecidable ([Richardson, JSL 33 (1968) 514–520](https://doi.org/10.2307/2271358)). Systems prove nonzero by interval evaluation and zero only by algebra (exact rings, algebraic-number arithmetic, exact real fields such as FLINT's Calcium module). Tolerance tests prove neither:
+Richardson's theorem: let E be the expressions built from x, the rationals, π, log 2, exp and sin by +, −, × and composition; deciding whether f ∈ E is nonnegative everywhere is undecidable, and once |x| is added so is deciding f ≡ 0 ([Richardson, JSL 33 (1968) 514–520](https://doi.org/10.2307/2271358); statement compared with the [Wikipedia formulation](https://en.wikipedia.org/wiki/Richardson%27s_theorem), not with the paper). Systems prove nonzero by interval evaluation and zero only by algebra (exact rings, algebraic-number arithmetic, exact real fields such as FLINT's Calcium module). Tolerance tests prove neither:
 
 ```python
 import mpmath

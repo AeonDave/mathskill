@@ -35,7 +35,7 @@ Siblings, optional: `math-research` (SAT/CP/LP/interval choice for finite search
 - **FLINT** `fmpz_mat_det` and friends prove; `*_modular(..., proved=0)` stops when the value is stable for 100 more bits of primes, probabilistically ([det docs](https://flintlib.org/doc/fmpz_mat/det.html)).
 - **Mathematica** `Integrate` under the default `GenerateConditions -> Automatic` states a condition "only if it is not generically satisfied"; rerun with `GenerateConditions -> True` ([doc](https://reference.wolfram.com/language/ref/GenerateConditions.html)). Maple results hold only under its `assume` properties.
 - **SymPy**: `==` is structural and `1/2*x` is `0.5*x`. An unevaluated `Integral` or Sage `integrate(...)` proves nothing (Sage `algorithm='giac'` left `1/(x^3+1)` unevaluated in the lab).
-- **Exit codes**: PARI `gp -q f.gp` and Singular `-q` print the error and exit 0; GAP fed by `<` keeps executing in a break loop and exits 0 unless `--quitonbreak`. Check output, not just status.
+- **Exit codes**: PARI `gp -q f.gp` prints `skipping file` yet still runs the rest of the file and exits 0; Singular `-q` prints the error, continues and exits 0; GAP fed by `<` keeps executing in a break loop and exits 0 unless `--quitonbreak`. Check output, not just status.
 - Every published computed claim needs a receipt: system, version, exact input file, flags, seed, wall time, output hash ([trust-model](references/trust-model.md)).
 
 ## Load on demand
