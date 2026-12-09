@@ -1,6 +1,6 @@
 # Mathskill
 
-Agent skills for research mathematics and cryptography, from number theory and algebraic geometry to analysis, topology and cryptanalysis. They give a capable agent what it lacks at the frontier of a problem: the machinery that fits the problem's shape, the exact hypotheses of the theorem it wants to cite, whether a tool's answer is proved, conditional on GRH, probabilistic or heuristic, the dated state of the art, and the certificate that lets someone else check the result. Every example runs and asserts what it shows.
+Agent skills for research mathematics and cryptography, from number theory and algebraic geometry to analysis, topology and cryptanalysis. They give a capable agent what it lacks at the frontier of a problem: the machinery that fits the problem's shape, the exact hypotheses of the theorem it wants to cite, whether a tool's answer is proved, conditional on GRH, probabilistic or heuristic, the dated state of the art, and the certificate that lets someone else check the result. The Python examples run in CI and assert what they show; blocks for PARI/GP, SageMath, GAP, Macaulay2, Singular and Lean run wherever those systems are installed.
 
 The skills are written for a reader that already knows graduate mathematics, so textbook content is left out. What a skill carries instead:
 
