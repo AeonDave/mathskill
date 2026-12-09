@@ -2,14 +2,14 @@
 
 Agent skills for research mathematics and cryptography, by AeonDave. They give a capable agent what it lacks at the frontier of a problem: the machinery that fits the problem's shape, the exact hypotheses of the theorem it wants to cite, whether a tool's answer is proved, conditional on GRH, probabilistic or heuristic, the dated state of the art, and the certificate that lets someone else check the result.
 
-Every skill name starts with `math-`, so the collection stays together and cannot collide with another pack's `topology` or `optimization` once installed into a flat skills directory.
+The collection has 63 skills in seven groups. Every name starts with `math-`, so the skills stay together and cannot collide with another pack's `topology` or `optimization` once installed into a flat skills directory.
 
 Every skill is written for a reader that already knows graduate mathematics. Textbook content is left out. What stays:
 
 - **Triage by problem shape.** A table from the question in front of you to the method, the tool call, what the answer certifies and where the method stops.
 - **Trust flags.** For each tool call, the strength of its default answer and the call that upgrades it. For example, PARI `bnfinit` is GRH-conditional until `bnfcertify` returns 1, and a nonempty `nfcertify` means unproved, not wrong.
 - **Dated frontier.** Records, open cases and the status of standards, each with year and primary source, worded so the reader checks them again.
-- **Verified recipes.** Examples that run. Every Python block executes in CI and asserts the fact it shows. Blocks for PARI/GP, SageMath, GAP, Macaulay2, Singular, SnapPy and Lean carry output pasted from real runs.
+- **Verified recipes.** Examples that run. Every Python block executes in CI and asserts the fact it shows. Blocks for PARI/GP, SageMath, GAP, Macaulay2, Singular and Lean carry output pasted from real runs, and the snippet checker executes them wherever the system is installed.
 
 ## Where to start
 
@@ -21,6 +21,7 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | A question inside one field | The domain skill below whose machinery controls the disputed step |
 | A cryptographic construction, parameter set or claimed attack | The [cryptography](#cryptography) skills |
 | A computation whose output has to be trusted | [`math-computer-algebra-systems`](skills/computation/math-computer-algebra-systems/SKILL.md), [`math-rigorous-numerics`](skills/computation/math-rigorous-numerics/SKILL.md), [`math-lean-formalization`](skills/computation/math-lean-formalization/SKILL.md) |
+| A paper to read, a theorem to dissect, generalize or carry to another field | The [understanding](#understanding-and-extending-results) skills |
 | Results to write up | [`math-research-paper`](skills/writing/math-research-paper/SKILL.md): LaTeX source plus the built and checked PDF |
 
 ## Catalog
@@ -126,12 +127,12 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 
 | Skill | Use it to |
 |---|---|
-| [`math-concept-reconstruction`](skills/understanding/math-concept-reconstruction/SKILL.md) | Reconstruct why a research-level definition or construction is the way it is from its uses, repair one opaque step of an argument, or translate a claim between concrete and abstract descriptions |
-| [`math-dependency-map`](skills/understanding/math-dependency-map/SKILL.md) | Build or audit the dependency graph of a proof, paper or Lean project, extract it from LaTeX source or a Lean blueprint, and locate the weakest link, missing prerequisites and circular justifications |
-| [`math-generalization-ladder`](skills/understanding/math-generalization-ladder/SKILL.md) | Propose, compare or test generalizations of a mathematical result: choose the generalization move, predict which part of the proof survives, find the first unsupported extension and the witness that refutes a naive one |
-| [`math-method-transfer`](skills/understanding/math-method-transfer/SKILL.md) | Extract a reusable technique from a proof and test whether it carries over to another field or problem, using documented cross-field transfers as templates; also map a field's methods by the decisions they support |
-| [`math-study-plan`](skills/understanding/math-study-plan/SKILL.md) | Plan how to get up to speed in a research area or in a target paper: which surveys and texts to read in what order, which prerequisites a paper actually needs, how to read a hard paper, and checkpoints with checkable answers |
-| [`math-theorem-dissection`](skills/understanding/math-theorem-dissection/SKILL.md) | Dissect a theorem for research use: what each hypothesis does, where the proof's key lemma and main estimate sit, how the formal, quantitative and sharp versions differ from the textbook statement, and whether the argument can be reused |
+| [`math-concept-reconstruction`](skills/understanding/math-concept-reconstruction/SKILL.md) | Reconstruct why a definition or construction is the way it is, repair one opaque step, translate between concrete and abstract descriptions |
+| [`math-dependency-map`](skills/understanding/math-dependency-map/SKILL.md) | Extract and audit the dependency graph of a proof, paper or Lean blueprint; find the weakest link and circular justifications |
+| [`math-generalization-ladder`](skills/understanding/math-generalization-ladder/SKILL.md) | Choose a generalization move, predict which part of the proof survives, find the witness that refutes a naive extension |
+| [`math-method-transfer`](skills/understanding/math-method-transfer/SKILL.md) | Extract a technique from a proof and test whether it carries over to another problem, with documented transfers as templates |
+| [`math-study-plan`](skills/understanding/math-study-plan/SKILL.md) | Enter a research area or a target paper: reading order, the prerequisites actually needed, checkpoints with checkable answers |
+| [`math-theorem-dissection`](skills/understanding/math-theorem-dissection/SKILL.md) | Dissect a theorem: what each hypothesis does, where the key estimate sits, how the formal, quantitative and sharp versions differ |
 
 ## Install
 
@@ -155,6 +156,8 @@ Use the arrow keys to navigate, Space to select, and C to continue. For an unatt
 ```
 
 The default writes one folder per skill. Use `--format skill` or `--format zip` for archives and `--layout group` to keep the categories; PowerShell accepts `-Format` and `-Layout`. Run `./install.sh --list` to see every name. Reinstalling an identical selection skips it; if an installed copy differs, the installer reports its path before writing anything.
+
+Upgrading from the first release: the skills were renamed with the `math-` prefix and several course-level skills were retired, so delete the old unprefixed folders before installing.
 
 Three skills ship helpers, bundled by the installer and the exporter:
 
@@ -181,11 +184,11 @@ The skills name the tool for each job and say how far to trust it. None is requi
 ```sh
 python -m pip install -r script/requirements.txt
 python script/validate.py          # frontmatter, licences, links, routing, size ceilings
-python script/check_snippets.py    # runs every Python example; lists skipped and non-Python blocks
+python script/check_snippets.py    # runs every Python example, and GP, GAP, M2, Singular, Sage, Lean blocks whose tool is on PATH
 python -m unittest discover -s script/tests
 ```
 
-A skipped example and a block in another language are reported as not verified by that command. Their output was checked when the skill was written, in the system named on the fence.
+CI runs the Python examples. Blocks for other systems run where the system is installed; pass `--lean-project` with a mathlib project for Lean, and `--backends` to narrow the set. The checker counts as not run a block whose tool is absent, a `fragment` that needs earlier context and a `session` that fails on purpose, so its summary separates what that run verified from what it did not. On 2026-12-09 every block ran without error with SageMath 10.10, PARI/GP 2.17, GAP 4.15, Singular, Macaulay2 1.26 and Lean 4 with mathlib.
 
 ## Contributing
 
