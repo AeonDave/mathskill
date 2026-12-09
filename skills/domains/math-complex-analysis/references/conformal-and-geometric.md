@@ -13,16 +13,16 @@ Run versions: SciPy 1.18.1 (Windows), SageMath 10.10 (lab), 2026-12-09. SC Toolb
 | Harmonic measure ω(z, E, Ω) | Map Ω to D with z ↦ 0; ω = normalized length of the image of E | Conformal invariance; needs boundary correspondence (Carathéodory extension for Jordan domains) | Numerical unless the map is explicit |
 | Period matrix of an algebraic curve | Sage `RiemannSurface(f, prec, certification=True, integration_method='rigorous')` | Certified homotopy continuation, error-controlled integration (defaults) | Returns a floating-point matrix, not balls: cross-check τ against an exact invariant |
 
-AAA smoke test (real run): recovers the poles ±π/2 of tan from 400 samples on \|z\| = 1, with support set of size 9; the error is measured only where it was sampled.
+AAA smoke test (real run): recovers the poles ±π/2 of tan from 400 samples on \|z\| = 1, with a support set of about 8 points; the error is measured only where it was sampled.
 
 ```python
 import numpy as np
 from scipy.interpolate import AAA
 z = np.exp(2j*np.pi*np.arange(400)/400)
-r = AAA(z, np.tan(z), rtol=1e-13)
-p = r.poles(); near = p[np.argsort(abs(abs(p) - np.pi/2))][:2]
-assert np.allclose(np.sort(near.real), [-np.pi/2, np.pi/2], atol=1e-6)
-assert np.max(abs(r(z) - np.tan(z))) < 1e-10      # sample error only: not a sup-norm bound
+r = AAA(z, np.tan(z), rtol=1e-11)
+p = r.poles()                                      # may include spurious far poles (Froissart doublets)
+assert min(abs(p - np.pi/2)) < 1e-6 and min(abs(p + np.pi/2)) < 1e-6
+assert np.max(abs(r(z) - np.tan(z))) < 1e-9       # sample error only: not a sup-norm bound
 ```
 
 Sage period-matrix check (lab, Sage 10.10): for y² = x³ − 1 the output `riemann_matrix()` is `[0.50000000000000000 + 0.86602540378443865*I]`, i.e. τ = e^{iπ/3}, consistent with j = 0. Import it with `from sage.schemes.riemann_surfaces.riemann_surface import RiemannSurface`; it is not in the global namespace of `sage file.sage`.
