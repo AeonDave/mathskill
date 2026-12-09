@@ -30,7 +30,7 @@ Rules that prevent the usual failures:
 - **Independence is a property of evidence, not of agent count.** Two models given the same flawed sketch agree on its flaw. Vary the input (statement only versus proof), not just the model.
 - **Version every candidate.** Store reviews against an immutable ID ([proof-archive.md](proof-archive.md)). An edit after review creates a new candidate with no reviews.
 - **Interfaces before proofs.** Have the reviewer check the contracts (supplies equals consumes) before any node is proved. This is cheaper than finding the mismatch at assembly.
-- **Formalize where the risk concentrates.** Choose the node with the most delicate quantifiers or limits and a feasible mathlib footprint. Review the formal statement against the informal node line by line: ℕ subtraction, `x / 0 = 0`, coercions, implicit nonemptiness. Leave the rest to informal review. `lean-formalization` covers blueprint mechanics (`\uses`, `\leanok`, `checkdecls`) and the misformalization record of benchmarks.
+- **Formalize where the risk concentrates.** Choose the node with the most delicate quantifiers or limits and a feasible mathlib footprint. Review the formal statement against the informal node line by line: ℕ subtraction, `x / 0 = 0`, coercions, implicit nonemptiness. Leave the rest to informal review. `math-lean-formalization` covers blueprint mechanics (`\uses`, `\leanok`, `checkdecls`) and the misformalization record of benchmarks.
 - **Count rounds.** Record new defects and new proved nodes per round. Two rounds with neither is the stop signal in the entry point.
 - **Literature check is a node.** Assign it before the proof effort. Several entries in the Erdős wiki were AI rediscoveries of published results.
 

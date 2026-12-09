@@ -19,7 +19,7 @@ Write a dependency graph before assigning work. Each node gets a contract:
 - **Kill condition**: the counterexample or obstruction that ends the branch.
 - **Check**: what a reviewer must reproduce: a derivation, a computation with script and version, or a Lean declaration.
 
-Check every edge before work starts: the "supplies" of a child must match the "consumes" of its parent in domain, quantifier order and constant dependence. The slip to screen for at each edge is a "for some n₀" supplied where "for all n" is consumed. In a Lean blueprint the same contract is a `\uses{}` graph with statements written with `sorry` (`lean-formalization`).
+Check every edge before work starts: the "supplies" of a child must match the "consumes" of its parent in domain, quantifier order and constant dependence. The slip to screen for at each edge is a "for some n₀" supplied where "for all n" is consumed. In a Lean blueprint the same contract is a `\uses{}` graph with statements written with `sorry` (`math-lean-formalization`).
 
 ## Review that finds real errors
 
@@ -44,4 +44,4 @@ A schedule, a vote count or a collection of favorable opinions never discharges 
 - Load [proof-archive.md](references/proof-archive.md) when several sessions or concurrent workers need a durable record of candidates and reviews (`script/proof_archive.py`: `init`, `submit`, `review` with `supported | defect | open | withdrawn`, `report`).
 - Load [collaboration-lessons.md](references/collaboration-lessons.md) when designing a multi-agent or crowd proof effort, judging an AI-produced proof of an open problem, or deciding how to combine informal review with Lean. It covers what Polymath, the Equational Theories Project, the Erdős problems AI wiki and the 2026 FirstProof challenge showed.
 
-Siblings, optional: `math-proof-solo` (one context, proof construction moves), `math-research` (route search, barriers, AI search loops), `math-research-conduct` (failure modes, source and novelty checks, claim status), `lean-formalization`, `research-paper` (write-up).
+Siblings, optional: `math-proof-solo` (one context, proof construction moves), `math-research` (route search, barriers, AI search loops), `math-research-conduct` (failure modes, source and novelty checks, claim status), `math-lean-formalization`, `math-research-paper` (write-up).

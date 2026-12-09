@@ -11,10 +11,10 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HELPERS = {
-    "dependency-map": "check_map.py",
+    "math-dependency-map": "check_map.py",
     "math-proof-siege": "proof_archive.py",
     "math-tools": "math_calculator.py",
-    "research-paper": "tex_build.py",
+    "math-research-paper": "tex_build.py",
 }
 
 

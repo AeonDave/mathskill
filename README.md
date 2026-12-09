@@ -2,6 +2,8 @@
 
 Agent skills for research mathematics and cryptography, by AeonDave. They give a capable agent what it lacks at the frontier of a problem: the machinery that fits the problem's shape, the exact hypotheses of the theorem it wants to cite, whether a tool's answer is proved, conditional on GRH, probabilistic or heuristic, the dated state of the art, and the certificate that lets someone else check the result.
 
+Every skill name starts with `math-`, so the collection stays together and cannot collide with another pack's `topology` or `optimization` once installed into a flat skills directory.
+
 Every skill is written for a reader that already knows graduate mathematics. Textbook content is left out. What stays:
 
 - **Triage by problem shape.** A table from the question in front of you to the method, the tool call, what the answer certifies and where the method stops.
@@ -18,8 +20,8 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | A fixed statement to prove or a proof to review | [`math-proof-solo`](skills/solving/math-proof-solo/SKILL.md), [`math-proof-siege`](skills/solving/math-proof-siege/SKILL.md) |
 | A question inside one field | The domain skill below whose machinery controls the disputed step |
 | A cryptographic construction, parameter set or claimed attack | The [cryptography](#cryptography) skills |
-| A computation whose output has to be trusted | [`computer-algebra-systems`](skills/computation/computer-algebra-systems/SKILL.md), [`rigorous-numerics`](skills/computation/rigorous-numerics/SKILL.md), [`lean-formalization`](skills/computation/lean-formalization/SKILL.md) |
-| Results to write up | [`research-paper`](skills/writing/research-paper/SKILL.md): LaTeX source plus the built and checked PDF |
+| A computation whose output has to be trusted | [`math-computer-algebra-systems`](skills/computation/math-computer-algebra-systems/SKILL.md), [`math-rigorous-numerics`](skills/computation/math-rigorous-numerics/SKILL.md), [`math-lean-formalization`](skills/computation/math-lean-formalization/SKILL.md) |
+| Results to write up | [`math-research-paper`](skills/writing/math-research-paper/SKILL.md): LaTeX source plus the built and checked PDF |
 
 ## Catalog
 
@@ -37,86 +39,86 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 
 | Skill | Use it to |
 |---|---|
-| [`number-theory`](skills/domains/number-theory/SKILL.md) | Solve or rule out Diophantine equations, certify primality, factor, compute discrete logs, with proof-grade PARI/GP |
-| [`analytic-number-theory`](skills/domains/analytic-number-theory/SKILL.md) | Choose a sieve, the circle method or L-function tools, know their barriers, certify explicit prime-counting inequalities |
-| [`algebraic-number-theory`](skills/domains/algebraic-number-theory/SKILL.md) | Compute class groups, units and class fields with the call that makes each answer unconditional |
-| [`arithmetic-geometry`](skills/domains/arithmetic-geometry/SKILL.md) | Ranks, torsion, Sha, rational and integral points, modular forms and L-functions, LMFDB |
+| [`math-number-theory`](skills/domains/math-number-theory/SKILL.md) | Solve or rule out Diophantine equations, certify primality, factor, compute discrete logs, with proof-grade PARI/GP |
+| [`math-analytic-number-theory`](skills/domains/math-analytic-number-theory/SKILL.md) | Choose a sieve, the circle method or L-function tools, know their barriers, certify explicit prime-counting inequalities |
+| [`math-algebraic-number-theory`](skills/domains/math-algebraic-number-theory/SKILL.md) | Compute class groups, units and class fields with the call that makes each answer unconditional |
+| [`math-arithmetic-geometry`](skills/domains/math-arithmetic-geometry/SKILL.md) | Ranks, torsion, Sha, rational and integral points, modular forms and L-functions, LMFDB |
 
 ### Algebra and geometry of equations
 
 | Skill | Use it to |
 |---|---|
-| [`group-theory`](skills/domains/group-theory/SKILL.md) | Identify and compute with groups in GAP or Magma; databases, decidability, extensions and cohomology |
-| [`fields-and-galois-theory`](skills/domains/fields-and-galois-theory/SKILL.md) | Certify Galois groups, irreducibility and factorizations, finite-field computations, transcendence claims |
-| [`representation-theory`](skills/domains/representation-theory/SKILL.md) | Character tables, Lie-theoretic branching, symmetric-function coefficients, status of the local-global conjectures |
-| [`homological-algebra`](skills/domains/homological-algebra/SKILL.md) | Spectral sequences, derived functors and categories, the exactness and size errors that break arguments |
-| [`algebraic-geometry`](skills/domains/algebraic-geometry/SKILL.md) | Groebner bases, real algebraic geometry and SOS certificates, certified numerical solving, scheme-theoretic traps |
-| [`linear-algebra`](skills/domains/linear-algebra/SKILL.md) | Exact and integer certificates, perturbation bounds, numerical rank, random matrices |
+| [`math-group-theory`](skills/domains/math-group-theory/SKILL.md) | Identify and compute with groups in GAP or Magma; databases, decidability, extensions and cohomology |
+| [`math-fields-and-galois-theory`](skills/domains/math-fields-and-galois-theory/SKILL.md) | Certify Galois groups, irreducibility and factorizations, finite-field computations, transcendence claims |
+| [`math-representation-theory`](skills/domains/math-representation-theory/SKILL.md) | Character tables, Lie-theoretic branching, symmetric-function coefficients, status of the local-global conjectures |
+| [`math-homological-algebra`](skills/domains/math-homological-algebra/SKILL.md) | Spectral sequences, derived functors and categories, the exactness and size errors that break arguments |
+| [`math-algebraic-geometry`](skills/domains/math-algebraic-geometry/SKILL.md) | Groebner bases, real algebraic geometry and SOS certificates, certified numerical solving, scheme-theoretic traps |
+| [`math-linear-algebra`](skills/domains/math-linear-algebra/SKILL.md) | Exact and integer certificates, perturbation bounds, numerical rank, random matrices |
 
 ### Discrete mathematics, logic and complexity
 
 | Skill | Use it to |
 |---|---|
-| [`combinatorics`](skills/domains/combinatorics/SKILL.md) | Exact and asymptotic enumeration, classifying generating functions, algebraic combinatorics |
-| [`graph-theory`](skills/domains/graph-theory/SKILL.md) | Generate and search graphs with nauty, structure theorems, colouring and spectral certificates, dated records |
-| [`extremal-and-probabilistic-combinatorics`](skills/domains/extremal-and-probabilistic-combinatorics/SKILL.md) | Probabilistic method, regularity, flag algebras, the Turán and Ramsey frontier |
-| [`additive-combinatorics`](skills/domains/additive-combinatorics/SKILL.md) | Density theorems, sumsets, higher-order Fourier analysis, verified extremal sets |
-| [`combinatorial-designs`](skills/domains/combinatorial-designs/SKILL.md) | Designs, Latin squares, Hadamard matrices and finite geometries, with independent verification |
-| [`coding-theory`](skills/domains/coding-theory/SKILL.md) | Bounds and code tables, families and decoding, information-theoretic limits |
-| [`computational-complexity`](skills/domains/computational-complexity/SKILL.md) | Reductions, class inclusions, lower bounds against their barriers, fine-grained and proof complexity |
-| [`mathematical-logic`](skills/domains/mathematical-logic/SKILL.md) | Decidability, independence and absoluteness, model theory and proof theory as tools |
+| [`math-combinatorics`](skills/domains/math-combinatorics/SKILL.md) | Exact and asymptotic enumeration, classifying generating functions, algebraic combinatorics |
+| [`math-graph-theory`](skills/domains/math-graph-theory/SKILL.md) | Generate and search graphs with nauty, structure theorems, colouring and spectral certificates, dated records |
+| [`math-extremal-and-probabilistic-combinatorics`](skills/domains/math-extremal-and-probabilistic-combinatorics/SKILL.md) | Probabilistic method, regularity, flag algebras, the Turán and Ramsey frontier |
+| [`math-additive-combinatorics`](skills/domains/math-additive-combinatorics/SKILL.md) | Density theorems, sumsets, higher-order Fourier analysis, verified extremal sets |
+| [`math-combinatorial-designs`](skills/domains/math-combinatorial-designs/SKILL.md) | Designs, Latin squares, Hadamard matrices and finite geometries, with independent verification |
+| [`math-coding-theory`](skills/domains/math-coding-theory/SKILL.md) | Bounds and code tables, families and decoding, information-theoretic limits |
+| [`math-computational-complexity`](skills/domains/math-computational-complexity/SKILL.md) | Reductions, class inclusions, lower bounds against their barriers, fine-grained and proof complexity |
+| [`math-logic`](skills/domains/math-logic/SKILL.md) | Decidability, independence and absoluteness, model theory and proof theory as tools |
 
 ### Geometry and topology
 
 | Skill | Use it to |
 |---|---|
-| [`euclidean-geometry`](skills/domains/euclidean-geometry/SKILL.md) | Prove configuration claims by exact algebra or provers, exact predicates, projective and non-Euclidean geometry |
-| [`discrete-geometry`](skills/domains/discrete-geometry/SKILL.md) | Polytopes and lattice points, packing and covering, incidences, convexity |
-| [`differential-geometry`](skills/domains/differential-geometry/SKILL.md) | Comparison theorems and flows with exact hypotheses, symbolic curvature |
-| [`topology`](skills/domains/topology/SKILL.md) | Homology and homotopy computations, point-set counterexamples, persistent homology |
-| [`low-dimensional-topology`](skills/domains/low-dimensional-topology/SKILL.md) | Knots, 3- and 4-manifolds with SnapPy, Regina and KnotInfo |
+| [`math-euclidean-geometry`](skills/domains/math-euclidean-geometry/SKILL.md) | Prove configuration claims by exact algebra or provers, exact predicates, projective and non-Euclidean geometry |
+| [`math-discrete-geometry`](skills/domains/math-discrete-geometry/SKILL.md) | Polytopes and lattice points, packing and covering, incidences, convexity |
+| [`math-differential-geometry`](skills/domains/math-differential-geometry/SKILL.md) | Comparison theorems and flows with exact hypotheses, symbolic curvature |
+| [`math-topology`](skills/domains/math-topology/SKILL.md) | Homology and homotopy computations, point-set counterexamples, persistent homology |
+| [`math-low-dimensional-topology`](skills/domains/math-low-dimensional-topology/SKILL.md) | Knots, 3- and 4-manifolds with SnapPy, Regina and KnotInfo |
 
 ### Analysis, probability and applied mathematics
 
 | Skill | Use it to |
 |---|---|
-| [`real-analysis`](skills/domains/real-analysis/SKILL.md) | Limit interchanges, measure and integration, sharp inequalities, counterexamples |
-| [`complex-analysis`](skills/domains/complex-analysis/SKILL.md) | Contours and certified zero counts, conformal maps, value distribution, branch conventions |
-| [`functional-analysis`](skills/domains/functional-analysis/SKILL.md) | Banach and Hilbert space machinery, spectra, operator algebras, fixed points |
-| [`harmonic-analysis`](skills/domains/harmonic-analysis/SKILL.md) | Singular integrals, restriction, Kakeya and decoupling, Fourier on groups, time-frequency |
-| [`partial-differential-equations`](skills/domains/partial-differential-equations/SKILL.md) | Well-posedness, regularity, blow-up, dispersive equations, discretizations that can be trusted |
-| [`differential-equations`](skills/domains/differential-equations/SKILL.md) | ODE existence, closed-form solvability, reliable numerical integration |
-| [`dynamical-systems`](skills/domains/dynamical-systems/SKILL.md) | Bifurcations and chaos, ergodic theory, complex and arithmetic dynamics, certified orbits |
-| [`asymptotics-and-special-functions`](skills/domains/asymptotics-and-special-functions/SKILL.md) | Prove identities, derive asymptotic expansions, compute with special functions under the right convention |
-| [`probability-theory`](skills/domains/probability-theory/SKILL.md) | Limit theorems with rates, concentration, processes, random structures, trustworthy simulation |
-| [`numerical-methods`](skills/domains/numerical-methods/SKILL.md) | Floating-point error, approximation and quadrature, root finding, method selection |
-| [`optimization`](skills/domains/optimization/SKILL.md) | LP and SDP certificates, integer programming, global optimization, first-order complexity |
-| [`mathematical-modeling`](skills/domains/mathematical-modeling/SKILL.md) | Identifiability and calibration, scaling and model classes, validation and uncertainty |
-| [`mathematical-statistics`](skills/domains/mathematical-statistics/SKILL.md) | What an inference procedure guarantees: optimality and lower bounds, multiple testing, high-dimensional and nonparametric rates, bootstrap, Bayes, causal identification |
-| [`game-theory`](skills/domains/game-theory/SKILL.md) | Equilibria and their computation, mechanism design and auctions, combinatorial and evolutionary games |
-| [`quantum-computation`](skills/domains/quantum-computation/SKILL.md) | Quantum algorithms and their exact speedups, dequantization, error correction and resource estimates |
+| [`math-real-analysis`](skills/domains/math-real-analysis/SKILL.md) | Limit interchanges, measure and integration, sharp inequalities, counterexamples |
+| [`math-complex-analysis`](skills/domains/math-complex-analysis/SKILL.md) | Contours and certified zero counts, conformal maps, value distribution, branch conventions |
+| [`math-functional-analysis`](skills/domains/math-functional-analysis/SKILL.md) | Banach and Hilbert space machinery, spectra, operator algebras, fixed points |
+| [`math-harmonic-analysis`](skills/domains/math-harmonic-analysis/SKILL.md) | Singular integrals, restriction, Kakeya and decoupling, Fourier on groups, time-frequency |
+| [`math-partial-differential-equations`](skills/domains/math-partial-differential-equations/SKILL.md) | Well-posedness, regularity, blow-up, dispersive equations, discretizations that can be trusted |
+| [`math-differential-equations`](skills/domains/math-differential-equations/SKILL.md) | ODE existence, closed-form solvability, reliable numerical integration |
+| [`math-dynamical-systems`](skills/domains/math-dynamical-systems/SKILL.md) | Bifurcations and chaos, ergodic theory, complex and arithmetic dynamics, certified orbits |
+| [`math-asymptotics-and-special-functions`](skills/domains/math-asymptotics-and-special-functions/SKILL.md) | Prove identities, derive asymptotic expansions, compute with special functions under the right convention |
+| [`math-probability-theory`](skills/domains/math-probability-theory/SKILL.md) | Limit theorems with rates, concentration, processes, random structures, trustworthy simulation |
+| [`math-numerical-methods`](skills/domains/math-numerical-methods/SKILL.md) | Floating-point error, approximation and quadrature, root finding, method selection |
+| [`math-optimization`](skills/domains/math-optimization/SKILL.md) | LP and SDP certificates, integer programming, global optimization, first-order complexity |
+| [`math-modeling`](skills/domains/math-modeling/SKILL.md) | Identifiability and calibration, scaling and model classes, validation and uncertainty |
+| [`math-statistics`](skills/domains/math-statistics/SKILL.md) | What an inference procedure guarantees: optimality and lower bounds, multiple testing, high-dimensional and nonparametric rates, bootstrap, Bayes, causal identification |
+| [`math-game-theory`](skills/domains/math-game-theory/SKILL.md) | Equilibria and their computation, mechanism design and auctions, combinatorial and evolutionary games |
+| [`math-quantum-computation`](skills/domains/math-quantum-computation/SKILL.md) | Quantum algorithms and their exact speedups, dequantization, error correction and resource estimates |
 
 ### Cryptography
 
 | Skill | Use it to |
 |---|---|
-| [`public-key-cryptanalysis`](skills/cryptography/public-key-cryptanalysis/SKILL.md) | Match an RSA, Diffie-Hellman or DSA structure or leak to its published attack, hypothesis and cost; turn a key size into a dated attack cost |
-| [`lattice-cryptanalysis`](skills/cryptography/lattice-cryptanalysis/SKILL.md) | Coppersmith, hidden number problems, reduction in practice, concrete security of LWE, NTRU and SIS |
-| [`elliptic-curve-cryptography`](skills/cryptography/elliptic-curve-cryptography/SKILL.md) | Assess a curve, the ECDLP and pairing attacks that apply, isogeny problems |
-| [`symmetric-cryptanalysis`](skills/cryptography/symmetric-cryptanalysis/SKILL.md) | Statistical, structural and algebraic attacks, automated trail search, hash functions |
-| [`post-quantum-cryptography`](skills/cryptography/post-quantum-cryptography/SKILL.md) | Code-based, multivariate and hash-based schemes against their best attacks; NIST status |
-| [`provable-security`](skills/cryptography/provable-security/SKILL.md) | Definitions, reductions and their loss, proofs that failed, interactive proofs and proof tools |
+| [`math-public-key-cryptanalysis`](skills/cryptography/math-public-key-cryptanalysis/SKILL.md) | Match an RSA, Diffie-Hellman or DSA structure or leak to its published attack, hypothesis and cost; turn a key size into a dated attack cost |
+| [`math-lattice-cryptanalysis`](skills/cryptography/math-lattice-cryptanalysis/SKILL.md) | Coppersmith, hidden number problems, reduction in practice, concrete security of LWE, NTRU and SIS |
+| [`math-elliptic-curve-cryptography`](skills/cryptography/math-elliptic-curve-cryptography/SKILL.md) | Assess a curve, the ECDLP and pairing attacks that apply, isogeny problems |
+| [`math-symmetric-cryptanalysis`](skills/cryptography/math-symmetric-cryptanalysis/SKILL.md) | Statistical, structural and algebraic attacks, automated trail search, hash functions |
+| [`math-post-quantum-cryptography`](skills/cryptography/math-post-quantum-cryptography/SKILL.md) | Code-based, multivariate and hash-based schemes against their best attacks; NIST status |
+| [`math-provable-security`](skills/cryptography/math-provable-security/SKILL.md) | Definitions, reductions and their loss, proofs that failed, interactive proofs and proof tools |
 
 ### Computation, formal proof and writing
 
 | Skill | Use it to |
 |---|---|
-| [`computer-algebra-systems`](skills/computation/computer-algebra-systems/SKILL.md) | Choose and script SageMath, PARI/GP, GAP, Singular, Macaulay2 and others, and classify how far each answer can be trusted |
-| [`experimental-mathematics`](skills/computation/experimental-mathematics/SKILL.md) | Compute to trusted digits, find integer relations, guess recurrences, use mathematical databases |
-| [`rigorous-numerics`](skills/computation/rigorous-numerics/SKILL.md) | Interval and ball arithmetic, validated solvers, the structure of computer-assisted proofs |
-| [`lean-formalization`](skills/computation/lean-formalization/SKILL.md) | Formalize in Lean 4 with mathlib; audit statement fidelity, compilation and axioms |
+| [`math-computer-algebra-systems`](skills/computation/math-computer-algebra-systems/SKILL.md) | Choose and script SageMath, PARI/GP, GAP, Singular, Macaulay2 and others, and classify how far each answer can be trusted |
+| [`math-experimental`](skills/computation/math-experimental/SKILL.md) | Compute to trusted digits, find integer relations, guess recurrences, use mathematical databases |
+| [`math-rigorous-numerics`](skills/computation/math-rigorous-numerics/SKILL.md) | Interval and ball arithmetic, validated solvers, the structure of computer-assisted proofs |
+| [`math-lean-formalization`](skills/computation/math-lean-formalization/SKILL.md) | Formalize in Lean 4 with mathlib; audit statement fidelity, compilation and axioms |
 | [`math-tools`](skills/computation/math-tools/SKILL.md) | Run a quick exact calculation through a JSON SymPy calculator |
-| [`research-paper`](skills/writing/research-paper/SKILL.md) | Write a paper as LaTeX with a built, checked PDF; bibliography; arXiv and journal submission |
+| [`math-research-paper`](skills/writing/math-research-paper/SKILL.md) | Write a paper as LaTeX with a built, checked PDF; bibliography; arXiv and journal submission |
 
 The [learning skills](skills/learning) reconstruct a concept, map dependencies, transfer a method, generalize a theorem, dissect a theorem or plan study around a concrete problem.
 
@@ -134,11 +136,11 @@ pwsh -File ./install.ps1     # PowerShell 7+
 Use the arrow keys to navigate, Space to select, and C to continue. For an unattended install, name the skills and the destination:
 
 ```sh
-./install.sh --skills math-research,number-theory,research-paper --destination ~/.agents/skills
+./install.sh --skills math-research,math-number-theory,math-research-paper --destination ~/.agents/skills
 ```
 
 ```powershell
-./install.ps1 -SkillRefs math-research,number-theory,research-paper -Destination "$HOME/.agents/skills"
+./install.ps1 -SkillRefs math-research,math-number-theory,math-research-paper -Destination "$HOME/.agents/skills"
 ```
 
 The default writes one folder per skill. Use `--format skill` or `--format zip` for archives and `--layout group` to keep the categories; PowerShell accepts `-Format` and `-Layout`. Run `./install.sh --list` to see every name. Reinstalling an identical selection skips it; if an installed copy differs, the installer reports its path before writing anything.
@@ -148,16 +150,16 @@ Four skills ship a helper, bundled by the installer and the exporter:
 | Skill | Helper | Needs |
 |---|---|---|
 | `math-tools` | `script/math_calculator.py` | Python 3 with SymPy |
-| `dependency-map` | `script/check_map.py` | Python standard library |
+| `math-dependency-map` | `script/check_map.py` | Python standard library |
 | `math-proof-siege` | `script/proof_archive.py` | Python standard library |
-| `research-paper` | `script/tex_build.py` | A TeX distribution; on Windows without TeX it builds through WSL |
+| `math-research-paper` | `script/tex_build.py` | A TeX distribution; on Windows without TeX it builds through WSL |
 
 For the [Skills CLI](https://github.com/vercel-labs/skills), install a text-only skill directly or export a standalone copy that includes the helpers:
 
 ```sh
 npx skills add AeonDave/mathskill --skill math-research
-python script/export_skills.py ../mathskill-export research-paper math-tools
-npx skills add ../mathskill-export --skill research-paper
+python script/export_skills.py ../mathskill-export math-research-paper math-tools
+npx skills add ../mathskill-export --skill math-research-paper
 ```
 
 ## Software the skills use

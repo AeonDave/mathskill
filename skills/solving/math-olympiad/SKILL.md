@@ -26,7 +26,7 @@ Find out what earns full marks: an exact value with proof of completeness, every
 
 - Look for the first unjustified step, not the final answer. Answer-correct proofs fail step checks at high rates (`math-research-conduct`, `references/proof-failure-modes.md`).
 - Brute force over small cases to test the answer set and the extremal construction. Exact arithmetic, a SymPy identity, or an exact SOS Gram matrix can certify an algebraic step. A float search is a lead.
-- A Lean-checked solution certifies its formal statement. Compare that statement with the official wording: answer set, domain, ℕ including 0. `lean-formalization` owns the workflow. `nlinarith` with the right squares closes many olympiad inequalities.
+- A Lean-checked solution certifies its formal statement. Compare that statement with the official wording: answer set, domain, ℕ including 0. `math-lean-formalization` owns the workflow. `nlinarith` with the right squares closes many olympiad inequalities.
 - When marking, separate an error in an auxiliary claim from its effect on the final answer. On an unfinished problem, state the exact point reached; do not assign an unofficial score.
 
 ## Load on demand
@@ -35,4 +35,4 @@ Find out what earns full marks: an exact value with proof of completeness, every
 - Load [resources-and-benchmarks.md](references/resources-and-benchmarks.md) to locate a problem in an archive (IMO, shortlists, AoPS, Kalva copy), to get the exact hypotheses of SOS, uvw, pqr, the tangent line trick, LTE, Zsigmondy and the bashing systems with discriminating examples, or to judge an AI-produced or benchmark solution (IMO 2025 and 2026 results, miniF2F statement errors).
 - Load [submission.md](references/submission.md) when the solution must be written up for submission as text, TeX or PDF.
 
-Siblings, optional: `euclidean-geometry` (synthetic, coordinate and automated proofs), `number-theory`, `combinatorics`, `real-analysis` (inequality machinery), `math-proof-solo` (a lemma that outgrows contest scope), `math-research` (an open-ended variant).
+Siblings, optional: `math-euclidean-geometry` (synthetic, coordinate and automated proofs), `math-number-theory`, `math-combinatorics`, `math-real-analysis` (inequality machinery), `math-proof-solo` (a lemma that outgrows contest scope), `math-research` (an open-ended variant).

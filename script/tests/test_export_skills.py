@@ -20,10 +20,10 @@ class SkillExportTests(unittest.TestCase):
     def test_selected_skill_runs_with_its_own_helper(self):
         with tempfile.TemporaryDirectory() as work:
             destination = Path(work) / "export"
-            subprocess.run([sys.executable, SCRIPT, destination, "dependency-map"], check=True,
+            subprocess.run([sys.executable, SCRIPT, destination, "math-dependency-map"], check=True,
                            capture_output=True)
-            self.assertEqual([item.name for item in destination.iterdir()], ["dependency-map"])
-            skill = destination / "dependency-map"
+            self.assertEqual([item.name for item in destination.iterdir()], ["math-dependency-map"])
+            skill = destination / "math-dependency-map"
             self.assertTrue((skill / "LICENSE").is_file())
             self.assertTrue((skill / "references" / "graph-format.md").is_file())
             helper = skill / "script" / "check_map.py"

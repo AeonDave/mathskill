@@ -17,10 +17,10 @@ compatibility: "Python 3 with SymPy. Use the Mathskill checkout or export this s
 |---|---|
 | One identity, factorization, derivative, limit, small exact matrix, a root check in an olympiad or a proof step | This CLI |
 | Assumptions (`positive=True`), real-domain `solveset(f, x, S.Reals)`, inequalities, Groebner bases, loops over many instances | SymPy directly in Python |
-| Number fields, class groups, groups, ideals, large linear algebra, proved primality | `computer-algebra-systems` (PARI/GP, Sage, GAP, Singular, FLINT) |
-| A numerical sign, root or integral that a proof rests on | `rigorous-numerics` (interval/ball arithmetic); `numeric` here is an unvalidated float |
-| Recognizing a constant, guessing a sequence or recurrence, high-precision evidence | `experimental-mathematics` |
-| A step that must be machine-checked | `lean-formalization` |
+| Number fields, class groups, groups, ideals, large linear algebra, proved primality | `math-computer-algebra-systems` (PARI/GP, Sage, GAP, Singular, FLINT) |
+| A numerical sign, root or integral that a proof rests on | `math-rigorous-numerics` (interval/ball arithmetic); `numeric` here is an unvalidated float |
+| Recognizing a constant, guessing a sequence or recurrence, high-precision evidence | `math-experimental` |
+| A step that must be machine-checked | `math-lean-formalization` |
 
 ## Trust flags (each line is a real run)
 
@@ -31,10 +31,10 @@ compatibility: "Python 3 with SymPy. Use the Mathskill checkout or export this s
 - **Domain exclusions are kept for denominators and principal square roots.** `solve "(x**2-1)/(x-1)=2" x` gives `EmptySet`; `solve "sqrt(x)=x-2" x` gives `{4}` (the squared equation's root 1 is rejected); `solve "sqrt(x)=-1" x` gives `EmptySet`. Other branches (log, fractional powers of negatives) follow SymPy's principal values: substitute back.
 - **`solve_system` returns candidates.** For `x*y=1, x/y=1` it returns both solutions with `"required_nonzero": ["y"]`. Substitute each candidate and check the listed nonzero conditions.
 - **Decimal literals become floats.** `simplify "0.1+0.2-3/10"` returns `5.55111512312578e-17`, and `compare "0.1+0.2" "3/10"` returns `false`; `compare "0.1" "1/10"` returns `true`, a float equality only. Write `1/10`, never `0.1`, in an exact claim.
-- **`numeric` is a double.** `evaluate "exp(pi*sqrt(163))" 30` gives `result` `262537412640768743.999999999999` but `numeric` `2.6253741264076874e+17`, which hides the gap from an integer. Read `result`; a near-integer at 30 digits is evidence, not a proof (`rigorous-numerics`, `experimental-mathematics`).
+- **`numeric` is a double.** `evaluate "exp(pi*sqrt(163))" 30` gives `result` `262537412640768743.999999999999` but `numeric` `2.6253741264076874e+17`, which hides the gap from an integer. Read `result`; a near-integer at 30 digits is evidence, not a proof (`math-rigorous-numerics`, `math-experimental`).
 - **`limit` defaults to the right-hand side.** `limit "1/x" x 0` gives `oo`; with direction `+-` it fails with `Two-sided limit not established: left=-oo, right=oo`.
 - **Divergent definite integrals have no single signal.** `integrate "1/x" x -1 1` returns `nan`, not the principal value 0; `integrate "1/x" x 0 1` returns `oo`; `integrate "sin(x)" x 0 oo` returns `AccumBounds(0, 2)`, which is no warning at all. A `nan` also covers a failed evaluation: settle convergence by hand before a finite value enters a proof.
-- **`is_prime` labels probable primes.** `is_prime 170141183460469231731687303715884105727` (2^127 − 1) returns `"status": "probable prime"`; above 2^64 SymPy uses BPSW without a proof (below it, deterministic Miller-Rabin, unless `gmpy2` is installed, which makes 1.14.0 run BPSW above the sieve range instead; [`primetest.py`](https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/ntheory/primetest.py), `if _gmpy is not None`). `is_prime 318665857834031151167461` returns `not prime` (a strong pseudoprime to the first 12 prime bases). For a proof use PARI `isprime` or an ECPP certificate (`number-theory`).
+- **`is_prime` labels probable primes.** `is_prime 170141183460469231731687303715884105727` (2^127 − 1) returns `"status": "probable prime"`; above 2^64 SymPy uses BPSW without a proof (below it, deterministic Miller-Rabin, unless `gmpy2` is installed, which makes 1.14.0 run BPSW above the sieve range instead; [`primetest.py`](https://github.com/sympy/sympy/blob/sympy-1.14.0/sympy/ntheory/primetest.py), `if _gmpy is not None`). `is_prime 318665857834031151167461` returns `not prime` (a strong pseudoprime to the first 12 prime bases). For a proof use PARI `isprime` or an ECPP certificate (`math-number-theory`).
 - **Closed forms are exact when returned.** `sum "1/n**2" n 1 oo` gives `pi**2/6`. A polynomial root with no radical form (`x**5-x-1`) comes back as `CRootOf(..., k)`: an exact isolated root, with `solutions_numeric` only as floats. `x**5-2=0` still returns radicals; symbolic coefficients give a `ConditionSet` with `"count": null`.
 
 ## Calls

@@ -28,11 +28,11 @@ class SkillInstallTests(unittest.TestCase):
         other = self.destination / "other-skill"
         other.mkdir()
         (other / "notes").write_text("keep", encoding="utf-8")
-        args = ("--skills", "dependency-map,math-proof-siege")
+        args = ("--skills", "math-dependency-map,math-proof-siege")
         self.run_install(*args)
         again = self.run_install(*args)
         self.assertIn("already current 2", again.stdout)
-        helper = self.destination / "dependency-map/script/check_map.py"
+        helper = self.destination / "math-dependency-map/script/check_map.py"
         subprocess.run([sys.executable, "-I", helper, "--help"], cwd=self.work, check=True, capture_output=True)
         edited = self.destination / "math-proof-siege/SKILL.md"
         edited.write_text("local changes", encoding="utf-8")
@@ -62,7 +62,7 @@ class SkillInstallTests(unittest.TestCase):
             (self.destination / "learning").symlink_to(elsewhere, target_is_directory=True)
         except OSError as error:
             self.skipTest(f"Directory symlink unavailable: {error}")
-        result = self.run_install("--skills", "dependency-map", "--layout", "group", check=False)
+        result = self.run_install("--skills", "math-dependency-map", "--layout", "group", check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(list(elsewhere.iterdir()), [])
 
@@ -77,10 +77,10 @@ class SkillInstallTests(unittest.TestCase):
         else:
             bash = shutil.which("bash")
         if bash and Path(bash).is_file():
-            launchers.append([str(bash), (ROOT / "install.sh").as_posix(), "--skills", "dependency-map", "--destination"])
+            launchers.append([str(bash), (ROOT / "install.sh").as_posix(), "--skills", "math-dependency-map", "--destination"])
         if shutil.which("pwsh"):
             launchers.append(["pwsh", "-NoProfile", "-File", ROOT / "install.ps1",
-                              "-SkillRefs", "dependency-map", "-Destination"])
+                              "-SkillRefs", "math-dependency-map", "-Destination"])
         if not launchers:
             self.skipTest("No supported shell installed")
         for command in launchers:
@@ -88,4 +88,4 @@ class SkillInstallTests(unittest.TestCase):
                 dest = self.destination / Path(command[0]).stem
                 result = subprocess.run([*command, dest.as_posix()], cwd=self.work, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertTrue((dest / "dependency-map/script/check_map.py").is_file())
+                self.assertTrue((dest / "math-dependency-map/script/check_map.py").is_file())

@@ -12,9 +12,9 @@
 | Asymptotic, f ~ g, f = O(g) | Isolate the main term; bound the error with explicit dependence on every parameter | Annotate each O with what its constant depends on; test uniformity at the parameter edge | (log n)² > n^{1/10} for every n between e^{1.06} and e^{89.99} ≈ 1.2·10³⁹, yet n^{1/10} wins: numerical growth data mislead (code below) |
 | Existence vs construction | Decide which one the statement asks for; for a construction, also give its cost | Ask the proof for its object at the smallest instance | Strategy stealing proves the first player wins Hex on every n×n board but gives no strategy |
 | Uniqueness | Take two solutions and show they are equal; contraction; strict convexity | Prove existence separately; uniqueness of a non-existent object is vacuous | y′ = √\|y\|, y(0) = 0 has the solutions y = 0 and y = t²/4 for t ≥ 0: without the Lipschitz condition, uniqueness fails |
-| Classification, "find all" | A list; a proof that every object is isomorphic to one on the list; a proof that the listed objects are pairwise distinct | Compare with a database for small cases: SmallGroups (`group-theory`), nauty `geng` (`graph-theory`), OEIS counts | There are 5 groups of order 8. A list that misses Q₈ fails the database check at once |
+| Classification, "find all" | A list; a proof that every object is isomorphic to one on the list; a proof that the listed objects are pairwise distinct | Compare with a database for small cases: SmallGroups (`math-group-theory`), nauty `geng` (`math-graph-theory`), OEIS counts | There are 5 groups of order 8. A list that misses Q₈ fails the database check at once |
 
-Before any move, try to refute the statement on small and degenerate instances (`experimental-mathematics` for guessing, `math-research` (`references/finite-search.md`) for exhaustive search with certificates).
+Before any move, try to refute the statement on small and degenerate instances (`math-experimental` for guessing, `math-research` (`references/finite-search.md`) for exhaustive search with certificates).
 
 ## Turn a stuck attempt into a better lemma
 
@@ -49,7 +49,7 @@ assert 89.99 < L2 < 90.0 and exp(L2) > 10**39
 | CAS identity (`simplify(lhs - rhs) == 0`) | Exact zero | The identity where both sides are defined. Generic simplification may drop excluded points (`math-tools` trust flags) | Expand to a polynomial identity; state the excluded set |
 | Z3 on nonlinear real arithmetic | `unsat` for the negation | A decision trusted to Z3's implementation, with no checkable certificate | An exact SOS identity; Lean `nlinarith` |
 | SAT solver on a finite case split | UNSAT with a DRAT proof | Checked by `drat-trim` for that encoding only | Prove that the encoding is faithful and the case split covers everything |
-| Lean 4 + mathlib | A kernel-checked proof | The formal statement, under the printed axioms | Have someone other than the prover write the statement; `lean-formalization` |
+| Lean 4 + mathlib | A kernel-checked proof | The formal statement, under the printed axioms | Have someone other than the prover write the statement; `math-lean-formalization` |
 
 The encoding is part of the claim. In SMT-LIB division by zero is an unspecified total function, so Z3 "refutes" a/b + b/a ≥ 2 with a = b = 0:
 
@@ -85,4 +85,4 @@ Formalize the critical lemma, not the whole proof, when one step carries the ris
 3. **Dependencies**: every external theorem with a locator (paper, theorem number) and the line where its hypotheses are checked. Every computation with its script, version and output, or its certificate and checker.
 4. **Claim status**: one label from the `math-research-conduct` handoff table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, `claimed, unverified`). Give the first unproved implication if the proof is incomplete.
 
-Run the proof-failure-mode tests (`math-research-conduct`, `references/proof-failure-modes.md`) before assigning "proved in text". A proof written up as a document goes through `research-paper` (LaTeX source plus built PDF).
+Run the proof-failure-mode tests (`math-research-conduct`, `references/proof-failure-modes.md`) before assigning "proved in text". A proof written up as a document goes through `math-research-paper` (LaTeX source plus built PDF).

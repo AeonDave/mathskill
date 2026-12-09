@@ -22,13 +22,13 @@ Put the exact statement above the work: domains, quantifier order, conventions, 
 ## Trust flags
 
 - A cited theorem is a dependency until its statement is opened and its hypotheses are checked at the point of use. A citation from memory counts as "claimed, unverified" (`math-research-conduct` source check).
-- `simplify(...) == 0` proves an identity on a generic domain. `False` or an unsimplified result proves nothing. Floats prove nothing (`math-tools`, `rigorous-numerics`).
-- A Z3 `unsat` is a decision trusted to the implementation, with no certificate. The encoding is part of the claim: SMT-LIB division by zero is an arbitrary value. A Lean proof certifies its formal statement under `#print axioms`; check that the statement is the intended one (`lean-formalization`).
+- `simplify(...) == 0` proves an identity on a generic domain. `False` or an unsimplified result proves nothing. Floats prove nothing (`math-tools`, `math-rigorous-numerics`).
+- A Z3 `unsat` is a decision trusted to the implementation, with no certificate. The encoding is part of the claim: SMT-LIB division by zero is an arbitrary value. A Lean proof certifies its formal statement under `#print axioms`; check that the statement is the intended one (`math-lean-formalization`).
 - Agreement of a second model, or a second pass in the same context, is self-review, not verification. For independent review use `math-proof-siege`.
 
 ## Output contract
 
-Deliver: the **statement**; a **proof** in numbered lemmas, each citing only earlier ones; a **dependency list** (external results with locators and where their hypotheses are checked, computations with script, version and output or a certificate); and a **claim status** from the `math-research-conduct` table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, `claimed, unverified`). If the proof stops, give the first unproved implication and the strongest consequence that is established. Write a proof up as a document with `research-paper` (LaTeX and PDF).
+Deliver: the **statement**; a **proof** in numbered lemmas, each citing only earlier ones; a **dependency list** (external results with locators and where their hypotheses are checked, computations with script, version and output or a certificate); and a **claim status** from the `math-research-conduct` table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, `claimed, unverified`). If the proof stops, give the first unproved implication and the strongest consequence that is established. Write a proof up as a document with `math-research-paper` (LaTeX and PDF).
 
 For work across sessions, save the statement, the reusable lemmas with their hypotheses, and the obstruction that killed each route. On return, compare the statement with the saved version before reusing a lemma.
 

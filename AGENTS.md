@@ -51,7 +51,7 @@ Read the closest skill before editing. Add depth there. Create a separate refere
 
 ## Shape a skill
 
-Use the [Agent Skills format](https://agentskills.io/specification). A skill lives at `skills/<group>/<name>/SKILL.md`. Match the YAML name to the folder and describe the triggering task in one or two sentences. Set `license: MIT` and `metadata.author: AeonDave` for project-authored skills. Include the MIT notice with each standalone package.
+Use the [Agent Skills format](https://agentskills.io/specification). A skill lives at `skills/<group>/<name>/SKILL.md`. Name it `math-<field>` as researchers name the field (`math-number-theory`, `math-lattice-cryptanalysis`): the prefix keeps the collection together in a flat skills directory and avoids collisions with other packs. Match the YAML name to the folder and describe the triggering task in one or two sentences. Set `license: MIT` and `metadata.author: AeonDave` for project-authored skills. Include the MIT notice with each standalone package.
 
 - **Entry point.** `SKILL.md` works alone in a single context: the triage by problem shape, the trust flags that most often change a conclusion, and one line per reference stating when to load it. About 6 KB is a ceiling, and a short skill can stay one file.
 - **References.** `references/<topic>.md` serves one task family and can be read without its siblings. About 12 KB is a ceiling. Split by the task that loads the file.

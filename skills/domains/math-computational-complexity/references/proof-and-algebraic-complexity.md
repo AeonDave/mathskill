@@ -1,0 +1,82 @@
+# Proof complexity and certified unsatisfiability
+
+## Proof systems and known lower bounds
+
+A propositional proof system is polynomially bounded iff NP = coNP (Cook–Reckhow), so each lower bound is progress toward NP ≠ coNP and also predicts which solvers must fail.
+
+| System | Known lower bounds | Easy for | Solver connection |
+|---|---|---|---|
+| Tree-like resolution | exponential for PHP, random k-CNF | — | DPLL without learning |
+| Resolution | PHP^{n+1}_n needs exp(Ω(n)) size (Haken, [TCS 39 (1985)](https://doi.org/10.1016/0304-3975(85)90144-6)); Tseitin on expanders, random k-CNF (Chvátal–Szemerédi); size ≥ exp(Ω((w − w₀)²/n)) from width w (Ben-Sasson–Wigderson, [STOC 1999](https://doi.org/10.1145/301250.301392)) | Horn, 2-CNF | CDCL with restarts polynomially simulates resolution, so a resolution lower bound is a CDCL lower bound |
+| Cutting planes | exponential via feasible monotone interpolation: clique–colouring formulas (Pudlák, [JSL 62 (1997)](https://doi.org/10.2307/2275583)); random O(log n)-CNFs need exponential size ([Fleming–Pankratov–Pitassi–Robere, arXiv 1703.02469](https://arxiv.org/abs/1703.02469)); for random 3-CNF see Hrubeš–Pudlák 2017 (not opened here) | PHP (polynomial, Cook–Coullard–Turán) | pseudo-Boolean solvers with cutting-planes reasoning (RoundingSat); VeriPB certificates |
+| Bounded-depth Frege (AC0-Frege) | PHP needs exponential size at each fixed depth (Ajtai; Krajíček–Pudlák–Woods; Pitassi–Beame–Impagliazzo) | — | none in practice |
+| AC0[p]-Frege, TC0-Frege, Frege, Extended Frege | no superpolynomial lower bound known | PHP has poly-size Frege proofs (Buss) | DRAT polynomially simulates extended resolution, so DRAT proofs are not bound by resolution lower bounds; CDCL solvers rarely use that power |
+
+- Width is the working measure: show every resolution refutation has width Ω(n) and subtract the initial width; on n variables this gives exp(Ω(n)) size. Use expansion of the clause–variable graph.
+- Lower bounds for Frege would be a major result; a claimed one should be checked against the natural-proofs-style barriers for interpolation: feasible interpolation fails for Frege-type systems under cryptographic assumptions (Krajíček–Pudlák; Bonet–Pitassi–Raz).
+- Bounded arithmetic is the uniform counterpart: Cook's PV and Buss's S¹₂ translate to Extended Frege, V⁰/I∆₀ statements to AC0-Frege (Paris–Wilkie translation). Unprovability of a Π₁ statement in such a theory gives proof-size lower bounds for the translated tautologies. Standard reference: Krajíček, *Proof Complexity* (CUP 2019). Hand decidability questions to `math-logic`.
+
+## Algebraic and semialgebraic proof systems
+
+| System | Measure | Lower bounds | Note |
+|---|---|---|---|
+| Nullstellensatz | degree of Σ gᵢ fᵢ = 1 | PHP needs high degree; Tseitin mod p ≠ 2 | degree d search is a linear system of size n^{O(d)} |
+| Polynomial calculus (PC) | degree, monomial size | PHP degree Ω(n) (Razborov 1998); random CNF, Tseitin in characteristic ≠ 2 | degree d ⇒ n^{O(d)}-time Gröbner search; small degree implies small size, not conversely (size ≥ exp(Ω((d − d₀)²/n))) |
+| Positivstellensatz / Sum-of-squares | degree | parity/Tseitin and knapsack need linear degree (Grigoriev, [TCS 259 (2001)](https://doi.org/10.1016/S0304-3975(00)00157-2)); random 3-XOR needs degree Ω(n) (Schoenebeck 2008) | a pseudo-expectation of degree d is the certificate of a degree lower bound |
+| Sherali–Adams | rounds | integrality gaps for many CSPs | an LP hierarchy; weaker than SOS |
+
+- Characteristic matters: Tseitin is easy for PC over GF(2) (Gaussian elimination) and hard in other characteristics. State the field.
+- A degree-d SOS refutation yields an n^{O(d)}-time algorithm only when the certificate has polynomial bit size; this is not automatic, so check bit complexity before claiming an algorithm from a degree bound. A degree lower bound rules out SOS algorithms of that degree, never all algorithms (`fine-grained-and-approximation.md`).
+
+## Certifying an UNSAT answer
+
+Solver claims are not proofs. The chain that is accepted (SAT Competition practice):
+
+| Claim | Producer | Format | Checker | Trust |
+|---|---|---|---|---|
+| CNF UNSAT | CaDiCaL, Kissat | DRAT (binary by default in CaDiCaL) | `drat-trim f.cnf p.drat` → `s VERIFIED`, exit 0 | checker unverified C, widely used |
+| CNF UNSAT | `cadical --lrat`, or `drat-trim f.cnf p.drat -L p.lrat` | LRAT (each lemma lists its antecedents) | `cake_lpr f.cnf p.lrat` → `s VERIFIED UNSAT` | CakeML, formally verified ([cake_lpr](https://github.com/tanyongkiam/cake_lpr); doc-verified, not in the lab) |
+| PB UNSAT, optimum, enumeration | RoundingSat, Glasgow subgraph solver, MaxSAT solvers with proof logging | VeriPB `.pbp` over `.opb` | `veripb instance.opb proof.pbp`; formally verified CakePB | [VeriPB](https://gitlab.com/MIAOresearch/software/VeriPB), used in SAT Competition 2026; doc-verified, not in the lab |
+
+Run in the lab (CaDiCaL 3.1.0, drat-trim; 2026-12-09) on PHP^{n+1}_n generated by the script below:
+
+```bash
+cadical -q --no-binary php6.cnf php6.drat     # s UNSATISFIABLE, exit 20
+drat-trim php6.cnf php6.drat -L php6.lrat
+# c parsing input formula with 42 variables and 133 clauses
+# c 905 of 1031 lemmas in core using 15961 resolution steps
+# s VERIFIED                                    (exit 0)
+cadical -q --no-binary php7.cnf php7.drat     # s UNSATISFIABLE, exit 20
+head -n 200 php7.drat > php7t.drat; drat-trim php7.cnf php7t.drat
+# s NOT VERIFIED                                (exit 1)
+cadical --help | grep -E 'lrat|binary'
+#   --binary=bool                use binary proof format [true]
+#   --frat=0..2                  1=frat(lrat), 2=frat(drat) [0]
+#   --lrat=bool                  use LRAT proof format [false]
+```
+
+Solve time for n = 6, 7, 8 holes was 0.04 s, 0.30 s, 3.39 s with proofs of 37 KB, 350 KB, 3.9 MB: Haken's bound in action. Do not wait for CDCL on PHP-like or Tseitin-like encodings at scale; add symmetry breaking or use a cutting-planes or GF(2) reasoning engine, and certify with the matching format.
+
+```python
+import itertools
+def php(n):                            # n+1 pigeons, n holes; variable p(i,j) = i*n + j + 1
+    v = lambda i, j: i * n + j + 1
+    cls = [[v(i, j) for j in range(n)] for i in range(n + 1)]
+    cls += [[-v(i, j), -v(k, j)] for j in range(n) for i, k in itertools.combinations(range(n + 1), 2)]
+    return (n + 1) * n, cls
+def dimacs(nv, cls):
+    return f"p cnf {nv} {len(cls)}\n" + "".join(" ".join(map(str, c)) + " 0\n" for c in cls)
+nv, cls = php(3)
+assert len(cls) == 4 + 3 * 6
+assert not any(all(any((l > 0) == a[abs(l) - 1] for l in c) for c in cls)
+               for a in itertools.product([False, True], repeat=nv))
+assert dimacs(nv, cls).startswith("p cnf 12 22")
+assert dimacs(*php(6)).startswith("p cnf 42 133")     # the header in the lab output above
+for n in (6, 7):                                    # write the instances the lab block solves
+    open(f"php{n}.cnf", "w").write(dimacs(*php(n)))
+```
+
+What a verified proof does not certify:
+- that the CNF encodes your problem. Test the encoder on instances with known answers in both directions and keep it small enough to read; symmetry-breaking clauses added before solving must themselves be justified (DRAT can carry them as RAT/PR steps, or VeriPB as dominance steps), otherwise the certificate covers a different formula.
+- a SAT answer: check the model against the original CNF directly.
+- an optimum: needs a lower-bound proof (VeriPB) plus a solution.
