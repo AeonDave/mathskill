@@ -91,12 +91,38 @@ def export(destination, names, root=ROOT):
     return len(selected)
 
 
+def stage(destination, skill_dirs, root=ROOT):
+    """Copy the i-th skill directory to destination/i/<name>, adding the helper scripts it ships.
+
+    Numbered slots keep two skills with the same folder name apart (allowed in a grouped install)."""
+    destination = Path(destination)
+    if os.path.lexists(destination):
+        raise FileExistsError(f"Destination already exists: {destination}")
+    destination.mkdir(parents=True)
+    skill_dirs = [Path(path) for path in skill_dirs]
+    for index, skill_dir in enumerate(skill_dirs):
+        name = skill_dir.name
+        if not (skill_dir / "SKILL.md").is_file():
+            raise ValueError(f"Not a skill directory: {skill_dir}")
+        output = destination / str(index) / name
+        shutil.copytree(skill_dir, output, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for filename in helper_files(name):
+            (output / "script").mkdir(exist_ok=True)
+            shutil.copy2(root / "script" / filename, output / "script" / filename)
+    return len(skill_dirs)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("name", nargs="*", help="skill names (default: all)")
+    parser.add_argument("name", nargs="*", help="skill names (default: all); skill directories with --stage")
+    parser.add_argument("--stage", action="store_true",
+                        help="copy the given skill directories with their helpers (used by the installers)")
     args = parser.parse_args()
     try:
+        if args.stage:
+            stage(args.destination, args.name)
+            return
         count = export(args.destination, args.name)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Export failed: {error}\n")

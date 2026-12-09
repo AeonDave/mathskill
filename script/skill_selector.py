@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import json
 import os
 import re
+import sys
 import time
 import unicodedata
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable, Iterable
 
 
@@ -468,3 +472,32 @@ def run_selector(root: Node, title: str, terminal_factory: Callable = Terminal) 
             if action == "continue":
                 return model.selected_paths()
             dirty = True
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skills-file", required=True, type=Path, help="JSON catalog produced by the installer")
+    parser.add_argument("--title", default="Mathskill - Choose skills")
+    args = parser.parse_args(argv)
+    try:
+        with args.skills_file.open(encoding="utf-8-sig") as stream:
+            root = build_tree(json.load(stream))
+        paths = run_selector(root, args.title)
+    except KeyboardInterrupt:
+        paths = None
+    except (OSError, ValueError, TerminalError) as error:
+        print("Skill selector: " + str(error), file=sys.stderr)
+        return 2
+    if not paths:
+        print("Selection cancelled.", file=sys.stderr)
+        return 1
+    # Captured output is a UTF-8/LF protocol, including under Windows shells.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    sys.stdout.write("".join(path + "\n" for path in paths))
+    sys.stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

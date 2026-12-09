@@ -49,7 +49,7 @@ Each skill lives in `skills/<group>/<name>/`. Its `SKILL.md` is the entry point 
 | [`understanding`](skills/understanding) | Reading a paper, dissecting a theorem, mapping dependencies, generalizing a result, transferring a method, entering a field |
 | [`writing`](skills/writing) | Turning results into a paper: structure, LaTeX, bibliography, the built PDF and its submission |
 
-`./install.sh --list` prints every skill by group.
+The interactive installer shows every skill by group.
 
 ## Install
 
@@ -62,17 +62,19 @@ cd mathskill
 pwsh -File ./install.ps1     # PowerShell 7+
 ```
 
-Use the arrow keys to navigate, Space to select and C to continue. For an unattended install, name the skills and the destination:
+The installer asks for the skills (arrow keys, Space to select, Enter to open a group, C to continue), the format, the layout and the destination. For an unattended install, pass all four:
 
 ```sh
-./install.sh --skills math-research,math-number-theory,math-research-paper --destination ~/.agents/skills
+./install.sh --skills math-research,math-number-theory,math-research-paper --format folder --layout flat --destination ~/.agents/skills
+./install.sh --all --format folder --layout flat --destination ~/.claude/skills
 ```
 
 ```powershell
-./install.ps1 -SkillRefs math-research,math-number-theory,math-research-paper -Destination "$HOME/.agents/skills"
+./install.ps1 -SkillRefs math-research,math-number-theory,math-research-paper -Format folder -Layout flat -Destination "$HOME/.agents/skills"
+./install.ps1 -All -Format folder -Layout flat -Destination "$HOME/.claude/skills"
 ```
 
-The default writes one folder per skill. Use `--format skill` or `--format zip` for archives and `--layout group` to keep the groups; PowerShell accepts `-Format` and `-Layout`. Reinstalling an identical selection skips it; if an installed copy differs, the installer names its path and writes nothing.
+`folder` copies each skill; `skill` and `zip` write one archive per skill. `flat` puts every skill at the destination root; `group` keeps the group folders. A skill is referenced by its name or by `group/name`. Each selected skill is validated before anything is written, and reinstalling replaces the installed copy of that skill, so local edits inside it are lost; other folders at the destination are left alone.
 
 Some skills ship a helper script from [`script/`](script), such as the LaTeX builder of `math-research-paper` or the proof archive of `math-proof-siege`. The installer and the exporter bundle each helper with its skill; the mapping is `HELPERS` in [`script/export_skills.py`](script/export_skills.py).
 
