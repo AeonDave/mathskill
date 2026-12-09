@@ -1,31 +1,76 @@
 # Working on Mathskill
 
-Mathskill teaches decisions that change the course of a mathematical investigation. Start with a task an agent handles poorly. Identify the wrong inference, wasted computation or missing artifact. Keep an addition if it gives the agent a way to do better on that task.
+Mathskill gives an agent what it lacks at the frontier of a mathematical problem: the decision that changes the course of an investigation, the tool that settles a case, the certificate that makes a result checkable. Every skill is read by a capable agent with a shell and Python that already knows textbook mathematics through a first graduate course. Write what changes what that reader does.
+
+## Decide what earns a place
+
+Start with a task an agent handles poorly. Identify the wrong inference, wasted computation or missing artifact. Keep a sentence if, without it, a strong model working on a research problem would plausibly
+
+- choose the wrong machinery or miss the right one;
+- misstate the hypotheses, scope or strength of a result;
+- trust an output that is heuristic, conditional or probabilistic by default;
+- call a function, flag or file format that a specialized tool lacks;
+- miss a database, table or certificate format, or query it under the wrong convention;
+- walk into a known barrier or repeat a documented dead end;
+- claim a novelty, an optimum or a record that is not one.
+
+Cut definitions, textbook statements, history, motivation and generic caution. The forms that usually pass:
+
+| Form | What it gives the reader |
+|---|---|
+| Decision map | Problem shape → machinery → exact hypotheses → what it yields → where it stops, with a source locator |
+| Trust flag | Whether a tool's default answer is proved, conditional on a named hypothesis, probabilistic or heuristic, and the call that upgrades it |
+| Verified recipe | A minimal run of specialized software with its real output |
+| Certificate | The object that makes a claim independently checkable, and its checker |
+| Resource | A database, table or API with its query method and convention pitfalls |
+| Barrier or frontier | A known obstruction or the current best result, dated and sourced, when it redirects work |
+| Discriminating example | The witness that defeats the plausible shortcut |
 
 ## Find the owner
 
-- `skills/solving/` owns the investigation or proof workflow. `skills/behaviours/` owns persistent research habits such as tracking dependencies, challenging a result and recovering from a failed approach.
-- `skills/domains/` owns a technique's mathematical hypotheses and failure cases. `skills/computation/` owns executable calculations and their input/output contracts. `skills/learning/` owns reconstruction and explanation for a particular reader.
-- Read the closest skill before editing. Add depth there. Create a separate reference when the task can load it independently, and link it from the entry point with the condition that makes it worth reading. Create a skill only when an existing description would miss a distinct recurring task.
+| Group | Owns |
+|---|---|
+| `skills/solving/` | The investigation or proof workflow |
+| `skills/behaviours/` | Persistent research habits: tracking dependencies, challenging a result, checking a source, recovering from a failed approach |
+| `skills/domains/` | A field's machinery: which method fits which problem shape, its hypotheses, failure cases, barriers and resources |
+| `skills/cryptography/` | Attacks, concrete security estimates and security proofs for cryptographic constructions |
+| `skills/computation/` | Executable calculations and their input/output contracts; the workflow of a proof assistant or computer algebra system |
+| `skills/learning/` | Reconstruction and explanation for a particular reader |
 
-## Write for a competent agent
+Read the closest skill before editing. Add depth there. Create a separate reference when the task can load it independently, and link it from the entry point with the condition that makes it worth reading. Create a skill only when an existing description would miss a distinct recurring task. Name a field as its researchers do. Keep each fact in one skill and name the sibling that owns the rest: a domain skill says which computation to run and how far to trust it, the computation skill owns the tool's workflow.
 
-Use the [Agent Skills format](https://agentskills.io/specification). A skill lives at `skills/<group>/<name>/SKILL.md`. Match the YAML name to the folder and describe the triggering task in one sentence. Set `license: MIT` and `metadata.author: AeonDave` for project-authored skills. Include the MIT notice with each standalone package.
+## Shape a skill
 
-Prefer a discriminating example, witness, counterexample or executable check over a survey of facts. Specify domains, quantifiers, exceptional inputs and the exact claim carried by a computation. Make frontiers and records conditional on a primary source and date. Check an external method against the author's paper, formal declaration, official documentation or a real run. Keep source links near the decision they support. Write the procedure in original language and preserve third-party authorship when citing work.
+Use the [Agent Skills format](https://agentskills.io/specification). A skill lives at `skills/<group>/<name>/SKILL.md`. Match the YAML name to the folder and describe the triggering task in one or two sentences. Set `license: MIT` and `metadata.author: AeonDave` for project-authored skills. Include the MIT notice with each standalone package.
 
-Keep shared tooling under `script/` and tests in `script/tests/`. The root `install.sh` and `install.ps1` launch the same Python installer. If a skill needs a helper, map it in the exporter and run the installed copy from outside the checkout. Exercise installer changes on Windows, Linux and macOS, including paths with spaces.
+- **Entry point.** `SKILL.md` works alone in a single context: the triage by problem shape, the trust flags that most often change a conclusion, and one line per reference stating when to load it. About 6 KB is a ceiling, and a short skill can stay one file.
+- **References.** `references/<topic>.md` serves one task family and can be read without its siblings. About 12 KB is a ceiling. Split by the task that loads the file.
+- **Siblings and resources.** Name optional sibling skills in backticks and link local resources relative to the installed skill. Give a text or standard-library path when a heavier dependency is optional.
+- **Executables.** Keep every executable source under the root `script/` directory, including tests in `script/tests/`. If a skill needs a helper, add its mapping to the exporter and test the exported copy.
 
-Keep the entry point usable in a single context. Name optional sibling skills and link local resources relative to the installed skill. Give a text or standard-library path when a heavier dependency is optional. Keep names of individual research projects, machine paths, credentials, private datasets and historical run reports out of the collection.
+Keep names of individual research projects, machine paths, credentials, private datasets and historical run reports out of the collection. Working notes, assessment fixtures and temporary research outputs belong in the ignored `.research/` directory.
+
+## Ground every claim
+
+- **Sources.** Check a theorem's scope, a complexity bound, a tool's behaviour or an API name against the author's paper, formal declaration, official documentation, source code or a real run, opened while writing. Link the source at the decision it supports, with a theorem, section or page locator. Drop a claim that cannot be checked or state its condition in the text.
+- **Dates.** Give a frontier, a record or the status of a standard its year and primary source, and word it so the reader checks again.
+- **Statements.** Specify domains, quantifiers, exceptional inputs and the exact claim carried by a computation. Say which results are conditional and on what.
+- **Examples.** Prefer a discriminating example, witness, counterexample or executable check over a survey of facts. A Python example runs alone in a fresh interpreter with the packages of `script/requirements.txt` and asserts the fact it illustrates. Mark a piece that cannot run alone as `python fragment`. Run an example for another system (PARI/GP, Sage, GAP, Macaulay2, Singular, Lean) in that system and show its real output.
+- **Authorship.** Write the procedure in original language and preserve third-party authorship when citing work.
 
 ## Verify the change
 
 Run the repository checks from its root:
 
 ```sh
-python -m pip install PyYAML sympy
+python -m pip install -r script/requirements.txt
 python script/validate.py
+python script/check_snippets.py
 python -m unittest discover -s script/tests
 ```
 
-For a changed procedure, exercise the decision on a fresh instance, including an outcome that would refute a plausible shortcut. To claim improved agent behavior, define the expected decision first and compare the old and revised instructions on the same inputs and model. Report the observed difference. For a solver or parser, check the original mathematical object or an independent certificate. For a new trigger, try a natural request and a nearby task that belongs elsewhere. Execute changed snippets in the documented environment. State the difference between checks actually run and optional backends verified from documentation. Keep assessment fixtures and temporary research outputs outside published skills.
+`check_snippets.py` executes every Python example. It lists an example skipped for an absent optional package and counts blocks in other languages as not run: neither has been verified by that command.
+
+For a changed procedure, exercise the decision on a fresh instance, including an outcome that would refute a plausible shortcut. For a solver or parser, check the original mathematical object or an independent certificate. For a new trigger, try a natural request and a nearby task that belongs elsewhere. Have a reader that did not write the text, preferably another model family, compare sampled claims with their sources and rerun the examples. State the difference between checks actually run and optional backends verified from documentation.
+
+Commit one skill at a time as `[skill-name] Sentence describing what the agent can now do`.
