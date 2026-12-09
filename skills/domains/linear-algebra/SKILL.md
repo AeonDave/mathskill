@@ -1,6 +1,6 @@
 ---
 name: linear-algebra
-description: "Derive or verify linear-algebra claims with the appropriate field, matrix factorization and numerical or exact certificate."
+description: "Certify ranks, determinants, normal forms and kernels of integer or rational matrices, bound eigenvalues and subspaces under perturbation, judge what a floating-point solve or rank decision proves, and apply random-matrix results."
 license: MIT
 metadata:
   author: AeonDave
@@ -9,12 +9,39 @@ metadata:
 
 # Linear Algebra
 
-## Select the algebra and the certificate
+## Triage by problem shape
 
-- Fix the scalar field and inner product. A rational matrix has the same rank over the rationals and reals. For an integer matrix, reduction modulo a prime may lower its rank. Distinguish coordinates from the linear map and record both bases in a matrix representation. To prove inclusion of images or kernels, exhibit preimages or generators. Verify a basis spans and is independent. Check rank–nullity against the input dimension.
-- Use elimination with field-appropriate pivots for exact rank and determinant. For Ax=b distinguish inconsistency, uniqueness and affine families via the augmented rank and kernel. For a change of basis or diagonalization, check the intertwining identity AP=PΛ and invertibility of P. A repeated eigenvalue can have too few eigenvectors. Use invariant subspaces, Jordan chains where defined, or a Schur form for numerical work.
-- Pick a factorization for the question. Pivoted LU solves repeated square systems; Cholesky needs a Hermitian positive-definite matrix. QR avoids squaring the condition number in least squares; SVD exposes numerical rank, null directions and best low-rank approximations in the usual spectral or Frobenius norm. State the singular-value cutoff and compare the smallest retained value to perturbation scale.
-- For a projection onto U along W, solve x=u+w with u in U and w in W, using the specified direct sum. The projection returns u. Require the residual to be orthogonal to U only for an orthogonal projection. A numerical residual may be small for a poor solution of an ill-conditioned system. Check Ax−b and conditioning separately. PCA on centered data follows from its SVD. Changing scaling changes what variation is retained. For homogeneous graphics coordinates compare points only after accounting for scale and distinguish vectors from translated points.
-- For complex matrices take the conjugate transpose when forming orthogonal complements. The nullspace of A is the orthogonal complement of the range of A*, and the nullspace of A* complements the range of A. A normal complex matrix is unitarily diagonalizable. The real symmetric case has an orthonormal real eigenbasis. Set the field before using either statement.
+| Shape | Machinery and call | What the answer certifies, or the barrier | Load |
+|---|---|---|---|
+| Abelian group, homology, cokernel of an integer matrix | Smith form with multipliers: PARI `matsnf(A,1)`, Sage `A.smith_form()`, SymPy `smith_normal_decomp` | `U*A*V == D`, `det U, det V = ±1` and the divisibility chain prove the invariants | exact |
+| Lattice of integer vectors, membership | HNF: FLINT `fmpz_mat_hnf_transform`, PARI `mathnf(A,1)` (column convention), Sage `hermite_form(transformation=True)` | HNF is unique, so equality of HNFs decides equality of lattices | exact |
+| Integer kernel, integer solutions | Sage `right_kernel_matrix()`, PARI `matkerint`, `matsolvemod` | A Q-basis scaled to integers is not a Z-basis | exact |
+| det, rank, charpoly of a large integer matrix | FLINT multimodular (python-flint `fmpz_mat`), Sage over `ZZ` | Proved by default in FLINT; Sage `proof=False` and LinBox paths are probabilistic | exact |
+| Similarity classes, exact eigenstructure | Sage `rational_form`, `jordan_form(transformation=True)`; PARI `matfrobenius` | Frobenius form is rational; Jordan form needs the splitting field | exact |
+| Eigenvalue or subspace moved by a perturbation | Weyl, interlacing, Davis–Kahan, Bauer–Fike | Hermitian bounds fail for non-normal matrices by orders of magnitude | perturbation |
+| Non-normal transient, resolvent, matrix function | Pseudospectra, Crouzeix-type spectral sets, Fréchet derivative condition | Eigenvalues alone predict nothing about `‖A^k‖` or `‖e^{tA}‖` | perturbation |
+| "The solve/eigensolve is accurate" | Backward error plus condition estimate (`xGECON`), verified enclosure | Small residual means backward stable, not accurate | numerical |
+| Numerical rank, low-rank approximation | SVD gap test; randomized range finder (HMT) | Rank is decided only relative to a stated gap and noise level | numerical |
+| Toeplitz, circulant, Cauchy systems | FFT, Levinson, displacement rank | Levinson (`solve_toeplitz`) is not guaranteed stable: check the backward error | numerical |
+| Spectrum or invertibility of a random model, sum of random matrices | MP, semicircle, Tracy–Widom, matrix Bernstein | Limit laws are asymptotic; matrix Bernstein is non-asymptotic with a dimension factor | random |
 
-Load [worked checks](references/worked-checks.md) when checking rank, a nullspace witness or numerical conditioning.
+Siblings, optional: `numerical-methods` (iterative solvers), `rigorous-numerics` (interval and ball enclosures), `computer-algebra-systems` (very large exact runs, Freivalds checks), `lattice-cryptanalysis` (LLL/BKZ mechanics), `representation-theory`, `optimization` (SDP and PSD certificates at scale).
+
+## Trust flags
+
+- python-flint `fmpz_mat.det()`, `.rank()`, `.charpoly()`, `.minpoly()`, `.snf()`, `.hnf()`: proved (FLINT multimodular code certifies every answer; only the C-level `fmpz_mat_det_modular(...,proved=0)` is probabilistic). `fmpz_mat_hnf_modular(H,A,D)` silently returns garbage when `D` is not a multiple of the lattice determinant: the condition is not checked.
+- python-flint `fmpz_mat.nullspace()`: a Q-basis only; columns need not be primitive. Upgrade: Sage `right_kernel_matrix()` or PARI `matkerint` (Z-basis), then check a unimodular maximal minor.
+- Sage `det()` over `ZZ`: proved by default (`algorithm='flint'`); `proof=False` stops when the CRT value stabilizes. `rank()` default `'modp'`: full rank modulo a random prime is a proof; otherwise it calls LinBox.
+- Rank mod p ≤ rank over Q, strictly less exactly when p divides the last nonzero elementary divisor: a rank drop at one prime proves nothing.
+- PARI `matsnf` lists invariants in decreasing order; Sage, SymPy and FLINT increasing. PARI `mathnf` works on columns (`A*U = H`), Sage and FLINT on rows (`U*A = H`).
+- NumPy/SciPy/LAPACK solves, eigensolvers, SVD: backward stable, heuristic as to forward error. Upgrade: verified enclosure (`rigorous-numerics`) or exact rational computation. `numpy.linalg.matrix_rank` default tolerance `S.max()*max(M,N)*eps` is a noise assumption, not a theorem.
+- LAPACK `xGECON` returns an estimate from a lower bound on `‖A⁻¹‖₁`; it can underestimate the condition number. SciPy's `lapack.dgecon` takes the LU factors from `lu_factor`, not `A`, and raises nothing when given `A`.
+- Randomized SVD bounds hold in exact arithmetic with probability ≥ 1 − 6p^{−p} for Gaussian test matrices; SRFT test matrices fail with probability about 1/k.
+- Frontiers moved in 2026 (Crouzeix proof posted, Hadamard order 668 announced, new ω bound): recheck before citing.
+
+## Load on demand
+
+- Load [exact-and-integer.md](references/exact-and-integer.md) when a normal form, integer kernel, exact determinant, rank over Z/Q/F_p, rational reconstruction or an exact similarity form must be computed or certified.
+- Load [matrix-analysis-and-perturbation.md](references/matrix-analysis-and-perturbation.md) when an eigenvalue, singular value or invariant subspace must be bounded, a PSD or inertia claim checked, or a non-normal or matrix-function problem analysed.
+- Load [numerical-certificates.md](references/numerical-certificates.md) when deciding what a floating-point solve, condition estimate, numerical rank or randomized/structured algorithm actually establishes.
+- Load [random-matrices-and-open-problems.md](references/random-matrices-and-open-problems.md) when using a random-matrix limit law, singularity or smallest-singular-value bound, matrix concentration, or when a claim touches Hadamard, ω, Kadison–Singer or Crouzeix.
