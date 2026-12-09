@@ -8,8 +8,18 @@ Macaulay2 1.26.11 in the lab (2026-12-09), packages BoijSoederberg, SimplicialCo
 - Betti numbers depend on the field. The 6-vertex triangulation of RP² (facets 123 134 145 156 126 235 245 246 346 356):
 
 ```macaulay2
--- over QQ and ZZ/3: depth 3 = dim 3 (CM); betti 1; 10 in degree 3; 15 in degree 4; 6 in degree 5
--- over ZZ/2:       depth 2 (not CM);   the same plus (3,{6},6) => 1 and (4,{6},6) => 1
+needsPackage "Depth"; needsPackage "SimplicialComplexes";
+S = QQ[e_1..e_6];
+D = simplicialComplex {e_1*e_2*e_3, e_1*e_3*e_4, e_1*e_4*e_5, e_1*e_5*e_6, e_1*e_2*e_6,
+     e_2*e_3*e_5, e_2*e_4*e_5, e_2*e_4*e_6, e_3*e_4*e_6, e_3*e_5*e_6};
+fVector D                                     -- {1, 6, 15, 10}
+I = ideal D; (depth(S^1/I), dim(S^1/I))      -- (3, 3): CM over QQ
+betti res I                                   -- 1; 10 in degree 3; 15 in degree 4; 6 in degree 5
+S3 = ZZ/3[e_1..e_6]; I3 = substitute(I, S3);
+(depth(S3^1/I3), betti res I3)               -- depth 3; the same table over ZZ/3
+S2 = ZZ/2[e_1..e_6]; I2 = substitute(I, S2);
+depth(S2^1/I2)                                -- 2: not CM
+betti res I2                                  -- the same plus (3,{6},6) => 1 and (4,{6},6) => 1
 ```
   A QQ computation therefore certifies nothing over ZZ/p; the converse also fails. Passing to an initial ideal can only raise graded Betti numbers (upper semicontinuity), so `betti res monomialIdeal leadTerm I` is an upper bound, not the answer.
 
@@ -32,7 +42,7 @@ decompose betti res (R^1/intersect(ideal(x,y),ideal(z,w)))
 
 - reg M = max{j − i : β_{i,j} ≠ 0} = max{a_i(M) + i}, where a_i(M) is the top nonzero degree of H^i_m(M). Compute with `regularity`; read local cohomology through the Ext groups below when you need which a_i is responsible.
 - Gruson–Lazarsfeld–Peskine: reg I_C ≤ deg C − codim C + 1 for a nondegenerate reduced irreducible curve; the rational quartic attains it (`regularity J` = 3, `degree J` = 4, codim 2).
-- The Eisenbud–Goto conjecture (the same bound for nondegenerate primes in general) is false: McCullough–Peeva ([JAMS 31 (2018) 473–496](https://doi.org/10.1090/jams/891)) prove that the regularity of nondegenerate homogeneous prime ideals is not bounded by any polynomial function of the degree, over any field. Their Rees-like algebra method turns an ideal into a prime with controlled pd, reg, degree and depth; reuse it when building counterexamples. Positive results for smooth or mildly singular varieties keep appearing (e.g. surfaces in [arXiv:2210.07174](https://arxiv.org/abs/2210.07174)): re-check the status for your class.
+- The Eisenbud–Goto conjecture (the same bound for nondegenerate primes in general) is false: McCullough–Peeva ([JAMS 31 (2018) 473–496](https://doi.org/10.1090/jams/891)) prove that the regularity of nondegenerate homogeneous prime ideals is not bounded by any polynomial function of the degree, over any field. Their Rees-like algebra method turns an ideal into a prime with controlled pd, reg, degree and depth; reuse it when building counterexamples. The bound does hold for projective curves, smooth surfaces, smooth threefolds in P⁵, ACM varieties and codimension-2 toric varieties, and it fails for nondegenerate surfaces in P⁴ (Han–Kwak, [arXiv:2210.07174](https://arxiv.org/abs/2210.07174), Trans. AMS 377 (2024) 5561–5581): re-check the status for your class.
 
 ## Local cohomology
 

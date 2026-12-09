@@ -14,7 +14,7 @@ Macaulay2 1.26.11 with TestIdeals and FrobeniusThresholds in the lab (2026-12-09
 | Asymptotic splitting count | F-signature s(R); exists for Noetherian local R of characteristic p | s(R) > 0 iff strongly F-regular | Tucker, [arXiv:1103.4173](https://arxiv.org/abs/1103.4173); Polstra–Tucker [arXiv:1608.02678](https://arxiv.org/abs/1608.02678) |
 
 - Implications (Ma–Polstra): strongly F-regular ⇒ F-rational ⇒ normal and CM; strongly F-regular ⇒ F-pure ⇒ F-injective. For Gorenstein rings, F-rational ⇔ strongly F-regular and F-pure ⇔ F-injective. Weakly F-regular (all ideals tightly closed) ⇒ strongly F-regular is known for Gorenstein and for graded rings and open in general.
-- Reduction mod p links to characteristic 0: fpt(f mod p) ≤ lct(f) with limit lct as p → ∞. The cusp x²+y³ has lct 5/6 and fpt 5/6 exactly when p ≡ 1 mod 6. Whether every log canonical singularity has dense F-pure type is equivalent to the weak ordinarity conjecture ([Mustaţă–Srinivas, arXiv:1012.2818](https://arxiv.org/abs/1012.2818)), open as of that source.
+- Reduction mod p links to characteristic 0: fpt(f mod p) ≤ lct(f) with limit lct as p → ∞. The cusp x²+y³ has lct 5/6, and `fpt` returned 5/6 for p = 13, 19 but (5p−1)/(6p) for p = 17, 23: 5/6 exactly when p ≡ 1 mod 6 (run 2026-12-09). Dense F-pure type implies log canonical (Hara–Watanabe); the converse is "widely open", and the ordinary-varieties conjecture (Conj. 1.1) of Mustaţă–Srinivas ([arXiv:1012.2818](https://arxiv.org/abs/1012.2818)) implies that test ideals of the reductions equal the multiplier ideal on a dense set of primes (Conj. 1.2, Thm 1.3).
 
 ```macaulay2
 needsPackage "TestIdeals";
@@ -77,7 +77,7 @@ Scaling: Fedder and ν(p^e) need the coefficients of f^{p^e−1}, which grow lik
 ## Tight closure
 
 - I* lies in the integral closure of I, and I* = I for every I in a regular ring. Test ideals τ(R) = ⋂ (I* : I) make it computable: `testIdeal`.
-- Tight closure does not commute with localization (Brenner–Monsky, [arXiv:0710.2913](https://arxiv.org/abs/0710.2913), Invent. Math. 2010): a proof that localizes a tight closure statement needs a separate argument for the ring at hand. Likewise prove weak F-regularity claims with `isFRegular` (strong), not by localizing.
+- Tight closure does not commute with localization (Brenner–Monsky, [arXiv:0710.2913](https://arxiv.org/abs/0710.2913), Ann. of Math. 171 (2010) 571–588): a proof that localizes a tight closure statement needs a separate argument for the ring at hand. Likewise prove weak F-regularity claims with `isFRegular` (strong), not by localizing.
 
 ## Big Cohen–Macaulay algebras and the homological conjectures
 
@@ -92,6 +92,7 @@ Scaling: Fedder and ν(p^e) need the coefficients of f^{p^e−1}, which grow lik
 | Lech: e(R) ≤ e(S) for flat local R → S | Known for dim R ≤ 2; dim 3 in equal characteristic (Ma, [arXiv:1609.00095](https://arxiv.org/abs/1609.00095)); "wide open when dim R > 3, even in equal characteristic" (Ma 2020, [arXiv:2005.02338](https://arxiv.org/abs/2005.02338)) |
 | Small CM modules; Serre's positivity of intersection multiplicities (ramified mixed characteristic) | Open as of André's 2018 survey |
 
+- Pending claims, not checked: the `openai/math` release of 2026-09-23 ([preprints](https://github.com/openai/math/tree/main/preprints)) carries manuscripts titled *Positivity of Serre's Intersection Multiplicity*, *Lech's multiplicity conjecture* and *A Complete Local Domain without a Small Cohen–Macaulay Module*; the last would refute the domain form of the small CM module conjecture. They are release preprints, not journal publications as of 2026-12-09, and their contents were not verified for this skill: the table is the status as of its sources, and these three must be read before calling any of those problems open.
 - Multiplicity conjecture of Herzog–Huneke–Srinivasan: proved for CM modules by Eisenbud–Schreyer ([arXiv:0712.1843](https://arxiv.org/abs/0712.1843)) and, for the upper bound without CM, by Boij–Söderberg ([arXiv:0803.1645](https://arxiv.org/abs/0803.1645)); use it from [resolutions-and-local-cohomology.md](resolutions-and-local-cohomology.md).
 - Stillman's problem: for n forms of degree ≤ d in a polynomial ring in N variables, the projective dimension of the ideal is bounded independently of N. Proved by Ananyan–Hochster ([arXiv:1610.09268](https://arxiv.org/abs/1610.09268), from 2016; JAMS 2020) through small subalgebras, over an algebraically closed field of any characteristic; two further proofs by Erman–Sam–Snowden ([arXiv:1801.09852](https://arxiv.org/abs/1801.09852)). The bound is not explicit in general: do not quote a numerical Stillman bound without a paper that computes it for your (n, d).
 - When a mixed-characteristic statement is needed, look first for a perfectoid proof (André, Bhatt, Heitmann–Ma) before attempting reduction to characteristic p, which does not apply there.
