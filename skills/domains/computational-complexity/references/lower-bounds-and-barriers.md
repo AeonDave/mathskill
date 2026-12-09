@@ -42,7 +42,7 @@ How to check a claimed lower bound quickly:
 |---|---|---|
 | Matrix multiplication exponent ω | ω < 2.371177 (2026-08) | Dupont et al., [arXiv:2608.16884](https://arxiv.org/abs/2608.16884) (optimization of the combination-loss laser method, with AlphaEvolve); also stated in [Alman–Duan–Vassilevska Williams–Xu–Xu–Zhou arXiv:2404.16349 v3](https://arxiv.org/abs/2404.16349) (2026-08-19) |
 | previous ω bounds | 2.371339 (ADVWXXZ, SODA 2025); 2.371552 (Vassilevska Williams–Xu–Xu–Zhou, SODA 2024, [arXiv:2307.07970](https://arxiv.org/abs/2307.07970)) | same |
-| Laser-method limit | analysing powers of the Coppersmith–Winograd tensor cannot give ω < 2.3725; wide variants not below 2.3078 | Ambainis–Filmus–Le Gall 2014, cited in `math-research` |
+| Laser-method limit | analysing tensor powers of the Coppersmith–Winograd identity cannot give ω < 2.3725; a wide class of variants not below 2.3078 | Ambainis–Filmus–Le Gall, [STOC 2015](https://arxiv.org/abs/1411.5414) (arXiv 2014) |
 | Time vs space | TIME[t] ⊆ SPACE[O(√(t log t))] (2025) | Williams, [arXiv:2502.17779](https://arxiv.org/abs/2502.17779) |
 | Tree evaluation | in O(log n · log log n) space (Cook–Mertz, STOC 2024); a 2026 claim of poly-time almost-log-space was withdrawn for an error ([arXiv:2604.02606](https://arxiv.org/abs/2604.02606)) | as cited |
 

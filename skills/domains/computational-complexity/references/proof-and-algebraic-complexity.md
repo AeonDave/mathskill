@@ -8,7 +8,7 @@ A propositional proof system is polynomially bounded iff NP = coNP (Cook–Reckh
 |---|---|---|---|
 | Tree-like resolution | exponential for PHP, random k-CNF | — | DPLL without learning |
 | Resolution | PHP^{n+1}_n needs exp(Ω(n)) size (Haken, [TCS 39 (1985)](https://doi.org/10.1016/0304-3975(85)90144-6)); Tseitin on expanders, random k-CNF (Chvátal–Szemerédi); size ≥ exp(Ω((w − w₀)²/n)) from width w (Ben-Sasson–Wigderson, [STOC 1999](https://doi.org/10.1145/301250.301392)) | Horn, 2-CNF | CDCL with restarts polynomially simulates resolution, so a resolution lower bound is a CDCL lower bound |
-| Cutting planes | exponential via feasible monotone interpolation: clique–colouring formulas (Pudlák, [JSL 62 (1997)](https://doi.org/10.2307/2275583)); later random CNF lower bounds | PHP (polynomial, Cook–Coullard–Turán) | pseudo-Boolean solvers with cutting-planes reasoning (RoundingSat); VeriPB certificates |
+| Cutting planes | exponential via feasible monotone interpolation: clique–colouring formulas (Pudlák, [JSL 62 (1997)](https://doi.org/10.2307/2275583)); random O(log n)-CNFs need exponential size ([Fleming–Pankratov–Pitassi–Robere, arXiv 1703.02469](https://arxiv.org/abs/1703.02469)); for random 3-CNF see Hrubeš–Pudlák 2017 (not opened here) | PHP (polynomial, Cook–Coullard–Turán) | pseudo-Boolean solvers with cutting-planes reasoning (RoundingSat); VeriPB certificates |
 | Bounded-depth Frege (AC0-Frege) | PHP needs exponential size at each fixed depth (Ajtai; Krajíček–Pudlák–Woods; Pitassi–Beame–Impagliazzo) | — | none in practice |
 | AC0[p]-Frege, TC0-Frege, Frege, Extended Frege | no superpolynomial lower bound known | PHP has poly-size Frege proofs (Buss) | DRAT polynomially simulates extended resolution, so DRAT proofs are not bound by resolution lower bounds; CDCL solvers rarely use that power |
 
@@ -46,6 +46,7 @@ drat-trim php6.cnf php6.drat -L php6.lrat
 # c parsing input formula with 42 variables and 133 clauses
 # c 905 of 1031 lemmas in core using 15961 resolution steps
 # s VERIFIED                                    (exit 0)
+cadical -q --no-binary php7.cnf php7.drat     # s UNSATISFIABLE, exit 20
 head -n 200 php7.drat > php7t.drat; drat-trim php7.cnf php7t.drat
 # s NOT VERIFIED                                (exit 1)
 cadical --help | grep -E 'lrat|binary'
@@ -63,12 +64,16 @@ def php(n):                            # n+1 pigeons, n holes; variable p(i,j) =
     cls = [[v(i, j) for j in range(n)] for i in range(n + 1)]
     cls += [[-v(i, j), -v(k, j)] for j in range(n) for i, k in itertools.combinations(range(n + 1), 2)]
     return (n + 1) * n, cls
+def dimacs(nv, cls):
+    return f"p cnf {nv} {len(cls)}\n" + "".join(" ".join(map(str, c)) + " 0\n" for c in cls)
 nv, cls = php(3)
 assert len(cls) == 4 + 3 * 6
 assert not any(all(any((l > 0) == a[abs(l) - 1] for l in c) for c in cls)
                for a in itertools.product([False, True], repeat=nv))
-dimacs = f"p cnf {nv} {len(cls)}\n" + "".join(" ".join(map(str, c)) + " 0\n" for c in cls)
-assert dimacs.startswith("p cnf 12 22")
+assert dimacs(nv, cls).startswith("p cnf 12 22")
+assert dimacs(*php(6)).startswith("p cnf 42 133")     # the header in the lab output above
+for n in (6, 7):                                    # write the instances the lab block solves
+    open(f"php{n}.cnf", "w").write(dimacs(*php(n)))
 ```
 
 What a verified proof does not certify:
