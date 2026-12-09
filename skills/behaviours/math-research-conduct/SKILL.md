@@ -14,6 +14,7 @@ Start with the claim that the next decision depends on. Spend the first check wh
 
 - Follow a handoff's strongest claim back to the argument, witness, or run that earned it. Check the original question against the one actually answered. A changed definition, parameter, or feasibility constraint can invalidate a result even when the recorded computation replays.
 - Trace apparently independent confirmations to their inputs. Reviewers repeating one citation and programs sharing one encoder can reproduce the same error. Give a fresh checker the statement and candidate object or argument. Ask for the first unsupported implication or an exact witness that violates it. Evaluate the objection yourself. [Research on self-correction without external feedback](https://arxiv.org/abs/2310.01798)
+- If a checker is the only support for a disputed constraint, try a valid object and a near miss that breaks that constraint alone. Derive their expected verdicts from the definition. For a Latin square, copying one row over another keeps every row a permutation but repeats symbols in the columns. If both objects pass, reopen the claims that rely on the column check.
 - When an objection holds, correct the specific claim and revisit conclusions that depend on it. Preserve useful artifacts that still pass an independent check. Distinguish the origin of a claim from its current status: a colleague's suggestion may become a proved lemma, and a published theorem may still be inapplicable here.
 
 ## Choose the next move
