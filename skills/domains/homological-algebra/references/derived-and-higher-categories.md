@@ -35,7 +35,7 @@ assert len(ker2) // len(im2) == 2              # after (x) Z/2 every H is Z/2: n
 ```
 
 - Products not exact in Ab(X) ([Stacks 0AMH](https://stacks.math.columbia.edu/tag/0AMH)) is why R lim, R Hom and Rf_* on unbounded complexes of sheaves need K-injectives; Spaltenstein built them for sheaves on a ringed space.
-- Finite cohomological dimension of F is the hypothesis under which unbounded derived functors reduce to bounded ones ([Stacks 07K5](https://stacks.math.columbia.edu/tag/07K5) for the precise statement); without it, a truncation argument needs separate justification.
+- Finite cohomological dimension of F (RⁿF = 0 for some n) is the hypothesis under which unbounded derived functors reduce to bounded ones: then Hⁱ(RF(E)) ≅ Hⁱ(RF(τ≥ b−n+1 E)) for i ≥ b ([Stacks 07K7](https://stacks.math.columbia.edu/tag/07K7); [07K5](https://stacks.math.columbia.edu/tag/07K5) is the section); without it, a truncation argument needs separate justification.
 
 ## What a derived equivalence preserves
 
@@ -57,12 +57,12 @@ I = ideal(x^2 - y, x*y - 1);                -- inhomogeneous, 3 points (complete
 betti res I                                 -- 1, 3, 2: NOT minimal
 ```
 
-- M = R/(x) ∩ (y, z): Ext¹ and Ext² are nonzero and ann Ext² = (y, z) picks out the codimension-2 component (the Eisenbud–Huneke–Vasconcelos approach to equidimensional decomposition). pdim M = 2 here.
+- M = R/(x) ∩ (y, z): Ext¹ and Ext² are nonzero and ann Ext² = (y, z) picks out the codimension-2 component (the Eisenbud–Huneke–Vasconcelos approach to equidimensional decomposition: *Direct methods for primary decomposition*, Invent. Math. 110 (1992) 207–235). pdim M = 2 here.
 - `Ext^i(M, N)` and `Tor_i` are computed from a free resolution of the first argument; read numbers only after `prune`, and use `degree`/`hilbertPolynomial` for finite-length modules. Results over QQ say nothing about ZZ/p or ZZ.
 
 ## Local cohomology and duality
 
-- Local duality ([Stacks 0A84](https://stacks.math.columbia.edu/tag/0A84)): (A, m, κ) Noetherian local with normalized dualizing complex ω•, E the injective hull of κ: RHom(K, ω•)^∧ ≅ RHom(RΓ_m(K), E) for K ∈ D(A). Hypotheses: Noetherian, a dualizing complex exists (e.g. A a quotient of a regular or Gorenstein local ring), and completion on the left. Graded form for R = k[x_1,…,x_n]: H^i_m(M) is the graded k-dual of Ext^{n−i}_R(M, R(−n)) for finitely generated graded M. Check in M2: `Ext^3(k, R^{-3})` has degree 1 concentrated in degree 0 (`(1,{{0}})`), matching H⁰_m(k) = k.
+- Local duality ([Stacks 0A84](https://stacks.math.columbia.edu/tag/0A84)): (A, m, κ) Noetherian local with normalized dualizing complex ω•, E the injective hull of κ: RHom(K, ω•)^∧ ≅ RHom(RΓ_m(K), E) for K ∈ D(A). Hypotheses: Noetherian, a dualizing complex exists (e.g. A a quotient of a regular or Gorenstein local ring), and completion on the left. Graded form for R = k[x_1,…,x_n]: H^i_m(M) is the graded k-dual of Ext^{n−i}_R(M, R(−n)) for finitely generated graded M. Check in M2: `(degree Ext^3(k, R^{-3}), degrees Ext^3(k, R^{-3}))` returns `(1, {{0}})`, degree 1 concentrated in degree 0, matching H⁰_m(k) = k.
 - Local cohomology with respect to non-maximal I: Macaulay2 `Dmodules`, `localCohom(i, I, M)` over a Weyl algebra:
 
 ```macaulay2
