@@ -7,7 +7,7 @@
 | Reduce to truthful direct mechanisms | Revelation principle | Any mechanism's equilibrium outcome (dominant-strategy or Bayes–Nash) is implemented truthfully by a direct mechanism | Says nothing about other equilibria of the direct mechanism, communication or computation; use it to characterise, not to build |
 | Maximise welfare, quasi-linear utilities | VCG (Clarke pivot payments) | Dominant-strategy truthful, efficient, IR with Clarke pivot and nonnegative values | Needs the exact welfare optimum; low or zero revenue; collusion and shill bids; no budget balance |
 | Maximise revenue, one item | [Myerson 1981, MOR 6:58–73](https://doi.org/10.1287/moor.6.1.58) | Independent private values, risk neutral, BIC + interim IR | Correlated values, risk aversion, budgets, multi-item |
-| Bilateral trade | [Myerson–Satterthwaite 1983, JET 29](https://doi.org/10.1016/0022-0531(83)90048-0) | Independent values with overlapping supports | No mechanism is BIC, interim IR, ex post efficient and budget balanced |
+| Bilateral trade | [Myerson–Satterthwaite 1983, JET 29, Cor. 1 p. 273](https://doi.org/10.1016/0022-0531(83)90048-0) | Independent values, each with positive density on an interval, and the two interval interiors overlap | No mechanism is BIC, interim IR, ex post efficient and budget balanced (no outside subsidy). Atomic types escape: their counterexample puts all mass at the endpoints and "sell at price 2 if both are willing" is IC, IR and ex post efficient |
 | Truthful when optimum is NP-hard | Maximal-in-range, monotone allocation rules | [Nisan–Ronen 2001, GEB 35](https://doi.org/10.1006/game.1999.0790) | Plugging an approximation algorithm into VCG payments breaks truthfulness |
 
 VCG revenue witness: items A, B; bidder 1 bids 2 for {A,B} only; bidders 2 and 3 bid 2 for A and for B. VCG gives A to 2 and B to 3 and charges each 2 − 2 = 0: revenue 0 against a standing bid of 2, and revenue is non-monotone in the set of bidders.
@@ -43,7 +43,7 @@ The last line is one instance of Bulow–Klemperer (i.i.d. regular: second price
 | Gibbard–Satterthwaite ([Gibbard 1973](https://doi.org/10.2307/1914083), [Satterthwaite 1975](https://doi.org/10.1016/0022-0531(75)90050-2)) | deterministic, single-valued rule; every strict-order profile allowed; ≥ 3 outcomes in the range; strategy-proof | dictatorial (Gibbard: "every straightforward game form with at least three possible outcomes is dictatorial") | two outcomes (majority); single-peaked (median rule); quasi-linear domain with money (VCG); randomisation |
 | [Gibbard 1977, Econometrica 45](https://doi.org/10.2307/1911681) | randomised rules, strategy-proof in expected utility | probability mixtures of unilateral and duple rules | — |
 
-A range of exactly 2 outcomes, an onto requirement dropped, or ties allowed in outputs are the usual reasons a claimed counterexample to Gibbard–Satterthwaite is not one.
+A range of exactly 2 outcomes (a rule that is not onto, so three alternatives in the domain is not enough), or ties allowed in the output (the rule is not single-valued), are the usual reasons a claimed counterexample to Gibbard–Satterthwaite is not one.
 
 ## Price of anarchy
 

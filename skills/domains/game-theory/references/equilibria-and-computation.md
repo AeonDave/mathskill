@@ -110,7 +110,7 @@ assert W == F(21, 2) and W > F(28, 3)              # Nash welfares are 9, 9 and 
 | Hedge / multiplicative weights, external regret | O(√(T log k)) regret per player | time-average joint play is an ε-CCE, ε = regret/T; in two-player zero-sum, average strategies → minimax |
 | Regret matching / internal (swap) regret | [Hart–Mas-Colell, Econometrica 68 (2000)](https://doi.org/10.1111/1468-0262.00153): empirical distribution → CE set a.s. | the CE set, not a point, not Nash |
 | Optimistic Hedge, all players | poly(log T) regret in general-sum games | CCE at rate Õ(1/T) ([Daskalakis–Fishelson–Golowich, arXiv 2108.06924](https://arxiv.org/abs/2108.06924)) |
-| Fictitious play | converges in zero-sum and some classes; cycles in Shapley's game | do not use as a Nash solver for general games |
+| Fictitious play | converges in zero-sum and some classes; cycles in Shapley's game from his pure first round (random mixed starts converge in about 1/3 of runs, [Ganzfried, arXiv 2209.02154](https://arxiv.org/abs/2209.02154)) | do not use as a Nash solver for general games |
 
 Last iterates need not converge: simultaneous Hedge in matching pennies (η = 0.1, start (0.6, 0.4)) drifts to the boundary; a local run had x = (0.0002, 0.9998) after 2000 steps. Report averages, and state which equilibrium concept the average approximates.
 
@@ -118,7 +118,7 @@ Last iterates need not converge: simultaneous Hedge in matching pennies (η = 0.
 
 | Tool | Call | Verified | Trust |
 |---|---|---|---|
-| Gambit 17 (`pygambit`) | `pygambit.nash.lcp_solve(game, rational=True, stop_after=None, max_depth=None)`; `enummixed_solve(game, rational=True, lrsnash_path=None, components=False)`; also `lp_solve` (two-player constant-sum), `enumpoly_solve`, `simpdiv_solve`, `logit_solve`, `gnm_solve`, `ipa_solve`, `liap_solve` | doc-verified ([API, 17.0.0-beta.5](https://gambitproject.readthedocs.io/en/latest/pygambit.api.html)); not installed in the lab | rational modes exact; `max_depth`/`stop_after` truncate; since 17.0.0 the `gambit-*` CLIs are Python, installed by `pip install pygambit` |
+| Gambit 17 (`pygambit`) | `pygambit.nash.lcp_solve(game, rational=True, stop_after=None, max_depth=None)`; `enummixed_solve(game, rational=True, lrsnash_path=None, components=False)`; also `lp_solve` (two-player constant-sum), `enumpoly_solve`, `simpdiv_solve`, `logit_solve`, `gnm_solve`, `ipa_solve`, `liap_solve` | doc-verified ([API, 17.0.0-beta.5](https://gambitproject.readthedocs.io/en/latest/pygambit.api.html)); not installed in the lab | rational modes exact (`rational` defaults to `True` in 17.0.0-beta.5; pass it explicitly); `max_depth`/`stop_after` truncate; since 17.0.0 the `gambit-*` CLIs are Python, installed by `pip install pygambit` |
 | nashpy 0.0.43 | `nash.Game(A, B).support_enumeration()`, `.vertex_enumeration()`, `.lemke_howson(initial_dropped_label=0)`, `.regret_minimization`, `.replicator_dynamics`, `.fictitious_play` | run (wheel on `sys.path`, Python 3.14) | floats; `tol=10**-16`; degenerate game: warning only |
 | Sage 10.10 `NormalFormGame` | `g.obtain_nash(algorithm='enumeration')`, `g.obtain_nash(algorithm='lp', solver='PPL')`, `g.is_degenerate()` | run in the lab | `enumeration`, `lp`+PPL exact rationals; default on zero-sum printed floats; `'lrs'`, `'LCP'` raise without lrsnash/Gambit |
 

@@ -22,7 +22,7 @@ Route: question -> solution concept -> existence theorem (exact hypotheses) -> a
 | Correlated / coarse correlated equilibrium | LP over joint distributions; no-regret dynamics | Polynomial for explicit games; optimal CE NP-hard for many succinct classes | equilibria |
 | Learning in games | Hedge, regret matching, optimistic Hedge | Empirical play converges to CCE / CE sets, not to Nash; last iterate may cycle | equilibria |
 | Design: truthful allocation | Revelation principle, VCG, Myerson | VCG needs exact welfare maximisation; Myerson needs independent private values | mechanism |
-| Voting, social choice | Arrow, Gibbard–Satterthwaite | ≥3 alternatives in range, unrestricted domain; escape via restricted domain or randomisation | mechanism |
+| Voting, social choice | Arrow, Gibbard–Satterthwaite | ≥3 alternatives in range, unrestricted domain; escape via restricted domain; randomisation does not escape (Gibbard 1977) | mechanism |
 | Efficiency loss | Price of anarchy, smoothness | (λ,μ)-smooth bounds extend to CCE and no-regret play | mechanism |
 | Fair division, matching | Cake cutting, EFX, Gale–Shapley, Irving | EFX for goods open at n ≥ 4 (as of 2026); stable roommates can be empty | mechanism |
 | Impartial / partisan combinatorial game | Sprague–Grundy, CGT values, CGSuite | Generalised games PSPACE- or EXPTIME-complete | combinatorial |
@@ -32,7 +32,7 @@ Siblings, optional: `optimization` (LP/convex solvers and duality), `computation
 
 ## Trust flags
 
-- **Floating equilibria are ε-equilibria, not equilibria.** nashpy returns NumPy floats; `pygambit` with `rational=False`, `simpdiv_solve`, `logit_solve`, `gnm_solve`, `liap_solve` return approximations. Report the measured ε = max over players of (best pure deviation payoff − equilibrium payoff), or re-solve the indifference system on the support in exact rationals and check every pure deviation (recipe in [equilibria-and-computation.md](references/equilibria-and-computation.md)).
+- **Floating equilibria are ε-equilibria, not equilibria.** nashpy returns NumPy floats; `pygambit` with `rational=False`, `simpdiv_solve`, `logit_solve`, `enumpoly_solve`, `gnm_solve`, `ipa_solve`, `liap_solve` return approximations. Report the measured ε = max over players of (best pure deviation payoff − equilibrium payoff), or re-solve the indifference system on the support in exact rationals and check every pure deviation (recipe in [equilibria-and-computation.md](references/equilibria-and-computation.md)).
 - **Support enumeration is exhaustive only for non-degenerate games.** On a degenerate game it returns finitely many vertices of an infinite set. nashpy 0.0.43 only warns ("An even number of (2) equilibria was returned. This indicates that the game is degenerate"); Sage `g.is_degenerate()` tests it. Odd count of equilibria is guaranteed only for non-degenerate games.
 - **Lemke–Howson finds one equilibrium per dropped label**, not all; `lcp_solve` with `stop_after`/`max_depth` may miss accessible ones by design.
 - **Sage `obtain_nash()` default on a zero-sum game returned floats** in Sage 10.10 (lab run); pass `algorithm='lp', solver='PPL'` or `algorithm='enumeration'` for exact output. `algorithm='lrs'` and `'LCP'` need lrsnash and Gambit, absent in the lab.

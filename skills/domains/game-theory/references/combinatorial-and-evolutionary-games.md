@@ -10,7 +10,7 @@
 | Generalised board game on an n×n board | Hardness table below: PSPACE for polynomially bounded length, EXPTIME for unbounded | Hardness of the generalisation says nothing about the fixed 8×8 game |
 | "Is game X solved?" | Solved-game table; distinguish ultra-weak, weak, strong | Records move: re-check the primary source |
 
-Kayles (remove one pin or two adjacent pins) has Grundy sequence periodic with period 12 from n = 71; the last exception is n = 70. For an octal game whose moves remove at most t tokens, if G(n + p) = G(n) for all n with n₀ ≤ n < 2n₀ + p + t, then G is periodic from n₀ on (Guy–Smith periodicity theorem; Winning Ways ch. 4), so a finite computation is a proof:
+Kayles (remove one pin or two adjacent pins) has Grundy sequence periodic with period 12 from n = 71 (last exception n = 70). For an octal game whose moves remove at most t tokens, if G(n + p) = G(n) for all n with n₀ ≤ n < 2n₀ + p + t, then G is periodic from n₀ on (Guy–Smith periodicity theorem, [Proc. Cambridge Philos. Soc. 52, p. 516](https://arxiv.org/abs/math/0501315), quoted in Plambeck §9; Winning Ways ch. 4), so a finite computation is a proof:
 
 ```python
 def mex(s):
@@ -25,8 +25,8 @@ def kayles(N):
     return g
 
 n0, p, t = 71, 12, 2
-g = kayles(2 * n0 + p + t)
-assert all(g[n + p] == g[n] for n in range(n0, 2 * n0 + t))          # covers the Guy-Smith range
+g = kayles(2 * n0 + 2 * p + t)              # the last pair compared is (2n0+p+t-1, 2n0+2p+t-1)
+assert all(g[n + p] == g[n] for n in range(n0, 2 * n0 + p + t))      # the full Guy–Smith range [n0, 2n0+p+t)
 assert g[70] != g[82]                                                 # 70 is the last exception
 assert g[71:83] == [7, 4, 1, 2, 8, 1, 4, 7, 2, 1, 8, 2]
 # winning move in a sum: rows of 3, 5 and 9 pins; XOR of nimbers must become 0
