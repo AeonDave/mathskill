@@ -14,7 +14,7 @@ metadata:
 |---|---|---|---|
 | Curvature of an explicit metric | SageManifolds `g.ricci()`, `g.ricci_scalar()`, `g.riemann()`; SymPy `metric_to_Ricci_components` | Exact identity once `simplify` returns 0; fix the sign convention first | tools |
 | Topology from a curvature bound | Myers, Synge, Bishop–Gromov, Cheeger–Gromoll, Toponogov, sphere theorems | Each needs completeness and the exact bound (sectional vs Ricci, strict vs weak) | curvature |
-| Can M carry positive scalar curvature | Lichnerowicz/α-invariant (spin), Schoen–Yau minimal hypersurfaces, Chodosh–Li soap bubbles, Gromov–Lawson surgery | Spin simply connected n ≥ 5 decided by α(M); non-spin and non-simply connected cases are open in general | curvature |
+| Can M carry positive scalar curvature | Lichnerowicz/α-invariant (spin), Schoen–Yau minimal hypersurfaces, Chodosh–Li soap bubbles, Gromov–Lawson surgery | Simply connected n ≥ 5 decided (non-spin: always PSC; spin: iff α(M) = 0); non-simply connected cases open in general | curvature |
 | Positive sectional curvature examples or obstructions | Hopf conjectures, symmetry-rank results | Few examples known; obstructions beyond Synge/Myers/Bonnet are mostly conditional on symmetry | curvature |
 | Deform a metric to a canonical one | Ricci flow (Hamilton, Perelman), Brendle–Schoen | 3D topology via surgery; 1/4-pinched → space form | flows |
 | Singularities or genericity of mean curvature flow | Huisken monotonicity, Colding–Minicozzi entropy, Bamler–Kleiner multiplicity one | Generic closed surfaces in R³: only spheres and cylinders (2023) | flows |

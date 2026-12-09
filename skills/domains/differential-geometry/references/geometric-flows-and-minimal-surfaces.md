@@ -20,7 +20,7 @@
 | Infinitely many (Yau 1982) | Every closed M with 3 ≤ dim M ≤ 7 | [Song, arXiv:1806.08816](https://arxiv.org/abs/1806.08816), 2018 |
 | Density | For C^∞-generic metrics, 3 ≤ dim M ≤ 7, the union of closed embedded minimal hypersurfaces is dense | [Irie–Marques–Neves, arXiv:1710.10752](https://arxiv.org/abs/1710.10752), 2017 |
 | Multiplicity of min-max | Bumpy metrics, 3 ≤ dim M ≤ 7: min-max hypersurfaces for the volume spectrum are two-sided with multiplicity one | [Zhou, arXiv:1901.01173](https://arxiv.org/abs/1901.01173), 2019 |
-| Bumpiness needed | Non-bumpy metrics on S^{n+1}, 2 ≤ n ≤ 6, force a multiplicity-two min-max sphere | [arXiv:2201.06154](https://arxiv.org/abs/2201.06154), 2022 |
+| Bumpiness needed | There are non-bumpy metrics on S^{n+1}, 2 ≤ n ≤ 6, for which the two-parameter min-max varifold must be a multiplicity-two minimal sphere (examples, not a universal statement) | [Wang–Zhou, arXiv:2201.06154](https://arxiv.org/abs/2201.06154), abstract, 2022 |
 | Willmore | Every immersed torus in R³ has ∫H² ≥ 2π² (H the mean of principal curvatures) | [Marques–Neves, arXiv:1202.6036](https://arxiv.org/abs/1202.6036), 2012 |
 
 - Dimension ≥ 8 versions of Song and Irie–Marques–Neves: do not quote the 3–7 results there; search for the current generic-metric results.
@@ -32,7 +32,7 @@
 
 ## Yamabe problem
 - Every closed (M^n, g), n ≥ 3, has a constant scalar curvature metric in its conformal class (Yamabe, Trudinger, Aubin, Schoen 1984; Schoen's case uses the positive mass theorem).
-- Compactness of the solution set: fails for n ≥ 52 ([Brendle, arXiv:0905.3840](https://arxiv.org/abs/0905.3840)) and 25 ≤ n ≤ 51 ([Brendle–Marques, arXiv:0905.3841](https://arxiv.org/abs/0905.3841)); compactness for n ≤ 24 is due to Khuri–Marques–Schoen (J. Differential Geom., 2009). The round sphere is always excluded (its solution set is noncompact by conformal invariance).
+- Compactness of the solution set: fails for n ≥ 52 ([Brendle, arXiv:0905.3840](https://arxiv.org/abs/0905.3840)) and 25 ≤ n ≤ 51 ([Brendle–Marques, arXiv:0905.3841](https://arxiv.org/abs/0905.3841)); for n ≤ 24 the Khuri–Marques–Schoen Weyl-vanishing theorem (JDG 81, 2009) gives compactness once combined with the positive mass theorem ([Brendle–Marques, arXiv:0905.3841](https://arxiv.org/abs/0905.3841), §1); without spin that theorem in dimensions ≥ 8 rests on the Schoen–Yau preprint cited in `curvature-and-comparison.md`. The round sphere is always excluded (its solution set is noncompact by conformal invariance).
 
 ## Einstein, Kähler–Einstein, cscK
 - c₁ < 0: a unique Kähler–Einstein metric (Aubin, Yau). c₁ = 0: a unique Ricci-flat metric in each Kähler class (Yau, Calabi conjecture).

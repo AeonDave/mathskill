@@ -65,7 +65,7 @@ Completeness is a hypothesis of every global statement below; an open subset of 
 - PSC-preserving deformations and h-principle-type statements are about the space of PSC metrics; existence questions are about π₀ of it being nonempty. Keep them apart.
 
 ## Positive sectional curvature and open problems
-- Hopf conjectures, open as of 2026-12-09 (re-check): S² × S² admits no metric of positive sectional curvature; an even-dimensional closed manifold with sec > 0 has χ > 0. Proved under an isometric torus action of dimension bounded below logarithmically in n ([Kennard, arXiv:1203.3808](https://arxiv.org/abs/1203.3808), abstract, 2012); most results in this area assume symmetry (Grove's program).
+- Hopf conjectures, open as of 2026-12-09 (re-check): S² × S² admits no metric of positive sectional curvature; an even-dimensional closed manifold with sec > 0 has χ > 0. The χ > 0 statement is proved when an isometric torus action has dimension bounded below by a logarithmic function of n ([Kennard, arXiv:1203.3808](https://arxiv.org/abs/1203.3808), abstract, 2012); that paper does not address S² × S². Most results in this area assume symmetry (Grove's program).
 - Examples are scarce: beyond the compact rank-one symmetric spaces, known simply connected examples are homogeneous spaces and biquotients in low dimensions plus a cohomogeneity-one 7-manifold homeomorphic to T₁S⁴ ([Grove–Verdiani–Ziller, arXiv:0809.2304](https://arxiv.org/abs/0809.2304), 2008). A claimed new example should be compared against this short list before any novelty claim.
 - Yau's 1982 problem list: the infinitely-many-minimal-surfaces problem is settled (see `geometric-flows-and-minimal-surfaces.md`); for any other item cite the list and search for progress before calling it open.
 
