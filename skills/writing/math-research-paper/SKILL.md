@@ -34,7 +34,7 @@ Start from [assets/paper.tex](assets/paper.tex) and [assets/references.bib](asse
 | arXiv or journal submission | Source plus `.bbl`, `anc/` for code, metadata fields, licence | build-and-submit |
 | Referee report | Point-by-point response, diff of the source | build-and-submit |
 
-Siblings, optional: `math-research` and `math-research-conduct` (the mathematics, claim status, source and novelty checks), `math-proof-solo` (a proof of a fixed statement), `math-lean-formalization` (a formal certificate to cite), `math-olympiad` (its own contest-submission note).
+Siblings, optional: `math-research` and `math-research-conduct` (the mathematics, claim status, source and novelty checks), `math-proof-solo` (a proof of a fixed statement), `math-lean-formalization` (a formal certificate to cite).
 
 ## Defects that make a paper unusable
 

@@ -34,6 +34,7 @@ For work across sessions, save the statement, the reusable lemmas with their hyp
 
 ## Load on demand
 
+- Load [elementary-toolbox.md](references/elementary-toolbox.md) when a step is an elementary inequality, divisibility, invariant or ambiguous reading: SOS, uvw/pqr, tangent line, Schur, LTE, Zsigmondy, orders and residues with the hypotheses that break them, and the one-line-step test.
 - Load [proof-construction.md](references/proof-construction.md) when choosing an attack for a statement shape, repairing a stuck induction or failed lemma, deciding what a solver or Lean check certifies, or assembling the final output.
 
-Siblings, optional: `math-research` (open-ended route search, barriers, AI search loops), `math-proof-siege` (several contexts, independent review), `math-olympiad` (contest restrictions and techniques), the domain skill for the field's machinery.
+Siblings, optional: `math-research` (open-ended route search, barriers, AI search loops), `math-proof-siege` (several contexts, independent review), the domain skill for the field's machinery.

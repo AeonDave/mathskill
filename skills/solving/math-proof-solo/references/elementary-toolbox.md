@@ -1,18 +1,47 @@
-# Olympiad resources, technique hypotheses and the AI landscape
+# Elementary toolbox for closing lemmas
 
-## Archives and how to reach them (checked 2026-12-09)
+Tools for the elementary steps a research proof stalls on (an explicit inequality, a divisibility, an invariant, an ambiguous reading), each with the hypothesis most often dropped and an executed check.
 
-| Source | Content | Access |
-|---|---|---|
-| [IMO official problems](https://www.imo-official.org/problems.aspx) | Papers by year and language | Plain HTTP redirects to HTTPS. Shortlists with solutions at `https://www.imo-official.org/problems/IMO<year>SL.pdf`, which redirects to `/assets/documents/problems/<year>/`: `IMO2024SL.pdf` returned 200, `IMO2025SL.pdf` returned 404 |
-| IMO Shortlist | About 30 problems per year with official solutions and proposing countries | The 2024 booklet states it "has to be kept strictly confidential until the conclusion of the following International Mathematical Olympiad" (General Regulations §6.6). Older shortlists are also in training data, so a model may recall them |
-| AoPS contest collections (`artofproblemsolving.com/community/c13`) | Largest archive of national, TST and shortlist problems with solution threads | `curl` and extraction got HTTP 403: use a browser, or web-search the statement text |
-| [Kalva copy](https://mks.mff.cuni.cz/kalva/) | Static copy of the old Kalva site as last updated in May 2007: about 4,100 olympiad problems, solutions to about 2,300; IMO, shortlist, Putnam, AIME, APMO, national olympiads | The original `kalva.demon.co.uk` domain no longer resolves |
-| [MathArena](https://matharena.ai/) | Model evaluations on newly released competitions, proof-based ones included (USAMO 2025/2026, IMO 2025, Putnam 2025 listed) | Compare a model on problems released after its training data |
+## Fix the reading first
 
-To find whether a problem is known, search a distinctive phrase plus the answer, then a paraphrase: problems recur across national olympiads and TSTs under other wordings.
+Write two or three grammatical readings of the statement (scope of "for all", whether variables may coincide, ℕ with or without 0, "at most" vs "exactly") and flag any reading under which the problem becomes a one-liner. Solve the reading that makes it a real problem. The [math-olympiad plugin](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/math-olympiad/skills/math-olympiad/SKILL.md) (Apache-2.0) reports 50 of 63 "technically correct" solutions in one evaluation solved an unintended easy reading.
 
-## Technique catalogue: exact hypotheses and the case that breaks them
+## Moves when a step resists
+
+- **A bound is plausible but seems loose.** Derive its equality conditions before choosing a chain of inequalities. If two steps require incompatible equalities, look for a sharper combined estimate. If the proposed extremum is symmetric, justify the operation that moves an arbitrary configuration toward symmetry while preserving feasibility.
+- **A combinatorial bound looks numerically right.** Try an injection for one direction, or count pairs (object, marked feature) from each end. Inspect objects with larger stabilizers before dividing by the size of a permutation group. For an existence proof by averaging, specify what is sampled and how many times each configuration contributes.
+- **Local moves generate many examples.** Find a quantity preserved exactly, modulo an integer, or strictly ordered. Show that every permitted move obeys the rule. An invariant can exclude unreachable states. To claim it classifies reachable states, supply a construction connecting states with equal values.
+- **The arithmetic repeats.** Choose a modulus that exposes a forbidden residue or a prime valuation that forbids cancellation. If a coefficient is not invertible in that modulus, retain the gcd and track the extra residue classes. To turn a discovered pattern into descent, specify the smaller admissible instance and the positive integer measure.
+- **A diagram appears rigid.** Identify the incidence or angle relation that survives a change of coordinates, and justify the normalization. Separate collinear, tangent and coincident cases if a construction would otherwise be undefined. Reconstruct the point in the required region after solving the algebraic conditions.
+- **The induction step nearly works.** Track what the smaller instance must return for the larger one to close. Strengthen the induction statement only enough to retain that boundary information; recheck every base case after strengthening.
+
+For a failed proof, distinguish the first invalid inference from a false answer. For example, obtaining a stationary point of a polynomial on a closed interval can suggest the answer; comparison with endpoints and other critical points determines the extremum.
+
+## Checks on a closed step
+
+- **One-line step test.** State the key step as a lemma in full generality and try to break it on the smallest case. "A symmetric matrix with positive entries is positive definite" dies on [[1,2],[2,1]] (determinant −3). If the general lemma is false but the instance survives, the proof must name the extra structure the instance has (here, diagonal dominance would do).
+- **Huge recurrences.** Never evaluate a doubly exponential sequence exactly; reduce mod 2^m (or p^m), or track a valuation, and prove the periodicity or the valuation pattern you observe. For a₀ = 1, aₙ₊₁ = aₙ² + 1, the parity alternates, so v₂(aₙ) = 1 for every odd n:
+
+  ```python
+  a, M, exact = 1, 2**64, [1]
+  for _ in range(6):
+      exact.append(exact[-1] ** 2 + 1)
+  for n in range(1, 10**5):
+      a = (a * a + 1) % M
+      assert (a % 4 == 2) == (n % 2 == 1) and (a % 2 == 1) == (n % 2 == 0)
+      if n < 7:
+          assert a == exact[n] % M
+  ```
+
+- A Lean-checked step certifies its formal statement: compare it with the intended wording (answer set, domain, ℕ including 0); `math-lean-formalization` owns the workflow. `nlinarith` with the right squares closes many explicit inequalities.
+
+## Check an analytic shortcut
+
+A generating-function identity proved coefficientwise can be used as a formal identity. Substituting a numerical boundary point may require a separate convergence theorem. Likewise, a pole in a comparison function only makes that particular upper estimate unbounded. It gives no lower bound for the quantity under study.
+
+For a periodic summand of period q, write an interval as full periods and a remainder. A zero total over one period leaves only the explicit remainder; a nonzero total contributes once per full period. For a varying period, bound the remainder uniformly in q if the theorem requires it. A zero limiting average without periodicity does not provide a square-root cancellation rate.
+
+## Elementary techniques: exact hypotheses and the case that breaks them
 
 **Inequalities**
 
@@ -94,17 +123,3 @@ plus = lambda a, b, n: set(factorint(a**n + b**n)) - set().union(
 assert all(plus(a, b, n) for a in range(2, 12) for b in range(1, a) if gcd(a, b) == 1
            for n in range(1, 11) if (a, b, n) != (2, 1, 3))   # a^n + b^n: the one exception
 ```
-
-## AI on olympiad problems (status as of 2026-12-09; recheck)
-
-- **IMO 2024.** AlphaProof with AlphaGeometry 2 reached the silver-medal standard (28 points, 4 of 6). Experts first translated the problems into Lean, and the run took two to three days ([DeepMind, July 2025](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)).
-- **IMO 2025.** An advanced Gemini Deep Think solved 5 of 6 problems for 35 points. It worked in natural language within 4.5 hours and was graded and certified by IMO coordinators (same source). OpenAI announced a gold-level result from an experimental model and published its proofs ([repository](https://github.com/aw31/openai-imo-2025-proofs); its README says only "our experimental reasoning LLM", and the owner's GitHub profile lists OpenAI). Harmonic's Aristotle reports gold-medal-equivalent performance with Lean proofs and a geometry solver ([arXiv 2510.01346](https://arxiv.org/abs/2510.01346)). Seed-Prover reports 78.1% of formalized past IMO problems ([arXiv 2507.23726](https://arxiv.org/abs/2507.23726)).
-- **IMO 2026.** Huawei's Celia and Xiaohongshu's dots-note-3.0 each reported 42/42, against 7 perfect scores among 666 contestants; Xiaohongshu says it got the problems after the human papers, had a time limit and no human intervention, and submitted its solutions to IMO organisers for grading ([AFP, 23 July 2026](https://techxplore.com/news/2026-07-ai-humans-score-math-contest.html)). A vendor-announced score is reported, not official, until the IMO or the proof files confirm it.
-- **Geometry.** AlphaGeometry2: language coverage of IMO 2000–2024 geometry 66% → 88%, 84% solved ([arXiv 2502.03544](https://arxiv.org/abs/2502.03544)); baselines in `math-euclidean-geometry`.
-- **Formal benchmarks.** A 2025 audit of miniF2F found formal and informal statements disagreeing in more than half of the problems. An end-to-end formalize-then-prove pipeline reached about 36%, against reported 97% autoformalization and 69% proving accuracy ([arXiv 2511.03108](https://arxiv.org/abs/2511.03108)); the audit released miniF2F-v2. For PutnamBench's answer-in-statement convention and the prover table, see `math-lean-formalization` (formalization landscape).
-
-What this changes when checking a solution:
-
-1. A correct final answer is weak evidence of a correct proof. Grade the proof step by step with `math-research-conduct` (`references/proof-failure-modes.md`), which reports the measured gaps between answer and proof.
-2. A Lean proof certifies its formal statement. Compare that statement with the official wording yourself, including answer sets, domains (ℕ including 0, real versus integer) and "find all", before accepting it.
-3. A model may recall a shortlist solution it could not find: test on problems newer than its training data, and quote official grading apart from self-reported scores.

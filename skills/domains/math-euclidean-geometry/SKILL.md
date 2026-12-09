@@ -22,7 +22,7 @@ First decide over which field the claim lives. An incidence or equality statemen
 | Hyperbolic or spherical distance, area, volume | Model conversion formulas; Sage `HyperbolicPlane()`; SnapPy `volume(verified=True)` | Interval volume when verified; float otherwise | proj |
 | Record, bound or "open problem" claim | Dated status table and checker per problem | Status at the stated date only | problems |
 
-Siblings, optional: `math-algebraic-geometry` (Groebner, saturation, CAD and SOS machinery), `math-discrete-geometry` (convexity, polytopes, packing, incidence bounds), `math-differential-geometry`, `math-low-dimensional-topology` (SnapPy, Regina, hyperbolic 3-manifolds), `math-olympiad` (contest technique), `math-fields-and-galois-theory` (Galois groups beyond degree 6), `math-rigorous-numerics` (interval proofs of numerical optima).
+Siblings, optional: `math-algebraic-geometry` (Groebner, saturation, CAD and SOS machinery), `math-discrete-geometry` (convexity, polytopes, packing, incidence bounds), `math-differential-geometry`, `math-low-dimensional-topology` (SnapPy, Regina, hyperbolic 3-manifolds), `math-fields-and-galois-theory` (Galois groups beyond degree 6), `math-rigorous-numerics` (interval proofs of numerical optima).
 
 ## Trust flags
 

@@ -33,7 +33,6 @@ Every skill is written for a reader that already knows graduate mathematics. Tex
 | [`math-research-conduct`](skills/behaviours/math-research-conduct/SKILL.md) | Audit a working state, test a proof for the defects it is likely to have, check a source and the novelty of a result against live databases, record claim status |
 | [`math-proof-solo`](skills/solving/math-proof-solo/SKILL.md) | Prove or disprove a stated claim in one session |
 | [`math-proof-siege`](skills/solving/math-proof-siege/SKILL.md) | Coordinate independent attempts and reviews on a hard claim, with a versioned proof archive |
-| [`math-olympiad`](skills/solving/math-olympiad/SKILL.md) | Solve or review a contest problem under its restrictions |
 
 ### Number theory and arithmetic geometry
 
