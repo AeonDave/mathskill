@@ -6,10 +6,10 @@ Run 2026-12-09 in the lab: SageMath 10.10, CaDiCaL 3.1.0, drat-trim. GAP's DESIG
 
 | Claim | Certificate | Checker |
 |---|---|---|
-| 2-(v,k,λ) design | Block list or v×b incidence matrix N | Column sums k and N Nᵀ = (r−λ)I + λJ; for t ≥ 3 count every t-subset |
-| Symmetric design / difference set D in G | D itself | Multiset of differences d−d' (d ≠ d') hits each non-identity element λ times |
-| Hadamard matrix | H | Exact integer H Hᵀ = nI |
-| k MOLS / OA(k,n) | The squares or the n²×k array | Every pair of columns shows each ordered pair once |
+| 2-(v,k,λ) design | Block list or v×b incidence matrix N | Binary entries, distinct columns if simple, column sums k and N Nᵀ = (r−λ)I + λJ; for t ≥ 3 count every t-subset |
+| Difference set D in G | k distinct group elements | Count dd′⁻¹ for ordered d ≠ d′. Every nonidentity must occur λ times. A general symmetric design need not be presented by a difference set |
+| Hadamard matrix | Square H of order n | Check every entry is ±1, then H Hᵀ = nI in wide enough integers. 2I₄ passes the Gram test alone. [Sage checker](https://doc.sagemath.org/html/en/reference/combinat/sage/combinat/matrices/hadamard_matrix.html#sage.combinat.matrices.hadamard_matrix.is_hadamard_matrix) |
+| k MOLS of order n | n² rows (i,j,L₁(i,j),…,Lₖ(i,j)), i.e. OA(k+2,n) | Check the alphabet and every pair of columns for each ordered pair exactly once. Omitting i,j loses the Latin tests |
 | Isomorphism D ≅ D' | Point and block permutations | Apply and compare; or equal canonical forms |
 | Nonisomorphism | Canonical forms, or a differing invariant | Same canonical-labelling tool on both |
 | Nonexistence by search | DRAT/LRAT proof plus a separate argument for every symmetry-breaking or case-split step | drat-trim / cake_lpr; the reduction is checked by hand or formally |
@@ -43,9 +43,17 @@ def paley_I(q):                       # q prime, q % 4 == 3  ->  Hadamard of ord
     H[1:, 1:] = Q + np.eye(q, dtype=int)
     H[1:, 0] = -1
     return H
+def hadamard(H):
+    n = len(H)
+    if n == 0 or H.shape != (n,n) or not np.isin(H, [-1,1]).all():
+        return False
+    A = H.astype(np.int64)
+    return np.array_equal(A @ A.T, n * np.eye(n, dtype=np.int64))
 for q in (11, 43):
-    H = paley_I(q)
-    assert (H @ H.T == (q + 1) * np.eye(q + 1, dtype=int)).all()   # the certificate: H H^T = nI
+    assert hadamard(paley_I(q))
+assert not hadamard(2*np.eye(4, dtype=int))
+bad = np.ones((256,256), dtype=np.int8)
+assert not (bad @ bad.T).any() and not hadamard(bad)  # narrow products wrap
 ```
 
 ## Sage designs module (run)
@@ -79,7 +87,9 @@ Encode a design as its Levi (incidence) graph with points and blocks in two colo
 
 ## Kramer–Mesner
 
-Prescribe G ≤ S_v; form the matrix A with rows the G-orbits of t-subsets, columns the G-orbits of k-subsets, entry = number of blocks in the column orbit containing a fixed representative of the row orbit; a t-(v,k,λ) design invariant under G is a 0/1 solution of A x = λ·1. Solve by lattice basis reduction (Wassermann's solver), ILP, or for λ = 1 exact cover (DLX, dancing cells), as in the 2025 search for new S(2,6,91) systems ([arXiv:2504.04293](https://arxiv.org/abs/2504.04293)). Completeness holds only for designs admitting G: "no solution" is not nonexistence.
+For G ≤ S_v take one row per orbit of t-subsets, one column per orbit of k-subsets. Aᵢⱼ counts blocks of orbit j containing **one fixed** representative of row i. Solve Ax = λ·1 with binary variables for simple designs, nonnegative integer orbit multiplicities if repeated blocks are allowed. A negative result excludes only designs admitting G.
+
+For λ = 1, **discard** every column with an entry above one before using exact cover. Replacing counts by support changes feasibility. For S₄ on four points with t=2 and k=3 there is one orbit of each kind. Both triples through a fixed pair occur in the block orbit, so A=[2]. Binarizing gives a false cover. [Kramer–Mesner reduction for Steiner designs, §2, (1) and good orbits](https://arxiv.org/pdf/2504.04293#page=4).
 
 ## SAT/ILP encodings
 
