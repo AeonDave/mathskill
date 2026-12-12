@@ -31,12 +31,57 @@ Asymptotic Ramsey and Turán values belong to `math-extremal-and-probabilistic-c
 
 ## Checking a submitted record
 
-1. **Is it a record?** Compare with the table, then search for newer work (arXiv listing sorted by date, the dynamic survey's newest revision, House of Graphs). Lower bounds for small Ramsey numbers from circulants below 102 vertices cannot improve Table Ia (note (i) above).
+1. Compare with the table and search for newer work. Apply the circulant exclusion in note (i) only in its stated range, with its possible exceptions. Check whether the candidate still has that symmetry **after** the edits.
 2. **Verify the witness independently**, never with the submitter's code: parse the graph6/adjacency list, recompute the defining property with a second tool (networkx and Sage, or nauty `countg`), check exact arithmetic for geometric or spectral claims.
 3. **Upper bounds and non-existence** need the full computational certificate: encoding, symmetry-breaking proof, case split and DRAT/LP certificates (see `generation-and-search.md`); a reported "no graph found" from a heuristic search is not a bound.
 4. **Formal claims**: compare the Lean statement with the conjecture (for crossing numbers: drawing model and how repeated crossings are counted; for χ(ℝ²): no measurability assumption).
 
-Two witness checks in exact arithmetic (Paley graph for R(4,4) ≥ 18; Moser spindle as a 4-chromatic unit-distance graph); scale to a 449- or 509-vertex unit-distance graph by replacing brute-force colouring with a SAT call:
+### Can a record witness grow by one vertex?
+
+[Exoo's colouring, as reconstructed in §1, Definition 1.2](https://arxiv.org/pdf/2212.12630#page=4), starts with cyclic distances **modulo 43**, removes vertex 0 and changes 16 edges. Keeping modulus 43 matters. The unedited restriction still has red K₅s.
+
+Use one Boolean per old vertex i for “new edge to i is red”. Forbid all-red extensions of red K₄s and all-blue extensions of blue K₄s. [NetworkX `find_cliques`](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.clique.find_cliques.html) lists maximal cliques. The size-4 filter is complete here **because** the same pass rejects every larger clique in either colour.
+
+```python
+from itertools import combinations
+import networkx as nx
+from pysat.formula import CNF
+from pysat.solvers import Solver
+
+red = {1,2,7,10,12,13,14,16,18,20,21}
+G = nx.Graph()
+G.add_nodes_from(range(1,43))
+G.add_edges_from((i,j) for i,j in combinations(G,2) if min(j-i,43-j+i) in red)
+assert sum(len(C) == 5 for C in nx.find_cliques(G)) == 38  # deletion alone fails
+flips = [(i,i+1) for i in (4,5,6,7,13,14,15,16,23,24,30,33,39,40,41)] + [(11,32)]
+for u,v in flips:
+    G.remove_edge(u,v)
+
+def extension(H):
+    clauses = []
+    for colour,sign in [(H,-1),(nx.complement(H),1)]:
+        for C in nx.find_cliques(colour):
+            assert len(C) < 5
+            if len(C) == 4:
+                clauses.append([sign*i for i in C])
+    return CNF(from_clauses=clauses)
+
+F = extension(G)
+assert F.nv == 42 and len(F.clauses) == 2318
+with Solver(bootstrap_with=F.clauses) as s:
+    assert not s.solve()
+F.to_file("extension.cnf")
+# Positive control: put vertex 42 back into the 41-vertex restriction.
+original = [i if G.has_edge(i,42) else -i for i in range(1,42)]
+with Solver(bootstrap_with=extension(G.subgraph(range(1,42))).clauses) as s:
+    assert s.solve(assumptions=original)
+```
+
+The two clique checks certify R(5,5) ≥ 43. The UNSAT answer concerns only extensions preserving these 861 old edge colours. For an independently checked exclusion, generate and verify a proof against `extension.cnf` as in [generation and search](generation-and-search.md). To derive a global upper bound this way would require coverage of **all** admissible 42-vertex colourings up to justified symmetries. To keep searching for a larger witness, free some old edges and rebuild the constraints on affected five-sets.
+
+### Other witness checks
+
+For R(4,4) check a Paley graph directly. For a chromatic lower bound check coordinates and colourability separately. Scale the Moser spindle test to larger unit-distance graphs by replacing brute-force colouring with SAT.
 
 ```python
 import itertools, networkx as nx, sympy as sp
