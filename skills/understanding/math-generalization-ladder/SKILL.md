@@ -20,7 +20,7 @@ The first column of the [move table](references/moves-and-counterexamples.md) ha
 | Fields → commutative rings | Determinant and polynomial identities (Cayley–Hamilton, adjugate) | Bases, dimension, unique factorization, division | ℤ[√−5]: 6 = 2·3 = (1+√−5)(1−√−5); the ideal (2, x) in ℤ[x] is not free |
 | Commutative → noncommutative | Identities valid in the free algebra | Root counts, determinants, points (Gelfand duality) | x² + 1 has infinitely many quaternion roots |
 | Euclidean → Riemannian | Local statements (normal coordinates), statements with curvature terms added | Uniqueness of geodesics, angle sums, global statements without completeness | Antipodal points on S² have infinitely many minimizing geodesics |
-| Deterministic → random | Statements linear in the data (expectation) | Nonlinear ones; limit theorems without moment hypotheses | Mean of n standard Cauchy variables is standard Cauchy for every n |
+| Deterministic → random | Statements linear in the data (expectation) | Nonlinear ones; limit theorems without moment hypotheses | For i.i.d. standard Cauchy data the change in mean on doubling n is itself standard Cauchy |
 | Groups → groupoids | Covering theory, van Kampen with several base points | "One base point suffices" when the space or intersection is disconnected | S¹ as two arcs with disconnected intersection |
 | Sets → categories | Statements proved by universal properties | Existence of limits; mono + epi ⇒ iso | ℤ → ℚ in rings is mono and epi, not iso; fields have no product F₂ × F₃ |
 | Existence → effective | Proofs by explicit construction or descent | Compactness, contradiction from a hypothetical exception, choice | Siegel's class number bound (ineffective constant) |
