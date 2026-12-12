@@ -9,9 +9,9 @@ A MIP solver's "optimal" is a statement about floating-point tolerances and a ga
 | HiGHS (`scipy.optimize.milp`, `highspy`) | \|ub − lb\|/\|ub\| ≤ `mip_rel_gap` = 1e-4, integrality within `mip_feasibility_tolerance` = 1e-6, rows within `primal_feasibility_tolerance` = 1e-7 ([HiGHS options](https://ergo-code.github.io/HiGHS/dev/options/definitions/)) | `options={"mip_rel_gap": 0}` in `milp`; then verify exactly |
 | Gurobi | gap < `MIPGap` = 1e-4 times \|incumbent\|; `IntFeasTol` = 1e-5 ([Gurobi parameters](https://docs.gurobi.com/projects/optimizer/en/current/reference/parameters.html)) | `MIPGap=0`, `IntegralityFocus=1`, then verify |
 | SCIP 10, floating mode | gap limit 0 by default but floating tolerances | `exact/enable = TRUE` (build with exact support), `certificate/filename = out.vipr`, check with VIPR |
-| CP-SAT | `OPTIMAL` when \|O − B\| ≤ `absolute_gap_limit` = 1e-4 (default) or a set `relative_gap_limit` ([sat_parameters.proto](https://github.com/google/or-tools/blob/stable/ortools/sat/sat_parameters.proto)) | Integer objective: any absolute gap < 1 is a true optimum. Float objective: read `best_objective_bound` |
+| CP-SAT | `OPTIMAL` when \|O − B\| ≤ `absolute_gap_limit` = 1e-4 (default) or a set `relative_gap_limit` ([sat_parameters.proto](https://github.com/google/or-tools/blob/stable/ortools/sat/sat_parameters.proto)) | For an integer objective a *certified* absolute gap < 1 suffices. Beware double rounding below |
 
-Gap arithmetic: with a relative gap g and incumbent z, the true optimum lies in [z(1−g), z] for a positive minimization; an extremal integer value claimed from a gap is proved only if that interval contains one integer. A gap of 1e-4 on an objective of 10⁵ leaves 10 integers open.
+For a minimization with exact incumbent z and certified lower bound b, check ⌈b⌉ = z when every objective is integral. A solver's relative gap may use a different denominator or objective scaling. Recover b before applying this test.
 
 **Big-M and integrality tolerance.** With y ≤ M·b and b binary, a tolerance ε accepts b = ε as 0 and lets y reach εM ("trickle flow": the Gurobi parameter docs give the example with IntFeasTol 1e-5). With M = 10⁷ and ε = 1e-5 that is y = 100 with the indicator "off". Fixes, in order: derive the smallest valid M from bounds on y; use indicator/SOS1 constraints; set `IntegralityFocus=1` (Gurobi); after solving, round integer variables, fix them, re-solve the LP exactly and check. HiGHS presolve tightened M itself on a toy instance (SciPy 1.18.1; M up to 10⁹ gave the correct 0 with presolve on and off), so a toy that behaves proves nothing about a large model.
 
@@ -51,7 +51,21 @@ assert ip == 24 and lag == lp == F(77, 3)             # Lagrangian dual = LP bou
 
 ## Constraint programming and CP-SAT
 
-CP-SAT (OR-Tools) is the strongest free solver for pure-integer scheduling/assignment/combinatorial-design models with integer objectives. Status semantics (`CpSolverStatus` in [cp_model.proto](https://github.com/google/or-tools/blob/stable/ortools/sat/cp_model.proto)): `UNKNOWN` (limit hit), `MODEL_INVALID`, `FEASIBLE` (stopped before proving optimality or before enumerating all solutions), `INFEASIBLE` (proved, but not by a checkable proof by default), `OPTIMAL` (also for a feasibility model with a solution, or within the gap limit). LRAT proof output and checking (`output_lrat_proof`, `check_lrat_proof`) work only for pure SAT models with `cp_model_presolve = false`, `linearization_level <= 1`, `symmetry_level <= 1` (as of Dec 2025, per the proto comments; re-check). For a nonexistence theorem, encode to CNF and produce a DRAT/LRAT proof: route to `math-research` (finite search, computational tools).
+Status semantics (`CpSolverStatus` in [cp_model.proto](https://github.com/google/or-tools/blob/stable/ortools/sat/cp_model.proto)): `UNKNOWN` (limit hit), `MODEL_INVALID`, `FEASIBLE` (stopped before proving optimality or before enumerating all solutions), `INFEASIBLE` (proved, but not by a checkable proof by default), `OPTIMAL` (also for a feasibility model with a solution, or within the gap limit). LRAT proof output and checking (`output_lrat_proof`, `check_lrat_proof`) work only for pure SAT models with `cp_model_presolve = false`, `linearization_level <= 1`, `symmetry_level <= 1` (as of Dec 2025, per the proto comments; re-check). For a nonexistence theorem, encode to CNF and produce a DRAT/LRAT proof: route to `math-research` (finite search, computational tools).
+
+The [CP-SAT response schema, fields 2–4](https://github.com/google/or-tools/blob/stable/ortools/sat/cp_model.proto#L730-L749) stores the assignment as int64 and both objective fields as doubles. Above 2⁵³ even a displayed zero gap can give the wrong integer. Recompute k from the assignment and original coefficients, then exclude objective ≥ k+1 for a maximum.
+
+```python
+from ortools.sat.python import cp_model
+m = cp_model.CpModel()
+upper = 2**53 + 1
+x = m.new_int_var(0, upper, "x")
+m.maximize(x)
+s = cp_model.CpSolver()
+assert s.solve(m) == cp_model.OPTIMAL
+assert s.value(x) == upper  # the domain supplies the matching exact upper bound
+assert s.objective_value == s.best_objective_bound == upper-1
+```
 
 Smoke test (WSL lab, OR-Tools 9.15.6755, 2026-12-09): `2a + 2b == 7`, a, b ∈ [0,10] gave `cpsat INFEASIBLE` in well under a second (parity reasoning in presolve).
 

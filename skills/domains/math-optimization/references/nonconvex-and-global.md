@@ -1,6 +1,6 @@
 # Nonconvex and global optimization
 
-Separate three claims that solvers blur: a point is stationary (local method), a value is globally optimal within a floating tolerance (spatial branch-and-bound), a value is globally optimal (certificate checked rigorously). Only the last is a theorem.
+A small step, a small first-order residual, a local minimum and a global bound need different evidence. Record which test fired. For a global claim, recover a rigorous lower bound and compare it to a verified feasible value.
 
 ## Global optimization with guarantees
 
@@ -15,11 +15,19 @@ BARON and Couenne behaviour is doc-level here (not run). Tolerances are the gap:
 
 ## Local methods: what convergence theorems give
 
-- **Stationarity, not minimality.** Gradient, quasi-Newton, SQP and interior-point methods (IPOPT, `scipy.optimize.minimize`) return points where a first-order residual is below tolerance. `success=True` says nothing about a minimum:
+- **Inspect the stopping test.** [SciPy L-BFGS-B, `ftol` and `gtol`](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-lbfgsb.html) can stop on relative objective decrease even with a large projected gradient. A constant offset changes the denominator of that test. Even a zero gradient can be a saddle.
 
 ```python
 import numpy as np
 from scipy.optimize import minimize
+
+def shifted(c):
+    return minimize(lambda z: c + (z[0]-2)**2, [0.], jac=lambda z: np.array([2*(z[0]-2)]),
+                    method="L-BFGS-B", options={"ftol": 1e-9, "gtol": 1e-6})
+a, b = shifted(0.), shifted(1e10)
+assert a.success and b.success and abs(a.jac[0]) < 1e-6
+assert abs(b.jac[0]) > 1 and abs(b.x[0]-1) < 1e-8  # derivative -2, one unit from the minimizer
+
 f = lambda z: z[0]**2 - z[1]**2 + z[1]**4          # global minima at (0, +-1/sqrt 2), value -1/4; strict saddle at 0
 g = lambda z: np.array([2*z[0], -2*z[1] + 4*z[1]**3])
 r = minimize(f, [1.0, 0.0], jac=g, method="BFGS")   # start on the invariant line y = 0
@@ -27,19 +35,40 @@ H = np.array([[2.0, 0.0], [0.0, -2.0 + 12*r.x[1]**2]])
 assert r.success and abs(r.fun) < 1e-10 and np.linalg.eigvalsh(H)[0] < 0   # "success" at a saddle, f = 0 > -1/4
 ```
 
-  Check the second-order condition (reduced Hessian on the active constraints) before calling a point a local minimum, and use multistart only as a heuristic search.
-- **Random initialization avoids strict saddles**: gradient descent with constant step below 1/L on a C² function converges to a local minimizer, or to −∞ when f is unbounded below, almost surely when every saddle is strict ([Lee, Simchowitz, Jordan, Recht 2016](https://arxiv.org/abs/1602.04915), via the stable manifold theorem). It gives no rate and fails on non-strict (degenerate) saddles; the example above shows the measure-zero failure set is real for structured starts.
-- **Kurdyka–Łojasiewicz (KL) framework**: for proper lsc objectives satisfying the KL inequality (every semi-algebraic or subanalytic function does), bounded sequences of proximal alternating minimization have finite length and converge to a single critical point ([Attouch–Bolte–Redont–Soubeyran 2010](https://arxiv.org/abs/0801.1780)); SQP/majorization-minimization analogues in [Bolte–Pauwels 2014](https://arxiv.org/abs/1409.8147). The limit is critical, not minimal; the rate depends on the unknown KL exponent; boundedness of the iterates is a hypothesis to verify (coercivity).
+- **Avoiding strict saddles does not supply a limit.** For C² f on ℝⁿ with L-Lipschitz gradient, constant step 0 < α < 1/L and absolutely continuous initialization, gradient descent converges to a critical point with a negative Hessian eigenvalue with probability zero, even for non-isolated critical points ([Panageas–Piliouras, Thm 2](https://drops.dagstuhl.de/storage/00lipics/lipics-vol067-itcs2017/LIPIcs.ITCS.2017.2/LIPIcs.ITCS.2017.2.pdf#page=5)). For f(x,y) = y² − x²/(1+x²), the origin is a strict saddle and the only critical point. The Hessian is diagonal with entries (6x²−2)/(1+x²)³ and 2, so L=2 works. For 0<α<1/2, y contracts and x is multiplied by 1+2α/(1+x²)². Starting with x≠0, its magnitude increases without a finite limit (a finite limit would have to be zero). Values tend to −1, an unattained infimum.
+- **Kurdyka–Łojasiewicz (KL) and alternating updates.** For F=f(x)+Q(x,y)+g(y) on ℝⁿ × ℝᵐ, check proper lsc f,g, C¹ coupling Q with gradient Lipschitz on bounded sets, F bounded below and KL, and a proper initial slice F(·,y₀). [Attouch et al., (H), (H1), (5)–(6), Thm 9](https://arxiv.org/pdf/0801.1780#page=6) require successive **exact** block minimizations with proximal penalties ‖Δ‖²/(2λ) and both parameters bounded above and away from zero. A bounded orbit then has finite length and converges to a critical point. An inexact block solver needs a separate error argument.
 - **Derivative-free**: Nelder–Mead can converge to a nonstationary point even on a strictly convex function in two variables ([McKinnon 1998](https://doi.org/10.1137/S1052623496303482), SIAM J. Optim. 9, 148–158). Use methods with convergence theory (pattern search/MADS, model-based trust region) when a stationarity claim is needed.
 
 ## Polynomial optimization: Lasserre hierarchy
 
-min f(x) over K = {g_i(x) ≥ 0}: level d solves an SDP on moment matrices of order d (size C(n+d, d)), giving lower bounds f_d ↑ f*.
+For min f(x) over K = {g_i(x) ≥ 0}, level d uses a moment matrix of size C(n+d, d). The exact relaxation bounds are nondecreasing. To identify their limit with the true infimum, check a convergence hypothesis.
 
-- **Asymptotic convergence** needs the quadratic module to be archimedean (add a ball constraint R − ‖x‖² ≥ 0 when a bound R is known; it costs nothing and buys the hypothesis).
+- **Asymptotic convergence**. To use the Archimedean quadratic module guarantee, add a redundant ball constraint R − ‖x‖² ≥ 0 when an independent bound R is known. Budget for its localizing matrix.
 - **Finite convergence**: holds when LICQ, strict complementarity and second-order sufficiency hold at every global minimizer, under archimedeanity; these conditions hold on a Zariski open set of input data, so finite convergence is generic ([Nie 2014](https://arxiv.org/abs/1206.0319), Math. Prog.). Generic does not cover your structured instance: symmetric or degenerate problems often violate them.
-- **Certificate of exactness**: flat truncation (rank of the moment matrix stabilizes between consecutive degrees) certifies f_d = f* and enables extraction of the minimizers, and under general assumptions with finitely many minimizers finite convergence holds iff flat truncation holds ([Nie 2013](https://arxiv.org/abs/1106.2384)). A numerical rank decision is a tolerance call: confirm by evaluating f at the extracted points (upper bound) against the rounded certified lower bound (`lp-sdp-and-certificates.md`).
+- **Certificate of exactness**. An exact feasible point and a matching SOS lower bound suffice. For extraction from an **optimal** order-k moment solution y, write d_f = ⌈deg(f)/2⌉ and d_g = max(1, maxᵢ ⌈deg(gᵢ)/2⌉) for inequalities gᵢ ≥ 0. Check rank M_t(y) = rank M_(t−d_g)(y) for some max(d_f,d_g) ≤ t ≤ k ([Nie, §1.2, (1.7)](https://arxiv.org/pdf/1106.2384#page=3)). This certifies the moment optimum and gives minimizers. Identifying the dual SOS value also requires zero gap. Numerical rank is a lead. Check the extracted points against the original constraints and a certified lower bound.
 - **Scale**: n = 20, d = 4 already gives a moment matrix of order C(24,4) = 10626; exploit correlative or term sparsity and symmetry before raising d. Nonnegativity versus SOS (Motzkin-type gaps), Positivstellensätze and real algebraic geometry: `math-algebraic-geometry`.
+
+### Consecutive ranks can agree at a strictly wrong bound
+
+Minimize f = g+h subject to g=(1−x)³ ≥ 0 and h=x(2−x) ≥ 0. On [0,1] either g ≥ 1/8 (x ≤ 1/2) or h ≥ 3/4. The order-2 relaxation nevertheless attains 0. The functional L(p)=(p(0)+p(2))/2 is feasible for that relaxation. The cubic is tested only against constants, so the inadmissible atom at 2 survives. The matching lower bound 0 follows from f = g+h.
+
+```python
+from sympy import Matrix, Rational, symbols, expand
+x = symbols("x")
+g, h = (1-x)**3, x*(2-x)
+def L(p):
+    return (p.subs(x,0) + p.subs(x,2))/2
+def moment(t, p=x**0):
+    return Matrix(t+1,t+1,lambda i,j: L(p*x**(i+j)))
+assert moment(2).is_positive_semidefinite
+assert moment(0,g).is_zero_matrix and moment(1,h).is_zero_matrix
+assert L(expand(g+h)) == 0
+# Stronger than the elementary lower bound: exact minimum on [0,1] at x = 1/3.
+assert expand(g+h - Rational(23,27) - (x-Rational(1,3))**2*(Rational(4,3)-x)) == 0
+assert [moment(t).rank() for t in (0,1,2)] == [1,2,2]
+```
+
+Here d_g = 2. Compare M₂ against M₀. The tempting comparison against M₁ accepts the false optimum.
 
 ## Nonconvex landscapes in ML-style problems
 

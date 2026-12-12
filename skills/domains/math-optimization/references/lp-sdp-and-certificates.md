@@ -51,7 +51,8 @@ OSQP solves min ½xᵀPx + qᵀx s.t. l ≤ Ax ≤ u by ADMM; complementarity ho
 - The `... inaccurate` statuses mean the optimality or infeasibility test passed only at tolerances ten times larger than those set. Report them as unconverged.
 - Non-convexity is detected only when an eigenvalue of P is clearly negative (P + σI not PSD). A missing `non convex` status does not prove P ⪰ 0; check it.
 - Check the feasibility of a returned x before comparing objectives: a point that violates a constraint slightly can have a lower objective than the true optimum, which looks like an improvement.
-- An infeasibility status comes with a vector you can check. Primal: v with Aᵀv = 0 and uᵀv₊ + lᵀv₋ < 0, where v₊ may only touch finite u and v₋ only finite l. Dual (unbounded objective): s with Ps = 0, qᵀs < 0 and As in the recession cone of [l, u] (zero on two-sided rows, ≥ 0 if uᵢ = ∞, ≤ 0 if lᵢ = −∞). Normalize by ‖·‖∞ before judging a tolerance, then round to rationals and check exactly, as for an LP Farkas ray.
+- [Primal infeasibility](https://osqp.org/docs/solver/index.html#primal-infeasibility). Reconstruct v with Aᵀv = 0 and uᵀv₊ + lᵀv₋ < 0, where positive entries use finite upper bounds and negative entries finite lower bounds.
+- [Dual infeasibility](https://osqp.org/docs/solver/index.html#dual-infeasibility). Verify Ps = 0, qᵀs < 0 and (As)ᵢ zero on two-sided rows, nonnegative on lower-only rows, nonpositive on upper-only rows and unrestricted on free rows. To prove unbounded descent **also supply a feasible x**. Then x+ts stays feasible for t ≥ 0 and the objective falls by −t qᵀs. With P=A=[0], q=[−1] the same s=1 works for both 0x ≥ 0 (unbounded) and 0x ≥ 1 (infeasible).
 
 ```python
 import numpy as np, scipy.sparse as sp, osqp
@@ -68,7 +69,7 @@ assert vr[0] + vr[1] == 0 and 1 * vr[1] + 2 * vr[0] < 0        # exact: A^T v = 
 
 ## SDP: what the numbers do not tell you
 
-Interior-point and first-order SDP solvers assume strict feasibility on both sides. Without it ([Drusvyatskiy–Wolkowicz 2017](https://arxiv.org/abs/1706.03705), survey): the duality gap can be positive, the optimum can be unattained, and the problem can be weakly infeasible (infeasible at distance 0 from feasible data). Solvers then report success anyway.
+Without strict feasibility the primal and dual values can differ, the optimum can be unattained, or infeasible data can have distance zero to feasible data. Even a success status needs checking ([Drusvyatskiy–Wolkowicz 2017](https://arxiv.org/abs/1706.03705)).
 
 ```python
 import cvxpy as cp
@@ -87,8 +88,8 @@ Real output (WSL lab, CVXPY 1.9.4, 2026-12-09): `optimal 5.5988324193308985e-05 
 
 Diagnose before trusting:
 
-- A huge entry in X (31953 above) or a dual blowing up signals a missing Slater point.
-- **Facial reduction**: find an exposing vector, a nonzero W ⪰ 0 in the range of the adjoint with ⟨W, X⟩ = 0 forced on the feasible set (here the constraint X₀₀ = 0 forces the first row of X to vanish), restrict X = V R Vᵀ to the face, repeat. The reduced problem has a Slater point and the gap closes. Sources of failure: symmetry, redundant equality constraints, SOS programs whose polynomial has zeros (every Gram matrix is singular).
+- A huge entry in X (31953 above) warrants checking attainment and scaling. Here X = diag(1,1) with off-diagonal entries changed to 1 is singular, yet X = [[2,1],[1,2]] is strictly feasible. The infimum forces X₁₁ ≥ 1/X₀₀ → ∞.
+- **Facial reduction**. If the equations force ⟨W,X⟩ = 0 for some nonzero W ⪰ 0, use X = VRVᵀ with V spanning ker W. Repeat on the smaller cone. In the example Y₀₀ = 0 forces the entire first row to vanish, contradicting Y₀₁ = 1. Recover a dual certificate for the original claim when transferring a reduced bound.
 - Cross-check two solvers of different type (interior point Clarabel/MOSEK vs first-order SCS) at tightened tolerances; agreement is still not a proof.
 
 ### Certified SDP bounds
@@ -106,7 +107,7 @@ assert (C - y * sp.eye(3)).is_positive_definite      # exact: y is dual feasible
 assert y <= min(sp.re(sp.N(e, 30)) for e in C.eigenvals())
 ```
 
-**Exact SOS certificate** ([Peyrl–Parrilo 2008](https://doi.org/10.1016/j.tcs.2008.09.025), Theor. Comput. Sci. 409, 269–281): solve the Gram SDP p = mᵀQm numerically, round Q to rationals, project orthogonally onto the affine space {Q : mᵀQm = p} in exact arithmetic, and check Q ⪰ 0 exactly. It succeeds when the numerical Q lies in the interior of the PSD cone with margin larger than the rounding error, so it fails exactly in the Slater-failure cases above: apply facial reduction (drop monomials forced to vanish, e.g. by Newton polytope) first. Algebraic coefficients and the SOS/Positivstellensatz side belong to `math-algebraic-geometry`.
+**Exact SOS certificate.** For rational p, round a symmetric numerical Gram matrix Q to rationals and project exactly onto the affine equations mᵀQm = p. [Peyrl–Parrilo, Prop. 8](https://web.mit.edu/parrilo/www/pubs/files/PeyrlParrilo-ComputingSumOfSquaresDecompositionsWithRationalCoefficients.pdf#page=8) give a sufficient condition. With Q ⪰ εI, ε > 0, affine distance δ and rounding error τ in Frobenius norm, δ²+τ² ≤ ε² ensures a PSD projection. Always check the expanded identity and PSD exactly. Singular certificates can work too. For (x−1)² in (1,x) the unique Gram matrix [[1,−1],[−1,1]] is PSD of rank one. At any known zero a, PSD forces Qm(a) = 0. Add these linear equations before rounding.
 
 ## Lab solvers (smoke-tested 2026-12-09, WSL lab)
 
