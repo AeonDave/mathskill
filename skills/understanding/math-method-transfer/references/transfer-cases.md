@@ -8,8 +8,8 @@ For each case: what the method needs as input, what changed when it crossed fiel
 - **Origin.** Dvir, Kopparty, Saraf and Sudan trace it in computer science to list decoding (Sudan 1997) and extractors (Guruswami–Umans–Vadhan 2007), and they credit Wolff (1999) with the question while describing the mergers of Lu–Reingold–Vadhan–Wigderson (2003), whose analysis Dvir–Shpilka (2007) had improved through the finite-field Kakeya problem ([arXiv:0901.2529](https://arxiv.org/abs/0901.2529), introduction, §1.1–1.2).
 - **Transfer 1, Kakeya.** Every Kakeya set in F_qⁿ has size ≥ C_n qⁿ ([Dvir 2008, arXiv:0803.2336](https://arxiv.org/abs/0803.2336)). Adding vanishing with multiplicity raised it to qⁿ/2ⁿ, within 2 + o(1) of the upper bound for every n as q → ∞ ([DKSS 2009](https://arxiv.org/abs/0901.2529)); the improvement went back to extractors (mergers). Transfers often run in both directions.
 - **Transfer 2, caps.** Croot–Lev–Pach bounded progression-free sets in ℤ₄ⁿ by 4^{cn}, c ≈ 0.926 ([arXiv:1605.01506](https://arxiv.org/abs/1605.01506)); Ellenberg–Gijswijt adapted it to F_qⁿ: for α + β + γ = 0, γ ≠ 0, a set with no solution of αa₁ + βa₂ + γa₃ = 0 except a₁ = a₂ = a₃ has |A| ≤ 3m_{(q−1)n/3}, m_d the number of monomials with exponents ≤ q − 1 and degree ≤ d (Theorem 4); for caps in F₃ⁿ this is o(2.756ⁿ) (Corollary 5) ([arXiv:1605.09223](https://arxiv.org/abs/1605.09223)). What changed: a single polynomial vanishing on S became a rank bound for a polynomial in three groups of variables (now phrased as slice rank).
-- **Transfer 3, ℝ.** Over ℝ dimension counting alone fails (no finite field, no vanishing lemma of this form). Guth–Katz replaced it by polynomial partitioning, a polynomial ham-sandwich argument, for the Erdős distinct distances problem ([arXiv:1011.4105](https://arxiv.org/abs/1011.4105)). Dvir's survey of incidence applications: [arXiv:1208.5073](https://arxiv.org/abs/1208.5073).
-- **Stops.** Slice rank gives nothing for progressions in {1, …, N}: the integer problem is attacked by Fourier methods (below). Expect polynomial-method bounds to be exponentially good but not sharp at small n.
+- **Transfer 3, ℝ.** Restriction to a line still works over ℝ. More than d distinct zeros kill a polynomial of degree ≤ d on that line ([Guth–Katz, Lemma 4.15](https://arxiv.org/pdf/1011.4105#page=28)). What fails for a real Kakeya set is the finite count that funds interpolation on the **whole set** in [Dvir, Thm. 3](https://arxiv.org/pdf/0803.2336). Bounding volume by discretization gives tubes and near-incidences, while the zero test requires exact incidences.
+- **Stops.** In {0,…,8}, ternary 00, 12, 21 form a line over F₃ yet 0,5,7 are not in progression. Conversely 0,2,4 form a progression while 00,02,11 are not collinear. Check which implication the bound needs before choosing digit coordinates.
 
 Toy check of transfer 2 against the known maxima (step 3 of the protocol):
 
@@ -25,17 +25,21 @@ caps = {1: 2, 2: 4, 3: 9, 4: 20, 5: 45, 6: 112}   # OEIS A090245, exact maxima
 for n, a in caps.items():
     assert a <= 3 * m(n)
 assert [3 * m(n) for n in (4, 6)] == [45, 504]   # n=4: 45 vs 81 trivial; n=6: 504 vs true 112
-assert (3 * m(400)) ** (1 / 400) < 2.756 < 3   # Corollary 5: o(2.756^n)
+# Give each monomial of degree j weight x^j >= x^(2n/3).
+# Then m(n) <= ((1+x+x^2)/x^(2/3))^n for EVERY n. Cube to compare exactly.
+from fractions import Fraction as Q
+x = Q(3,5)
+assert (1+x+x*x)**3 / x**2 < Q(2756,1000)**3  # hence 3*m(n) = o(2.756^n)
 ```
 
 The bound beats the trivial 3ⁿ already at n = 4 but is 4.5 times the truth at n = 6: right exponential order of magnitude question, not a tool for exact small cases (those come from exhaustive search; [OEIS A090245](https://oeis.org/A090245)).
 
 ## Entropy compression: algorithms → combinatorics
 
-- **Input.** Bad events determined by few variables, each checkable and repairable by resampling its variables. **Engine.** Run the resampling algorithm; if it ran for t steps its log plus final state would encode the t·(bits per step) random bits used in fewer bits, impossible for large t. Termination gives existence and an algorithm.
+- **Input.** Use a fixed budget of t independent uniform q-ary choices. Inject the tapes still running after t choices into at most Bₜ (log, state) pairs by reversing the repairs. Then P(T>t) ≤ Bₜ/qᵗ. A bound below one for one t gives existence, convergence to zero gives almost sure termination, summability gives finite expected cost in choices. A single compressible tape can run arbitrarily long. [Esperet–Parreau, Lemmas 1–2 and §4.2](https://arxiv.org/pdf/1206.1535)
 - **Origin.** Moser's constructive proof of the local lemma for k-CNF ([arXiv:0810.4812](https://arxiv.org/abs/0810.4812)) and Moser–Tardos for the general local lemma ([arXiv:0903.0544](https://arxiv.org/abs/0903.0544)).
 - **Transfer.** Direct counting of algorithm logs, without the local lemma, for nonrepetitive sequences from lists ([Grytczuk–Kozik–Micek, arXiv:1103.3809](https://arxiv.org/abs/1103.3809)) and acyclic edge coloring ([Esperet–Parreau, arXiv:1206.1535](https://arxiv.org/abs/1206.1535)). What changed: the local lemma's dependency condition is replaced by a count of possible logs (often a Catalan-type count), so the bound comes from the problem-specific repair step; compare its constant with the local-lemma bound for the same problem before choosing.
-- **Stops.** Needs a repair step whose history can be reconstructed from the log and the final state; global constraints do not fit.
+- **Stops.** Include any initialization randomness and the position of the next repair in the reconstruction argument. A count of repair types without a decoder need not bound the number of tapes.
 
 ## Probabilistic method: probability → combinatorics
 
@@ -65,7 +69,7 @@ The bound beats the trivial 3ⁿ already at n = 4 but is 4.5 times the truth at 
 
 ## Fourier analysis → additive combinatorics
 
-- **Input.** A dense set in a finite abelian group or in {1, …, N}. **Engine.** A set with no three-term progression has a large nontrivial Fourier coefficient; pass to a sub-progression with increased density and iterate ([Roth 1953](https://zbmath.org/?q=an:0050.04002)).
+- **Input.** For f the indicator of a set of density α in a finite abelian group of **odd** order N, use normalized Fourier coefficients. If there are no proper 3-APs, α/N = Σ f̂(γ)² f̂(−2γ). Remove the zero frequency and use Parseval. For 1/N < α² < 1 some nontrivial coefficient has magnitude ≥ (α²−1/N)/(1−α). Doubling is invertible here. In F₂ⁿ even the whole group has no three distinct points in progression and every nontrivial Fourier coefficient vanishes. [Sanders, §§1,3](https://arxiv.org/pdf/0807.5101)
 - **What changed for longer progressions.** Linear Fourier coefficients do not control four-term progressions; Gowers introduced the uniformity norms U^k and proved quantitative Szemerédi ([GAFA 11 (2001) 465–588](https://zbmath.org/?q=an:1028.11005)).
 - **Model setting to integers, successful.** Kelley–Meka developed analytic techniques in F_qⁿ first and then integer analogues, proving that sets of density 2^{−O((log N)^β)} contain a 3-AP ([arXiv:2302.05537](https://arxiv.org/abs/2302.05537), 2023); Bloom–Sisask took β = 1/9: |A| ≤ exp(−c(log N)^{1/9})N ([arXiv:2309.02353](https://arxiv.org/abs/2309.02353), 2023). Lower bound: Behrend's 1946 construction, first improved beyond lower-order factors by [Elsholtz–Hunter–Proske–Sauermann, arXiv:2406.12290](https://arxiv.org/abs/2406.12290) (2024). Records as of these papers; re-check.
 - **Contrast.** The same F₃ⁿ problem is solved far better by the polynomial method, whose input (a finite field of fixed size with n → ∞) has no integer counterpart. Ask which input a model-setting proof uses before predicting that it transfers.

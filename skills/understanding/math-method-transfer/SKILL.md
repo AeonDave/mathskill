@@ -8,7 +8,7 @@ metadata:
 
 # Transfer a mathematical method
 
-A method transfers when every input its engine consumes has a counterpart in the target. Write the method in three slots before trying it anywhere: **input** (the structure it needs), **engine** (the one inference that does the work) and **output** (what it yields and in what form: qualitative, a bound, an algorithm). Most failed transfers fail at the input slot and are visible on a toy case in minutes.
+Isolate the inference doing the work and the structure it consumes. Carry the conclusion across with its quantifiers, loss of constants and parameter range. An analogue of the theorem's statement need not supply an analogue of its proof.
 
 ## Triage by situation
 
@@ -38,10 +38,10 @@ Each row's inputs, what changed in the transfer, where it stops, and the current
 
 1. **Slots.** Write input, engine, output of the source method in one line each, with the source theorem number.
 2. **Input audit.** For each input name its counterpart in the target or mark it missing. A missing input needs a replacement lemma: name it; the transfer is a conjecture until it is proved.
-3. **Known toy.** Pick the smallest target instance whose answer is known exactly (by exhaustive search, OEIS or a table) and compute what the transferred method predicts or bounds. A bound below the known truth refutes the transfer; a bound far above it says the method is not yet sharp there.
-4. **Near miss.** Pick an instance where one input fails (wrong field, sparse instead of dense, ℂ instead of ℝ). The transferred argument must fail there; if it does not, it proves too much.
+3. **Known optimum**. For an exact small value v test L ≤ v ≤ U. Only L > v or U < v is a contradiction. A bound on the other side can still be useless. Measure the slack against the incumbent.
+4. **Near miss**. Remove one input and pick an instance where the conclusion actually fails. A contraction on an incomplete space may still have a fixed point. For x ↦ x/2, [0,1) keeps 0 while (0,1] loses it. If the argument works on the former, isolate the weaker sufficient condition. If it claims existence on the latter, locate the invalid step.
 5. **Incumbent.** Run the target field's standard method on the same toy and compare outputs and costs.
-6. **Prior art.** Search the method's name together with the target's objects (zbMATH, arXiv full text; endpoints in `math-research-conduct`, `source-check.md`): most attractive transfers have been tried, and a documented failure saves the most time.
+6. **Prior art**. Search the source method under the target field's vocabulary. In papers on the nearest variant find the first change of hypotheses. The arXiv API searches metadata, so inspect the paper body for an unnamed special case.
 
 ## Trust flags
 
