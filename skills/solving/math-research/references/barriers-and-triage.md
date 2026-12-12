@@ -14,21 +14,22 @@ Before investing in an approach, check whether the target implies a named hard p
 5. **Explain the record.** Find the current best result, its year and method, and the reason its authors give for stopping there. If your method is theirs and yields more, locate the new ingredient. If none can be named, the extra strength is probably an error; run the failure-mode tests in `math-research-conduct`.
 6. **Decide.** Proceed with the named new ingredient; or re-scope to a partial result below; or switch to the nearest target not covered by the barrier. Record the triage in the handoff so the next session does not repeat it.
 
-## Ideal-ceiling gate before attacking a bound
+## Bound the method before optimizing its parameters
 
-- **Fix the target twice.** Obtain the record from two independent routes, the latest survey and the primary paper, or the stated value and a recomputation from the published witness, and attack only when they agree. Search authors' pages too (`math-research-conduct`, novelty protocol).
-- **Compute the ceiling.** Before launching a route, compute the best its method class could deliver under the most favourable assumptions: perfect cancellation, the conjectured exponent for every input, optimal free parameters, a union bound with no loss. If that ceiling misses the needed value, drop the route without running it. A kill resting on a published theorem (a proved limit of the method, an exact value) is final; a ceiling that hinges on an unsettled judgement is not a kill until settled. One multi-agent campaign found about a quarter of its attack runs were settled by a one-line or ten-minute check, an ideal ceiling below the need being one of its four such items ([ceiling gate, Phase 7](https://github.com/OctopusTide/claude-math-research-skill/blob/main/references/routes_and_attack.md), MIT; idea only).
+Write down the guarantee from the proposed argument. Optimize a relaxation over **all** its admissible parameter choices. If even the relaxed guarantee falls short, change the lossy step. A guessed constant or a finite parameter scan leaves that decision open.
 
-Discriminating example. As of 2026, 43 ≤ R(5,5) ≤ 46: Exoo's 1989 colouring of K₄₂, re-verified with proofs in [arXiv:2212.12630](https://arxiv.org/abs/2212.12630), and [Angeltveit and McKay 2024](https://arxiv.org/abs/2409.15709), whose computations both authors implemented independently. Raising the lower bound needs a 2-colouring of K₄₃ with no monochromatic K₅. A uniformly random colouring has expected C(n,5)·2⁻⁹ monochromatic K₅, below 1 only for n ≤ 11, and deleting one vertex per bad K₅ does no better: the first-moment route tops out near 11 vertices against 43 needed.
+To improve Exoo's R(5,5) ≥ 43 requires a two-colouring of K₄₃ avoiding monochromatic K₅. See `math-graph-theory`, `references/open-problems-and-records.md`, for the dated bounds, verified witness and fixed-graph extension test. In an independent fair colouring the expected number of bad five-sets is C(n,5)/512. Deleting a vertex per remaining bad five-set guarantees at least ⌈D(n)⌉ survivors for some colouring, with D(n)=n−C(n,5)/512. The forward difference 1−C(n,4)/512 is nonincreasing, so its sign change settles the **entire** parameter range.
 
 ```python
 from fractions import Fraction
-from math import comb
+from math import ceil, comb
 
-union = max(n for n in range(5, 100) if comb(n, 5) < 2**9)
-deletion = max(n - Fraction(comb(n, 5), 2**9) for n in range(5, 100))
-assert union == 11 and deletion < 11 < 43
+assert comb(11,5) < 512 <= comb(12,5)  # direct union bound
+assert comb(12,4) < 512 < comb(13,4)   # unrounded D peaks at n=13
+assert ceil(13 - Fraction(comb(13,5), 512)) == 11 < 43
 ```
+
+This limits that expectation estimate. Exploiting overlapping bad sets or a structured distribution changes the calculation. Failure of the estimate gives no upper bound on the Ramsey number.
 
 ## Five barriers and what each redirects
 
@@ -39,8 +40,8 @@ Each row is a statement about a class of methods, with its own hypotheses. Read 
 | Complexity theory | Relativization, natural proofs, algebrization | Oracle worlds give both P = NP and P ≠ NP [Baker–Gill–Solovay 1975](https://doi.org/10.1137/0204037). Under the stated pseudorandomness hypothesis, P/poly-natural properties cannot prove superpolynomial Boolean circuit lower bounds [Razborov–Rudich, Theorem 4.1](https://mit6875.github.io/PAPERS/natural_proofs.pdf). IP = PSPACE algebrizes, but P vs NP, P vs RP (separation) and NEXP ⊄ P/poly require non-algebrizing techniques [Aaronson–Wigderson, Theorems 3.7, 5.1, 5.3, 5.6](https://doi.org/10.1145/1490270.1490272). | Test oracle access separately: C ⊆ D algebrizes if `C^A ⊆ D^Ã` for every oracle A and allowed low-degree extension Ã; C ⊄ D algebrizes if `C^Ã ⊄ D^A` for every such pair. Arithmetization alone is not evidence that the argument is non-algebrizing. |
 | Analytic number theory | Parity problem of sieve theory | Sieve axioms alone are "largely (but not completely) unable to distinguish numbers with an odd number of prime factors from numbers with an even number", even assuming Elliott–Halberstam. Within that sieve model there is no nontrivial lower bound for twin primes; parity-only upper bounds in Tao's formulation miss by a factor of at least two. [Tao 2007](https://terrytao.wordpress.com/2007/06/05/open-question-the-parity-problem-in-sieve-theory/) | Results for almost primes, such as Chen's theorem. Arguments that add bilinear (Type II) information beyond the sieve, as for primes of the form a²+b⁴ (same post). |
 | PDE | Supercriticality of 3D Navier–Stokes | Tao constructs an averaged nonlinearity satisfying the energy cancellation and the harmonic-analysis bounds specified in his paper, with smooth divergence-free data whose solution blows up in finite time. This rules out a regularity proof using only properties retained by that averaged system, not regularity for the original equation. [Tao 2007](https://terrytao.wordpress.com/2007/03/18/why-global-regularity-for-navier-stokes-is-hard/) · [Tao 2014](https://arxiv.org/abs/1402.0290) | Perturbative results (small data, data near a special solution), exact solutions from symmetric data, and blow-up constructions for modified equations. |
-| Extremal combinatorics | Tower-type bounds in the regularity lemma | For summed irregularity ≤ ε|V|², the worst-case minimum number of parts is a tower of twos of height Θ(ε⁻²). [Fox and Lovász 2014, Theorems 1.1–1.2](https://arxiv.org/abs/1403.1768) | To beat this dependence in a bound that uses the partition size, exploit special structure or use weaker regularity with only the guarantees the application needs. |
-| Algebraic complexity | Limits of the laser method on Coppersmith–Winograd | Analysing higher tensor powers of the Coppersmith–Winograd identity "cannot result in an algorithm with running time O(n^2.3725)", and a wide class of variants cannot reach O(n^2.3078). ω = 2 is out of reach this way. [Ambainis, Filmus and Le Gall 2014](https://arxiv.org/abs/1411.5414) | A different starting tensor or a different method. Check the current record and its method before choosing either. |
+| Extremal combinatorics | Tower-type bounds in the regularity lemma | For summed irregularity ≤ ε\|V\|², the worst-case minimum number of parts is a tower of twos of height Θ(ε⁻²). [Fox and Lovász 2014, Theorems 1.1–1.2](https://arxiv.org/abs/1403.1768) | To beat this dependence in a bound that uses the partition size, exploit special structure or use weaker regularity with only the guarantees the application needs. |
+| Algebraic complexity | A barrier for a particular laser analysis | The 2.3725 threshold is for the canonical recursive analysis of powers of CW₅ ([Ambainis–Filmus–Le Gall, Table 3 and preceding paragraph](https://arxiv.org/pdf/1411.5414#page=34)). Treating it as a barrier for the tensor itself would reject [later combination-loss improvements](https://arxiv.org/pdf/2404.16349#page=5). | Compare the permitted partition, merging and loss accounting with the proof of the barrier. A larger power alone leaves the old restriction intact. |
 
 Using a barrier:
 

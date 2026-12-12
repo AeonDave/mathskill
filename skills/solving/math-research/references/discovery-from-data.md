@@ -46,8 +46,8 @@ with mp.workdps(15):
 assert mpf('8e-12') < abs(a*pi + b*e + c) < mpf('1e-11')   # false relation
 ```
 
-- **Precision budget.** Among integer vectors with entries up to H, some combination of n generic reals is as small as about H^(1−n). The spurious vector above has H ≈ 2·10⁵ and n = 3, and its residual at 40 digits is 9·10⁻¹², as that predicts. Work with more than (n−1)·log₁₀H digits plus a margin of 20, then recompute at double precision: a true relation's residual falls to the new precision, a false one stalls.
-- `pslq` returning `None` means the run did not find a relation under its coefficient, iteration and precision settings, not that no such relation exists. `findpoly(x, n)` is `pslq` on powers of x; raise `maxcoeff` and `maxsteps` from their small defaults.
+- **Precision budget.** Generic n-term combinations with coefficient height H can have residuals around H^(1−n). The spurious vector above has H ≈ 2·10⁵, n = 3 and residual about 9·10⁻¹². Recompute the same linear form at higher precision. For a checkable exclusion in a coefficient box use the ball and Gram determinant test in `math-experimental`.
+- `pslq` returning `None` means the run did not find a relation under its coefficient, iteration and precision settings, not that no such relation exists. `findpoly(x, n)` is `pslq` on powers of x; the `pslq` coefficient cutoff is strict in mpmath 1.3.0.
 - For `identify`, restrict the basis and reject large exponents or denominators.
 - PARI's `lindep` and `algdep` return a vector even when no relation exists: at 60 digits `lindep([Pi, exp(1), 1])` gives three 21-digit coefficients. Judge by coefficient size against precision. `lindep([zeta(2), Pi^2])` gives `[-6, 1]~`. (PARI/GP 2.15.4.)
 
@@ -62,19 +62,21 @@ mp.dps = 60
 x, d, S = sqrt(2) + sqrt(3), 4, 10**40
 rows = [[int(i == j) for j in range(d + 1)] + [int(floor(S * x**i + mpf(1)/2))] for i in range(d + 1)]
 a = [int(v) for v in fmpz_mat(rows).lll().table()[0]]
+assert a[0] in (-1, 1)
+a = [a[0]*v for v in a]
 assert a == [1, 0, -10, 0, 1, -1]
 t = sp.Symbol('t')
 assert sum(c*t**i for i, c in enumerate(a[:-1])) == sp.minimal_polynomial(sp.sqrt(2) + sp.sqrt(3), t)
 ```
 
-The last entry is a rounded scaled residual; verify the polynomial exactly as above.
+The last entry accumulates the separate roundings of the scaled powers. Verify the polynomial on the original algebraic number as above.
 
 ## Recurrences and closed forms in SymPy 1.14
 
 What exists, with the traps observed in 1.14.0:
 
-- `rsolve(eq, y(n), init)` solves linear recurrences with polynomial coefficients when hypergeometric solutions exist; `rsolve_poly`, `rsolve_ratio`, `rsolve_hyper` are the stages. `rsolve((n+2)*y(n+1) - (4*n+2)*y(n), y(n), {y(0): 1})` returns `4**n*RisingFactorial(1/2, n)/RisingFactorial(2, n)`.
-- `gosper_sum` is not a top-level name: `from sympy.concrete.gosper import gosper_sum`. `gosper_sum(k*factorial(k), (k, 0, n))` gives `n*factorial(n) + factorial(n) - 1`; `gosper_sum(1/k, (k, 1, n))` gives `None`: Gosper's algorithm decides that no hypergeometric antidifference exists. SymPy has no Zeilberger implementation.
+- `rsolve(eq, y(n), init)` searches for hypergeometric solutions of linear recurrences with polynomial coefficients; `rsolve_poly`, `rsolve_ratio`, `rsolve_hyper` are the stages. `rsolve((n+2)*y(n+1) - (4*n+2)*y(n), y(n), {y(0): 1})` returns `4**n*RisingFactorial(1/2, n)/RisingFactorial(2, n)`.
+- `from sympy.concrete.gosper import gosper_sum`. Before interpreting `None`, check the shift ratio with `hypersimp`. Both failed recognition and failed summation give `None`. See `math-asymptotics-and-special-functions` for the integer-parity example and a missing-root trap in `rsolve_hyper`.
 - `find_linear_recurrence` is a method of a sequence built from a tuple: `sequence((1, 2, 4, 8, 16)).find_linear_recurrence(5)` gives `[2]`. A list raises `AttributeError`. It attempts constant-coefficient fits through order ⌊n/2⌋, and with no extra equations even unrelated data can fit: twelve Catalan numbers return the spurious `[11, -45, 84, -70, 21, -1]`, thirteen return `[]`. With (1, 2, 4, 8, 16, 31) the answer is `[]`; with twelve terms of that sequence it is `[5, -10, 10, -5, 1]`, the degree-4 polynomial. Pass `d` and keep several terms beyond 2d.
 - `sympy.concrete.guess` has `find_simple_recurrence`, `guess_generating_function`, `guess` and `rationalize`. `find_simple_recurrence` returns `0` when it finds nothing, as for Catalan numbers. `guess_generating_function` raises `IndexError` on a list starting with 0; drop leading zeros and shift.
 

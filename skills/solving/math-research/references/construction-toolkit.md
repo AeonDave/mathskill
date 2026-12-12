@@ -4,7 +4,7 @@ Use this when a named instance needs an object beyond the published record: a co
 
 ## Start from the published witnesses
 
-- Download the record's explicit witnesses: the paper's appendix, supplementary files, the authors' repository. Run your own checker on each one, written from the definition and not from the authors' encoding, before building on it. A witness that fails your checker reveals a convention difference: index origin, whether x = y is allowed, a modulus, an endpoint.
+- Download the record's explicit witnesses: the paper's appendix, supplementary files, the authors' repository. Run your own checker on each one, written from the definition and not from the authors' encoding, before building on it. For a rejected witness, check indexing, repeated variables, modulus and endpoints before attributing the error.
 - Count the published witnesses up to the problem's symmetry group, then measure what they share. Look for a fixed point of an involution, invariance under a cyclic shift or modular reduction, the same block at the same position, the same partial frame. Shared structure is the cheapest ansatz for the next size. Compute the agreement between witnesses position by position: positions where all witnesses agree are where a large-neighbourhood search can start fixed.
 - Deduplicate new finds by a canonical form: the lexicographically least image under the group (permutations of colours or symbols, the problem's automorphisms), or nauty's canonical labelling when the object is a graph or can be encoded as one (`math-graph-theory`). Report counts of inequivalent objects, not raw solver hits.
 
@@ -13,8 +13,8 @@ Use this when a named instance needs an object beyond the published record: a co
 | Ansatz | Shrinks the search by | Check before trusting it |
 |---|---|---|
 | Invariance under an involution (reflection x ↦ N − x, complement) | About half the variables | It can make the next size infeasible outright (below) |
-| Invariance under a cyclic group, or the constraint read modulo N | A factor near the group order | The modular constraint is stronger than the integer one: a modular witness is a witness, a modular failure excludes nothing |
-| Prescribed automorphism group (Kramer–Mesner, orbit variables) | The number of orbits | Only objects with that group are reachable |
+| Cyclic symmetry or modular avoidance | Symmetry ties orbit variables. Modular constraints can add forbidden patterns | Prove every forbidden integer configuration maps to a forbidden modular one. Check collisions, especially if residues must be distinct |
+| Prescribed automorphism group (Kramer–Mesner, orbit variables) | The number of orbits | Requires G ≤ Aut(object), allowing strictly larger automorphism groups |
 | Fixed frame copied from known witnesses | The fixed positions | The frame may be the obstruction; free it when cores keep naming it |
 | Block or template structure from a smaller object | Everything inside the blocks | The template's hypotheses on the base object must hold, and the assembled object still needs the checker |
 
@@ -24,7 +24,7 @@ Three trust flags follow.
 - An infeasible ansatz excludes the ansatz, never the instance. Say "no reflection-invariant solution exists at n", not "no solution exists".
 - Feasibility under an ansatz tied to n is not monotone in n, while the unrestricted problem usually is: restricting a witness for n to its first n − 1 positions keeps it a witness. Restricting it does not keep reflection invariance. Scan every n, or every residue class of n, separately. Increasing n until the first failure, or bisecting, misses the record.
 
-Discriminating example. Colour 1..n with 3 colours avoiding a monochromatic 3-term progression; the unrestricted maximum is 26. Under reflection invariance, every odd n from 13 to 25 is infeasible, because the centre m and a reflected pair m − d, m + d form a progression. Yet n = 26 is feasible. A scan that stops at the first failure reports 12.
+Colour 1..n with 3 colours avoiding monochromatic 3-term progressions. A reflection-invariant witness exists at 26 even though the first failure is at 13. At odd n every reflected pair must avoid the centre colour. At 13 that leaves 2⁶ half-words to refute. Each larger odd instance contains the same centred interval.
 
 ```python
 from pysat.solvers import Solver
@@ -49,17 +49,20 @@ def feasible(n, k, reflect=False):
         return s.solve()
 
 assert feasible(26, 3) and not feasible(27, 3)                  # unrestricted maximum 26
-assert [n for n in range(1, 27) if feasible(n, 3, reflect=True)][12:] == [14, 16, 18, 20, 22, 24, 26]
-assert not feasible(13, 3, reflect=True)                         # the first failure is not the maximum
+assert [n for n in range(1, 27) if feasible(n, 3, reflect=True)] == list(range(1,13)) + list(range(14,27,2))
+from itertools import product
+for half in product(range(2), repeat=6):
+    w = half + (2,) + half[::-1]
+    assert any(w[i] == w[j] == w[2*j-i] for i in range(13) for j in range(i+1,13) if 2*j-i < 13)
 ```
 
 ## Exact solvers as construction engines
 
-- **SAT through PySAT** (`python-sat`, which bundles CaDiCaL, Glucose, MiniSat and others; `Solver(name="cadical195")`). Keep one solver object alive and pass decisions as `assumptions`, so fixing and freeing a window costs no re-encoding. After an UNSAT answer under assumptions, `get_core()` returns assumptions sufficient for the conflict. Free those positions and solve again: this is the conflict-driven version of "extend a smaller witness" in [finite search](finite-search.md). The core is not minimal, so it frees more than necessary.
+- **SAT through PySAT**. Keep the formula alive and pass temporary decisions as `assumptions`. After UNSAT, release positions named in [`get_core()`](https://pysathq.github.io/docs/html/api/solvers.html#pysat.solvers.Solver.get_core). A core need not be minimal. If it is empty or unavailable, solve once without assumptions. This separates failure of the fixed window from failure of the base encoding.
 - **Seed the solver with a known object.** `set_phases(literals)` makes the solver try the old witness's values first without forcing them. It changes the search order, never the answer.
-- **Cardinality and weights.** Use `pysat.card.CardEnc` (or the incremental `ITotalizer` for a bound that will be tightened) rather than hand-written pairwise clauses. For linear objectives with many integer variables, OR-Tools CP-SAT with `model.add_hint(var, value)` from a known witness is often faster; its status semantics are in [computational tools](computational-tools.md).
-- **Value symmetry.** When colours or symbols are interchangeable, require that symbol j + 1 first appears after symbol j. This keeps at least one representative of every orbit, so it is exact for existence. Variable symmetries need a lex-leader constraint for generators of the group you actually verified. For an exclusion, the symmetry-breaking argument is part of the proof and sits outside DRAT (`math-combinatorial-designs`, computation reference).
-- **Near-witnesses by MaxSAT.** Make the domain constraints hard and each forbidden pattern a soft clause of weight 1; `pysat.examples.rc2.RC2` returns an assignment with the fewest violations. Cost 0 is a witness. A positive optimum means the encoded instance has no witness, not only the neighbourhood. A good near-witness is a seed for the next round. Use it to find where the obstruction concentrates. An exact optimum is within reach only for small instances; at research size, run MaxSAT on the window a large-neighbourhood step frees, and take the violation count of local search as the global measure.
+- **Cardinality**. With [`CardEnc.atmost`](https://pysathq.github.io/docs/html/api/card.html#pysat.card.CardEnc.atmost) allocate decisions and auxiliaries in one `IDPool` passed as `vpool`, or pass the maximum allocated `top_id` and update it after each encoding. For counting see [finite search](finite-search.md).
+- **Symmetry**. If colours are interchangeable, require first appearances in colour order. Comparisons x ≤lex g(x) for generators retain the orbit minimum but can leave duplicates. With left rotation, 010 ≤ 100 survives even though the second rotation gives 001. Existence and orbit counting need different arguments.
+- **Near-witnesses by MaxSAT**. Make the domain hard and each forbidden pattern soft with weight 1. Recompute the cost in the original problem. A certified positive optimum excludes witnesses only for the encoded domain, which in a repair step can be a single window. Use residual violations to choose the next window.
 
 ```python
 from pysat.examples.rc2 import RC2
@@ -81,8 +84,12 @@ def colouring(model, n, k):
     true = set(model)
     return {i: next(c for c in range(k) if var(i, c, k) in true) for i in range(1, n + 1)}
 
-def check(col, n):        # the original definition, independent of the encoding
-    return all(len({col[a], col[a + d], col[a + 2 * d]}) > 1 for a, d in progressions(n))
+def violations(col, n, k):
+    if set(col) != set(range(1,n+1)) or any(c not in range(k) for c in col.values()):
+        raise ValueError("invalid colouring")
+    # Independent endpoint enumeration, without the encoder's progressions().
+    return sum(col[a] == col[(a+b)//2] == col[b]
+               for a in range(1,n+1) for b in range(a+2,n+1,2))
 
 k = 3
 ap = lambda n: [[-var(a + j * d, c, k) for j in range(3)] for a, d in progressions(n) for c in range(k)]
@@ -90,15 +97,24 @@ with Solver(name="cadical195", bootstrap_with=hard(20, k) + ap(20)) as s:
     assert s.solve()
     old = colouring(s.get_model(), 20, k)
 
-# Extend to 26 keeping as much of the old witness as cores allow.
-fixed = dict(old)
-with Solver(name="cadical195", bootstrap_with=hard(26, k) + ap(26)) as s:
-    s.set_phases([var(i, c, k) for i, c in old.items()])
-    while not s.solve(assumptions=[var(i, c, k) for i, c in fixed.items()]):
-        core = set(s.get_core())
-        fixed = {i: c for i, c in fixed.items() if var(i, c, k) not in core}
-    new = colouring(s.get_model(), 26, k)
-assert check(new, 26) and all(new[i] == c for i, c in fixed.items())
+def extend(n):
+    fixed = dict(old)
+    with Solver(name="cadical195", bootstrap_with=hard(n, k) + ap(n)) as s:
+        s.set_phases([var(i,c,k) for i,c in old.items()])
+        while not s.solve(assumptions=[var(i,c,k) for i,c in fixed.items()]):
+            core = set(s.get_core() or [])
+            if not core:
+                fixed.clear()
+                if not s.solve():
+                    return None
+                break
+            fixed = {i:c for i,c in fixed.items() if var(i,c,k) not in core}
+        new = colouring(s.get_model(), n, k)
+        assert all(new[i] == c for i,c in fixed.items())
+        return new
+
+assert violations(old,20,k) == violations(extend(26),26,k) == 0
+assert extend(27) is None
 
 # At 27 no witness exists; MaxSAT reports the fewest monochromatic progressions.
 w = WCNF()
@@ -108,7 +124,7 @@ for cl in ap(27):
     w.append(cl, weight=1)
 with RC2(w) as rc2:
     near = colouring(rc2.compute(), 27, k)
-    assert rc2.cost == 1 and not check(near, 27)
+    assert rc2.cost == violations(near,27,k) == 1
 ```
 
 ## When exact search stalls
@@ -123,7 +139,7 @@ with RC2(w) as rc2:
 - A claim of a new record needs:
   - the explicit object in a plain format;
   - the checker and its output;
-  - the count of inequivalent finds;
+  - the orbit convention and deduplication check if claiming a count,
   - a dated check of the live literature, including the authors' repositories and recent arXiv listings, because records on named instances move without a journal version.
 
   [AI search loops](ai-search-loops.md) owns the claim protocol for machine-found objects.
