@@ -10,13 +10,11 @@ Tested 2026-12-09 with python-flint 0.9.0 and PARI/GP 2.17.4 (Sage 10.10 lab; `o
 | P-recursive / D-finite (polynomial coefficients; holonomic GF) | Sage `ore_algebra`: `guess(data, OreAlgebra(QQ['n'],'Sn'))` (shift) or `OreAlgebra(QQ['x'],'Dx')` (ODE); Maple `gfun:-listtorec`, `listtodiffeq`; FriCAS `guessPRec`, `guessHolo`; Mathematica `FindSequenceFunction` | ore_algebra installs with `sage -pip install --no-build-isolation git+https://github.com/mkauers/ore_algebra.git` ([README](https://github.com/mkauers/ore_algebra)) |
 | Algebraic GF P(x, f(x)) = 0 | GP `seralgdep(s, p, r)` (degree p in f, degree r in x); Maple `listtoalgeq`; FriCAS `guessAlg`; ore_algebra with a commutative algebra | `seralgdep(Catalan series in t, 2, 2)` returned `t*x^2 - x + 1` |
 | Non-linear ODE, exp of rational, q-analogues | FriCAS `guessADE`, `guessExpRat`, q-shift algebras in ore_algebra | [FriCAS Guess API](https://fricas.github.io/api/Guess.html) |
-| Closed form in elementary/special functions | Mathematica `FindSequenceFunction` (returns `DifferenceRoot` objects when no closed form; returns unevaluated on failure; by default fits earlier terms and validates on later ones, per its [reference page](https://reference.wolfram.com/language/ref/FindSequenceFunction.html)); then `rsolve` / Petkovšek's Hyper on the guessed recurrence | A closed form found from a proved recurrence is a theorem; from terms alone it is a guess |
+| Closed form in elementary/special functions | Mathematica `FindSequenceFunction` (returns `DifferenceRoot` objects when no closed form; returns unevaluated on failure; by default fits earlier terms and validates on later ones, per its [reference page](https://reference.wolfram.com/language/ref/FindSequenceFunction.html)); then `rsolve` / Petkovšek's Hyper on the guessed recurrence | Check the formula in the proved recurrence, including initial data and singular steps |
 
 ## How many terms make a guess credible
 
-Count before you fit. For Σ_{j=0}^{r} p_j(n) a(n+j) = 0 with deg p_j ≤ d there are U = (r+1)(d+1) unknowns and N − r equations from N terms. A kernel always exists when N − r < U. Keep spare = N − r − U ≥ 10 (each spare equation is one independent chance to fail) and require a one-dimensional kernel. For an ODE ansatz Σ q_i(x) D^i f = 0 of order r, degree d the count is the same with series coefficients. For Berlekamp–Massey the minimal order d is determined by 2d terms; every term beyond that is a check.
-
-Even many spares certify nothing: the recurrence must be proved. They make the guess worth proving, and the kernel dimension tells you whether you fitted a family.
+For Σ_{j=0}^r p_j(n) a(n+j) = 0 with deg p_j ≤ d, N terms give N−r rows for U = (r+1)(d+1) unknowns. Below U rows a fit is forced. Count **rank**, not independent trials. Nullity one singles out a candidate up to scale. Higher nullity can just reflect polynomial multiples or shifts of a lower-order relation. Reduce the ansatz and withhold a fresh tail. For an ODE of order r, differentiating a series known modulo x^N leaves coefficients through x^(N−r−1) available in general.
 
 Discriminating failures:
 - `bestapprPade` on 30 Catalan numbers (algebraic, not rational GF) returned a degree-14/15 rational function: all 30 coefficients consumed, zero spare. A rational GF is credible only if its degree is well below N/2.
@@ -65,7 +63,7 @@ The recovered operator is Apéry's, as listed in [OEIS A005259](https://oeis.org
 When terms are huge rationals (or cost a lot), guess modulo several word-size primes, as above, instead of over Q:
 1. Compute a(n) mod p directly (do not reduce a float or a huge rational late).
 2. Solve the ansatz mod p₁, p₂, …; discard primes where the kernel dimension jumps (bad reduction).
-3. Combine coefficients by CRT and recover rationals by rational reconstruction (Sage `rational_reconstruction(c, M)`, GP `bestappr(Mod(c, M))`; both return `3/7` from the residue of 3/7 mod 10⁹+7), stopping when one more prime leaves them unchanged.
+3. Fix a common nonzero pivot and normalize it to 1 **in every prime** before CRT. Skip primes that annihilate the pivot. Try rational reconstruction after each lift. Stability at a fresh prime is a stopping heuristic. A proved numerator bound A and denominator bound B give uniqueness for modulus M > 2AB and denominators coprime to M, by cross multiplication.
 4. Verify the lifted operator over Q on all terms, including terms not used in step 2.
 The cost is linear algebra over F_p plus CRT, far below fraction-free elimination over Q; the order–degree trade-off (a non-minimal-order operator can have much smaller degree and need fewer terms) is exploited by ore_algebra's guesser.
 
@@ -77,19 +75,31 @@ The cost is linear algebra over F_p plus CRT, far below fraction-free eliminatio
 
 ## Asymptotics from terms
 
-- **From a guessed recurrence.** The roots of the leading characteristic polynomial (top-degree coefficients of p_j) give the exponential growth μ; the indicial equation at that root gives the exponent θ in a(n) ~ C μⁿ n^θ (Birkhoff–Trjitzinsky; transfer from the GF's singularities in the D-finite case). This is exact given the recurrence once the root of maximal modulus is unique (otherwise a(n) is a combination of the dominant roots and μ needs the initial values); C is usually only numerical (Apéry: μ = (1+√2)⁴, θ = −3/2, as A005259 lists).
-- **From terms only.** Ratio method r(n) = a(n)/a(n−1) = μ(1 + θ/n + O(n⁻²)): estimate μ by Richardson on r(n), then θ from n(r(n)/μ − 1). GP `limitnum(n -> r(n))` and `asympnum(n -> a(n)/(mu^n*n^theta))` once μ and θ are guessed (`high-precision-evaluation.md`).
+- **From a recurrence.** First test for a factorial scale. In Σ pⱼ(n)a(n+j) = 0, a trial factor (n!)^κ forces the maximum of deg pⱼ + κj over nonzero coefficients to occur at least twice for a balance with finite nonzero exponential base. Use the Newton polygon ([Mezzarobba–Salvy §2, Algorithm 1](https://arxiv.org/pdf/0904.2452#page=6)). A unique dominant characteristic root can have zero amplitude. The recurrence a(n+2)−3a(n+1)+2a(n)=0 with a(0)=a(1)=1 has no 2ⁿ contribution. For a rational generating function cancel common factors before reading poles.
+- **From terms only.** Under an expansion Cμⁿ n^θ(1+c/n+O(n⁻²)), r(n) = a(n)/a(n−1) = μ(1+θ/n+O(n⁻²)). Fit μ first, then θ from n(r(n)/μ−1). An error in μ gets amplified by n.
 - **How far to trust a fitted exponent.** Richardson assumes corrections in integer powers of 1/n. Logarithmic factors (n^θ log n), confluent corrections n^(−Δ) with non-integer Δ, or oscillation (complex dominant roots, periodic terms) make the fitted θ drift slowly with N. Report θ only to the digits that agree across two disjoint windows of n and two extrapolation orders, and say that it is a fit. Rational recognition of θ or C (`asympnum`, `identify`) is a further guess.
-- **Differential approximants.** For a series with algebraic singularities and few terms, fit a low-order inhomogeneous linear ODE to the truncated series (the D-finite ansatz with spare = 0 allowed) and read singularity and exponent from its indicial equation; repeat across orders and degrees and keep only stable values. The spread across approximants is the honest error bar.
+- **Differential approximants.** For a series with algebraic singularities and few terms, fit a low-order inhomogeneous linear ODE to the truncated series (the D-finite ansatz with spare = 0 allowed) and read singularity and exponent from its indicial equation; repeat across orders and degrees and keep only stable values. Their spread measures sensitivity to the fit. Shared bias can survive every order.
 
 ## Hand-off to a proof
 
 | Guess | Proof route |
 |---|---|
 | Recurrence for a definite hypergeometric sum | Zeilberger / creative telescoping (certificate checkable by rational-function identity); `math-asymptotics-and-special-functions` |
-| Two D-finite sequences equal | Both satisfy one operator (closure properties: LCLM, symmetric product in ore_algebra) and agree on initial values beyond the largest integer root of the leading coefficient |
+| Two D-finite sequences equal | Prove a common annihilator (e.g. a left common multiple). Compare the initial block and every value skipped by a singular leading coefficient, as below |
 | Algebraic GF | Derive the equation combinatorially (kernel method, grammar) or verify the guessed equation against a D-finite equation proved separately |
-| Rational GF from a transfer matrix | Exhibit the transfer matrix; its characteristic polynomial bounds the order, so 2·(bound) terms then prove the recurrence |
+| Rational GF from a transfer matrix | Verify the representation and check the residual using its state dimension, as below |
 | Congruence | Lucas/Dwork theory for the specific sum, or a constant-term representation |
 
-The last row is the general principle: an a priori bound on order and degree (from a transfer matrix, a holonomic closure bound or a dimension count) turns "N terms fit" into a proof when N exceeds the number required by the bound.
+## When finitely many checks prove the guess
+
+**Constant coefficients.** Suppose a(n) = u Tⁿ v over a field for all n ≥ 0, with a proved d × d transfer matrix. For a proposed polynomial P of degree r the residual is b(n) = u Tⁿ P(T)v. By Cayley–Hamilton it suffices to check b(0), …, b(d−1), using d+r terms. The cutoff can be sharp. Take T sending eᵢ to eᵢ₊₁ and e_d to zero, v=e₁, u=e_dᵀ and P=1. The first d−1 residuals vanish and the next is 1. For r ≤ d this explains the 2d budget. A shorter certificate is a linear dependence of the Krylov vectors v,…,Tʳv with coefficients P, but requiring P(T)v = 0 can miss modes killed by u. Check in the target field. Modulo 5, a(n) = 1+5·2ⁿ fits P = X−1 forever, yet over ℚ b(0) = 5.
+
+**Polynomial coefficients in characteristic zero.** An order and degree bound alone gives no such cutoff. For a proved common recurrence starting at n₀, compare the first r values from n₀ and each a(m+r) where m ≥ n₀ is an integer root of pᵣ. Induction now covers every step. Check any earlier prefix separately. Modulo p the singular residue classes can recur indefinitely. A common polynomial factor can mask a missing step, so recheck its roots before cancelling it.
+
+```python
+from math import comb
+m = 100
+a = [comb(n,m) for n in range(2*m)]
+assert all((n+1-m)*a[n+1] == (n+1)*a[n] for n in range(len(a)-1))
+assert not any(a[:m]) and a[m] == 1   # the zero sequence also solves this order-1 equation
+```

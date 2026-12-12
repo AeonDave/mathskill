@@ -19,13 +19,13 @@ Probed 2026-12-09. Query syntax and JSON endpoints for OEIS, LMFDB, arXiv, zbMAT
 ## OEIS in depth
 
 - **Keywords** ([definitions](https://oeis.org/eishelp2.html)): `nice` exceptionally nice; `core` important; `easy` terms easy to compute; `hard` next term not known and may be hard to find; `more` more terms needed; `fini` finite and `full` all terms given (DATA or b-file); `unkn` little known, an unsolved problem; `obsc` obscure; `uned` not edited; `probation` provisional, may be deleted; `dead` erroneous or duplicated; `nonn` all displayed terms are nonnegative, "it is not excluded that later terms become negative"; `base` base-dependent; `changed`/`new` set automatically.
-  So `hard`/`more` tell you that extending the sequence is a contribution, `unkn` that a formula would be new to the OEIS (not necessarily to the literature), and `uned`/`probation` that the definition itself may be unreliable.
+  Before proposing an extension, compare the last term of the b-file and read COMMENTS. A stale keyword can survive an update to either.
 - **b-files**: `https://oeis.org/A000108/b000108.txt` returned 300 KB of `n a(n)` lines after `#` comments. Use them for held-out terms; their provenance (computed by whom, with what) is in the entry's LINKS line, and long b-files are not always independently verified.
 - **Offsets**: JSON `offset` is a string: the first number is the index of the first term, the second the position of the first term with |a(n)| > 1 (Catalan 1, 1, 2, …: `"0,3"`). Shifted indexing is the most common false mismatch.
 - **Signs and transforms**: search the absolute values, the sequence with leading terms dropped, first differences, and the sequence divided by an obvious factor (n!, 2ⁿ).
 - **Superseeker** ([email servers page](https://oeis.org/ol.html)): an email server that, beyond lookup, "will also apply a large number of algorithms" to explain a sequence; send a message without subject containing a line `lookup 1 3 5 7 …`; one request per user per hour. Reply time and current operation are not stated: treat it as optional, and run your own guessers (`guessing-sequences.md`) first.
 - **Formulas in entries** come with an author and date. A formula signed by a contributor without a reference or proof is an observation. Example: the Apéry numbers entry [A005259](https://oeis.org/A005259) carries a 2026 comment claiming a congruence conjectured by Z.-W. Sun "holds for all n"; read such comments as claims to verify.
-- **API pacing and paging** (confirmed 2026-12-09). JSON: `https://oeis.org/search?q=1,1,2,3,5&fmt=json&start=0`; also `fmt=text`. The payload is a top-level JSON array. Default page size 10; `n=` raises it up to 100 (`n=200` returned 100). `robots.txt` sets `Crawl-Delay: 10` seconds (all user agents). Anonymous paging cap: `start` above 100 returns HTTP 403 ("Sign in to see search results past the first 100"); `start=100&n=100` still answers, so at most 200 results are reachable without an account. A query matching too many entries (e.g. `q=prime`) returns JSON `null` (HTTP 200, body `null`, 4 bytes). Term search matches the DATA line only; `#42` searches 42 as a word across all fields. No official rate-limit header is returned; respect the 10-second crawl delay.
+- **Long matches**. A term query can miss values found only in a b-file. Compare by index, especially at offsets where formulas change. For paging, ambiguous `null` responses and the commit-pinned OEIS export see `math-research-conduct`, `source-check.md`.
 
 ## LMFDB coverage and reliability
 
@@ -50,7 +50,7 @@ curl -sL -X POST \
 
 Returned 3 rows: `11.a1` (rank 0, torsion []), `11.a2` (rank 0, torsion [5]), `11.a3` (rank 0, torsion [5]). Server reported LMFDB 1.28.1.
 
-**Public Postgres mirror** (credentials from the [lmfdb-mcp README](https://github.com/AndrewVSutherland/lmfdb-mcp#architecture)): host `devmirror.lmfdb.xyz`, port 5432, database `lmfdb`, user `lmfdb`, password `lmfdb`. Connect with `psql -h devmirror.lmfdb.xyz -U lmfdb lmfdb` or any Postgres client. The same 100,000-row cap applies when queried through the MCP server; direct psql has no stated cap.
+**Public Postgres mirror**. Check the [server's architecture notes](https://github.com/AndrewVSutherland/lmfdb-mcp#architecture) for current connection details. Run an explicit count with the same predicate before treating an export as exhaustive.
 
 **Trust note.** The mirror can lag the production LMFDB; record the query, table name and date with every result. Each collection's `Completeness` and `Reliability` pages govern what absence or a displayed value certifies (see the section above). No licence file exists in the MCP repository (checked 2026-12-09): use the endpoint, copy no code.
 
@@ -58,7 +58,7 @@ Returned 3 rows: `11.a1` (rank 0, torsion []), `11.a2` (rank 0, torsion [5]), `1
 
 - **D-finite functions**: the Dynamic Dictionary of Mathematical Functions (DDMF, `ddmf.msr-inria.inria.fr`) gave no HTTP response on 2026-12-09. Generate the same information (ODE, series, asymptotics) with ore_algebra or gfun from the defining equation.
 - **Constants**: OEIS `cons` entries are the most reliable digit lookup; the Plouffe/CECM ISC endpoints were unreachable on 2026-12-09 (details in `integer-relations-and-recognition.md`).
-- **Literature search on a found object**: zbMATH Open (MSC-filtered, reviews) and arXiv full-text search via the endpoints in `source-check.md`; search the A-number, the LMFDB label and the operator's AESZ number as strings, since papers cite them.
+- **Literature search on a found object**. Search the A-number, LMFDB label or AESZ number in paper text as well as zbMATH reviews. The [arXiv API, §5.1](https://info.arxiv.org/help/api/user-manual.html#51-details-of-query-construction) searches metadata. A mention confined to a table can escape it.
 - **Knot invariants in code**: Sage `from sage.knots.knotinfo import KnotInfo; KnotInfo.K4_1.determinant()` returned 5 (Sage 10.10); the standalone PyPI package `database_knotinfo` (version 2026.12.7) ships the tables.
 - **FindStat API**: `https://www.findstat.org/api/StatisticsDatabase/St000001` returns JSON.
 
