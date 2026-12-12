@@ -25,7 +25,18 @@ Early termination of CRT/p-adic lifting (stop when the image stabilises) is Mont
 
 - Mathematica `Integrate`, `Sum` and friends take `GenerateConditions`: `Automatic` "return[s] a condition only if it is not generically satisfied", `True` returns every needed condition, `False` none, `All` a `Piecewise` of all cases ([doc](https://reference.wolfram.com/language/ref/GenerateConditions.html)). A parameter-dependent answer under the default can be wrong on a measure-zero or boundary set (a = 0, integer parameters, a pole hitting the contour). Rerun with `GenerateConditions -> True` and with `Assumptions`.
 - Maple: `assume` attaches properties; results are valid only under them, and `additionally` stacks them ([assume](https://www.maplesoft.com/support/help/maple/view.aspx?path=assume)). A result computed before `assume` keeps the old variable.
-- SymPy: `integrate(exp(-a*x),(x,0,oo))` returned `Piecewise((1/a, Abs(arg(a)) < pi/2), (Integral(...), True))`; keep the condition. `sqrt(x**2)`, `log(exp(x))`, `asin(sin(x))` stay unsimplified for an assumption-free `x`; declaring `positive=True` licenses the rewrite. Classes to check by hand: definite integrals through an antiderivative with a discontinuity on the path, `solve` dropping solutions where a denominator vanishes, `simplify` choosing a branch. Check any definite integral numerically (`Integral(...).evalf()` or `mpmath.quad`) and any antiderivative by differentiation.
+- SymPy. Preserve the domain before simplifying. Real positivity licenses √(x²) = x but the principal [arcsine](https://docs.sympy.org/latest/modules/functions/elementary.html#sympy.functions.elementary.trigonometric.asin) undoes sine only for x ∈ [−π/2,π/2]. [`Piecewise`](https://docs.sympy.org/latest/modules/functions/elementary.html#sympy.functions.elementary.piecewise.Piecewise) takes the first true branch and returns `nan` if none fires. In 1.14.0 even a whole missing interval can disappear in simplification.
+
+```python
+from sympy import Piecewise, Symbol, asin, nan, pi, simplify, sin, sqrt
+x = Symbol("x", positive=True)
+assert sqrt(x**2) == x and asin(sin(2)) == pi-2
+p = Piecewise((0, x < 1))
+assert simplify(p) == 0 and p.subs(x,2) is nan
+```
+
+For two piecewise expressions intersect their effective branches, removing regions taken by earlier conditions on each side. Check coverage first, including endpoints, then prove equality on every nonempty intersection.
+
 - SymPy 1.14 signals that look like answers (local run, 2026-12-09): `simplify((x**2-1)/(x-1))` gives `x + 1` and drops x ≠ 1; `S('0.1')+S('0.2')-Rational(3,10)` gives `5.55e-17` (a decimal literal is a float: write `Rational(1,10)`); `solveset(x**2+1, x)` is over ℂ (`{-I, I}`) and `EmptySet` only with `Reals`; `roots(x**5-x-1)` returns `{}`, which means "no radical roots found", not "no roots" (`Poly(...).all_roots()` gives `CRootOf(x**5 - x - 1, 0)`); a divergent definite integral has no single signal: `nan` for ∫₋₁¹ dx/x, `oo` for ∫₀¹ dx/x, `AccumBounds(0, 2)` for ∫₀^∞ sin x dx; `limit(1/x, x, 0)` is the right-hand limit `oo` (pass `dir='+-'` for two-sided); `isprime(2**127-1)` is `True`, but above 2^64 that is a BPSW verdict, and with `gmpy2` installed SymPy runs BPSW from the start: certify with PARI `isprime` or an ECPP certificate.
 - Sage symbolic ring: `bool(a == b)` False means "could not prove"; details and the exact rings to move to are in `sagemath`.
 
