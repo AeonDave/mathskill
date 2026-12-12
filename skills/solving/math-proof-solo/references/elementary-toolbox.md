@@ -19,7 +19,7 @@ For a failed proof, distinguish the first invalid inference from a false answer.
 
 ## Checks on a closed step
 
-- **One-line step test.** State the key step as a lemma in full generality and try to break it on the smallest case. "A symmetric matrix with positive entries is positive definite" dies on [[1,2],[2,1]] (determinant −3). If the general lemma is false but the instance survives, the proof must name the extra structure the instance has (here, diagonal dominance would do).
+- **One-line step test.** A real symmetric matrix with positive entries need not be positive definite ([[1,2],[2,1]] has determinant −3). Even weak diagonal dominance admits the all-ones 2×2 matrix. [Strict diagonal dominance with positive diagonal](https://nhigham.com/2021/04/08/what-is-a-diagonally-dominant-matrix/) suffices by Gershgorin.
 - **Huge recurrences.** Never evaluate a doubly exponential sequence exactly; reduce mod 2^m (or p^m), or track a valuation, and prove the periodicity or the valuation pattern you observe. For a₀ = 1, aₙ₊₁ = aₙ² + 1, the parity alternates, so v₂(aₙ) = 1 for every odd n:
 
   ```python

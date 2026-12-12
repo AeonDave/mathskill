@@ -8,29 +8,28 @@ metadata:
 
 # Single-author proof
 
-Put the exact statement above the work: domains, quantifier order, conventions, every side condition. If the wording admits two readings, give an instance on which they differ, and prove each reading separately or the one the user fixed.
+## Diagnose the first missing implication
 
-## Workflow
+| Where the proof stops | Test | Repair or obstruction |
+|---|---|---|
+| A second “without loss of generality” makes the problem easy | Compute the stabilizer of the first normalization. A common permutation can sort a in Σaᵢbᵢ. For distinct aᵢ this leaves only the identity | Sorting both (1,2) and (2,1) changes 4 to 5. Prove an extremal rearrangement in the needed direction or keep the relative order |
+| A sharp inequality resists decomposition | Write the slack along a feasible path through equality. Compare its order of vanishing with each proposed nonnegative summand | If the slack is O(t⁴), a summand ct²+o(t²) with c>0 already rules out the decomposition. Include any vanishing weight in the order count |
+| The induction step appeals to a different problem of the same size | Draw the calls with their parameter changes. Seek a secondary measure that drops on every size-preserving call | A(n) using B(n) and B(n) using A(n−1) works with ranks 2n+1 and 2n, respectively, and appropriate bases. Replacing A(n−1) by A(n) leaves a cycle |
+| A proposed bridge lemma is false | Test its counterexample against the original hypotheses and the negation of the target separately | If the example cannot arise, isolate the missing invariant of reachable objects. If the example meets the target, weaken the bridge to what the next step needs |
+| A limiting argument gives the right value but no extremizer | Normalize a maximizing sequence and check whether the objective survives the convergence actually obtained | On ℓ², the unit vectors converge weakly to zero while their squared norms stay 1. Weak lower semicontinuity serves minimization. Maximization needs the opposite direction or a separate compactness argument |
 
-1. **Try to refute first.** Evaluate small, degenerate and extremal instances exactly before investing in a proof. One admissible witness with a failed conclusion settles a universal claim. Use brute force, a SymPy identity or a solver; a float pattern is a lead.
-2. **Choose the move by shape.** Universal, existential, inequality, extremal, structural, asymptotic, existence versus construction, uniqueness and classification statements each have a standard attack and a check that it worked ([proof-construction.md](references/proof-construction.md)).
-3. **Meet in the middle.** Write the last implication the proof needs, and work forward from the hypotheses. A bridging lemma states which variables it quantifies over and what each constant depends on. Test it at an endpoint, a degenerate object and the extremal configuration before proving it.
-4. **When stuck, change the lemma, not the effort.** Strengthen the induction hypothesis to carry what the step lacks. Prove a special case to find the mechanism. Find the link of a chain that is not tight at the extremal object. A counterexample to a lemma usually leaves the theorem standing: weaken the lemma to what the next step consumes.
-5. **Certify the risky step.** Hand an algebraic identity to a CAS, a finite case split to a SAT solver with a DRAT proof, a polynomial inequality to an exact SOS identity, and the critical lemma to Lean. Each certifies only its encoded statement (table in the reference).
-6. **Audit backwards.** Read from the conclusion to the leaves. For each step, name its premise, its operation and the condition that makes the operation legal. Run the proof-failure-mode tests (`math-research-conduct`, `references/proof-failure-modes.md`): weaker statement proved, quantifier slip, unused hypothesis, proves too much, invalid WLOG, degenerate case, illegal interchange.
+For a claim with two readings, first produce an instance that separates them. A proof that survives deletion of a purportedly essential hypothesis may be stronger than intended. Test the enlarged statement on known obstructions before accepting the gain.
 
 ## Trust flags
 
 - A cited theorem is a dependency until its statement is opened and its hypotheses are checked at the point of use. A citation from memory counts as "claimed, unverified" (`math-research-conduct` source check).
-- `simplify(...) == 0` proves an identity on a generic domain. `False` or an unsimplified result proves nothing. Floats prove nothing (`math-computer-algebra-systems` trust model, `math-rigorous-numerics`).
-- A Z3 `unsat` is a decision trusted to the implementation, with no certificate. The encoding is part of the claim: SMT-LIB division by zero is an arbitrary value. A Lean proof certifies its formal statement under `#print axioms`; check that the statement is the intended one (`math-lean-formalization`).
-- Agreement of a second model, or a second pass in the same context, is self-review, not verification. For independent review use `math-proof-siege`.
+- Preserve the original domain before calling a simplifier. For rational functions prove a polynomial numerator vanishes on each defined branch. A zero from `simplify` can hide an uncovered interval (`math-computer-algebra-systems`, trust model).
+- A bare Z3 `unsat` leaves the encoding and solver in the trust base. For quotients, check denominator domains and signs separately. A Lean proof certifies its formal statement under `#print axioms`; check that the statement is the intended one (`math-lean-formalization`).
+- For a second derivation, name the first step independent of the disputed one. Repeating the same unchecked reduction with a different solver leaves the reduction open.
 
 ## Output contract
 
-Deliver: the **statement**; a **proof** in numbered lemmas, each citing only earlier ones; a **dependency list** (external results with locators and where their hypotheses are checked, computations with script, version and output or a certificate); and a **claim status** from the `math-research-conduct` table (proved in text, formally verified, computer-verified with certificate, conditional on H, heuristic, numerical evidence up to N, conjecture, `claimed, unverified`). If the proof stops, give the first unproved implication and the strongest consequence that is established. Write a proof up as a document with `math-research-paper` (LaTeX and PDF).
-
-For work across sessions, save the statement, the reusable lemmas with their hypotheses, and the obstruction that killed each route. On return, compare the statement with the saved version before reusing a lemma.
+Identify the exact statement proved and its indispensable external inputs. For a finite exclusion include the reduction and coverage check alongside the proof file. For a stalled argument give the strongest unconditional consequence and state the remaining implications, with their quantifiers and parameter dependencies. Use `math-research-conduct` for evidence status and `math-research-paper` for a typeset document.
 
 ## Load on demand
 

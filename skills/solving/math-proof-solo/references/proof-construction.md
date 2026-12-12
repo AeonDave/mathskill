@@ -46,25 +46,28 @@ assert 89.99 < L2 < 90.0 and exp(L2) > 10**39
 
 | Tool | Returns | What it certifies | Upgrade |
 |---|---|---|---|
-| CAS identity (`simplify(lhs - rhs) == 0`) | Exact zero | The identity where both sides are defined. Generic simplification may drop excluded points (`math-computer-algebra-systems` trust model) | Expand to a polynomial identity; state the excluded set |
+| CAS identity (`simplify(lhs - rhs) == 0`) | Simplified zero | Check domains on the original expressions, including missing branches | For rational functions, preserve denominator guards and prove the cleared numerator is the zero polynomial over the intended coefficient field |
 | Z3 on nonlinear real arithmetic | `unsat` for the negation | A decision trusted to Z3's implementation, with no checkable certificate | An exact SOS identity; Lean `nlinarith` |
 | SAT solver on a finite case split | UNSAT with a DRAT proof | Checked by `drat-trim` for that encoding only | Prove that the encoding is faithful and the case split covers everything |
 | Lean 4 + mathlib | A kernel-checked proof | The formal statement, under the printed axioms | Have someone other than the prover write the statement; `math-lean-formalization` |
 
-The encoding is part of the claim. In SMT-LIB division by zero is an unspecified total function, so Z3 "refutes" a/b + b/a ≥ 2 with a = b = 0:
+For a/b + b/a ≥ 2, two different modelling errors survive a naïve solver check. [SMT-LIB Reals, notes on /](https://smt-lib.org/theories-Reals.shtml) makes division total with unspecified values at zero. Excluding zero still allows opposite signs. Pin each failure explicitly so the test is independent of model choice.
 
 ```python
 import z3
-a, b = z3.Reals('a b')
-s = z3.Solver(); s.set("timeout", 5000)
-s.add(a/b + b/a < 2)
-assert s.check() == z3.sat and s.model().eval(b) == 0   # a/0 is an arbitrary value
-s = z3.Solver(); s.set("timeout", 5000)
-s.add(a > 0, b > 0, a/b + b/a < 2)
-assert s.check() == z3.unsat                            # the intended statement
+a,b,u,v = z3.Reals("a b u v")
+def possible(*constraints):
+    s = z3.Solver()
+    s.add(*constraints)
+    return s.check()
+
+assert possible(a == 0, b == 0, a/b + b/a < 2) == z3.sat
+assert possible(a == 1, b == -1, a/b + b/a < 2) == z3.sat
+assert possible(a*b > 0, b*u == a, a*v == b, u+v < 2) == z3.unsat
 ```
 
-Keeping `/` with a variable denominator in the encoding also gives up completeness: NRA with SMT-LIB division is undecidable ([Jovanović, arXiv 2605.26181, 2026](https://arxiv.org/abs/2605.26181), preprint), because `(/ t 0)` acts as an uninterpreted function. Clear denominators and add the non-zero side conditions yourself.
+For quantifier-free counterexample search on the ordinary domain, replace each defined quotient x/y by a fresh z with y ≠ 0 and yz = x. Guard these constraints by the branch on which the quotient is used. Here (a/b + b/a − 2) = (a−b)²/(ab), so ab > 0 discharges both obligations. The undecidability reduction of [Jovanović, Lemmas 1–2](https://arxiv.org/pdf/2605.26181) uses quantification over inputs to division by zero.
+
 A Lean recipe for the same inequality type, run in Lean 4.37.0-rc2 with mathlib (2026-12-09). `nlinarith` succeeds once given the squares that form the SOS certificate:
 
 ```lean
