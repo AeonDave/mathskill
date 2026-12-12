@@ -12,11 +12,11 @@ metadata:
 
 | Shape | Machinery | Tool call or theorem | Certifies, or the barrier | Load |
 |---|---|---|---|---|
-| Indefinite hypergeometric sum | Gosper | SymPy `gosper_sum`; Maxima `Gosper` | `None` / `NO_HYP_SOL` proves no hypergeometric antidifference | summation |
+| Indefinite hypergeometric sum | Gosper | SymPy `gosper_sum`; Maxima `Gosper` | Check term recognition before interpreting failure | summation |
 | Definite sum Σ_k F(n,k), identity in n | Zeilberger, WZ | Maxima `load(zeilberger)`, `Zeilberger(F,k,n)`; Maple `SumTools[Hypergeometric][Zeilberger]` | Certificate checkable by rational arithmetic; boundary terms and initial values owed | summation |
-| Closed form for a recurrence's solution | Petkovšek's Hyper | SymPy `rsolve_hyper` | `0`: no hypergeometric closed form | summation |
+| Closed form for a recurrence's solution | Petkovšek's Hyper | SymPy `rsolve_hyper` | `0` can miss algebraic roots. Check root coverage | summation |
 | Nested sums, harmonic numbers | Karr–Schneider ΠΣ fields | Sigma (Mathematica) | Negative answer is relative to the field built | summation |
-| Multivariate D-finite sums, integrals | Holonomic creative telescoping | HolonomicFunctions, `ore_algebra` | Operator; equality needs initial values and vanishing boundary terms | summation |
+| Multivariate D-finite sums, integrals | Holonomic creative telescoping | HolonomicFunctions, `ore_algebra` | Compare boundary contributions and initial data for the same operator | summation |
 | Elementary antiderivative or none | Risch | SymPy `risch_integrate`; FriCAS | `NonElementaryIntegral` is a proof | summation |
 | Integral with large parameter | Watson, Laplace, stationary phase, steepest descent | DLMF §2.3–2.4 | Which saddles count is topological; error bounds need the stated hypotheses | asymptotic |
 | Σ f(k), harmonic sums Σ λ_k g(μ_k x) | Euler–Maclaurin (remainder 2.10.1), Mellin | Flajolet–Gourdon–Dumas 1995 | Hidden periodic fluctuations of tiny amplitude | asymptotic |
@@ -33,11 +33,11 @@ Siblings, optional: `math-experimental` (PSLQ, guessing), `math-combinatorics` (
 
 - **SymPy `integrate`/`summation`/`simplify`, Mathematica `Integrate`, Maple `int`**: heuristic. Wrong on part of the domain through branch cuts, `force=True`, dropped `Piecewise`/`ConditionalExpression` conditions. Upgrade: differentiate, check continuity on the interval, compare with a numeric value in every sign region; Arb or validated quadrature for a certificate.
 - **SymPy `risch_integrate`** (exp/log towers only) and `integrate(..., risch=True)`: `NonElementaryIntegral` is proved; `NotImplementedError` decides nothing. A bare unevaluated `Integral` from `integrate` proves nothing.
-- **Gosper/Zeilberger/WZ**: proved once the certificate passes `cancel(...) == 0`, G vanishes at the boundaries, and initial values cover the integer roots of the leading coefficient. The CAS prints only the first part.
+- **Gosper/Zeilberger/WZ**. Check the undivided identity at support changes and poles of the rational certificate. Sum the actual boundary flux. Check the initial values and the steps where the leading coefficient vanishes.
 - **Guessed recurrence/ODE** (`ore_algebra` `guess`, gfun): heuristic until proved by creative telescoping or closure.
-- **Asymptotic series from a CAS or a matched expansion**: formal. Agreement at one scale proves nothing; the error ratio against the next term must stabilize over several decades.
+- **Asymptotic series**. Test the scaled remainder against the predicted next term away from its zeros. Across a Stokes line or near coalescing saddles, inspect the domain of uniformity before extrapolating.
 - **mpmath, SciPy**: no error bound. **Arb (python-flint `acb`)**: rigorous ball for every point of the input ball. Re-evaluate any decisive value in Arb.
-- **PSLQ `None`**: excludes only relations below `maxcoeff` at that precision; a found relation is a conjecture.
+- **PSLQ**. A relation is a candidate. `None` can reflect a step limit. For a proved exclusion use `math-experimental`.
 - **Frontier** (irrationality of zeta and L-values, MZV dimension conjectures, WZ proofs of 1/π^k series): dated in the references; re-check arXiv before claiming novelty.
 
 ## Load on demand
