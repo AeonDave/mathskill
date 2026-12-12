@@ -6,6 +6,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "check_snippets.py"
@@ -63,6 +64,20 @@ class SnippetCheckTests(unittest.TestCase):
             path = self.write(work, DOCUMENT)
             results = checker.check([path], baseline={"module_absent_from_every_environment"})
             self.assertEqual(results[2].status, "failed")
+
+    def test_requirements_cannot_be_skipped_as_optional_imports(self):
+        names = {"python-flint": "flint", "python-sat": "pysat", "pyyaml": "yaml", "z3-solver": "z3"}
+        requirements = SCRIPT.with_name("requirements.txt").read_text(encoding="utf-8").lower().splitlines()
+        for package in requirements:
+            with self.subTest(package=package):
+                self.assertIn(names.get(package, package), checker.BASELINE)
+
+    def test_environment_cannot_disable_mathematical_assertions(self):
+        with patch.dict(os.environ, {"PYTHONOPTIMIZE": "1"}), tempfile.TemporaryDirectory() as work:
+            result, = checker.check([self.write(work, REFUTED)])
+            self.assertEqual(result.status, "failed")
+            self.assertIn("refuted", result.detail)
+            self.assertEqual(os.environ["PYTHONOPTIMIZE"], "1")
 
     def test_exit_status_follows_the_examples(self):
         with tempfile.TemporaryDirectory() as work:

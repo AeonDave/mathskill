@@ -24,7 +24,9 @@ import textwrap
 
 ROOT = Path(__file__).resolve().parents[1]
 # Modules of script/requirements.txt. An example may rely on them, so their absence is a failure.
-BASELINE = frozenset({"flint", "mpmath", "networkx", "numpy", "scipy", "sympy"})
+BASELINE = frozenset({
+    "cvxpy", "flint", "mpmath", "networkx", "numpy", "ortools", "osqp", "pysat", "scipy", "sympy", "yaml", "z3",
+})
 FENCE = re.compile(r"(?ms)^( {0,3})(`{3,}|~{3,})([^\n`]*)\n(.*?)^ {0,3}\2[ \t]*$")
 MISSING = re.compile(r"(?:ModuleNotFoundError|ImportError): No module named '([\w.]+)'")
 
@@ -114,7 +116,7 @@ def find_backends(names=None, lean_project=None, path=None):
     return found
 
 
-def execute(command, cwd, timeout):
+def execute(command, cwd, timeout, *, env=None):
     """Return (exit status, stdout, stderr), or None when the run outlasts the timeout.
 
     Output goes to files and the whole process tree is killed on timeout: tools such as sage and M2 are
@@ -123,7 +125,7 @@ def execute(command, cwd, timeout):
     group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
              else {"start_new_session": True})
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        process = subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=err, **group)
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err, **group)
         try:
             status = process.wait(timeout)
         except subprocess.TimeoutExpired:
@@ -147,7 +149,10 @@ def run(source, timeout, baseline):
     with tempfile.TemporaryDirectory() as work:
         script = Path(work) / "example.py"
         script.write_text(source, encoding="utf-8")
-        done = execute([sys.executable, "-X", "utf8", script.name], work, timeout)
+        # Optimization strips the assertions that check the mathematics. Preserve backend paths.
+        env = os.environ.copy()
+        env.pop("PYTHONOPTIMIZE", None)
+        done = execute([sys.executable, "-X", "utf8", script.name], work, timeout, env=env)
     if done is None:
         return "failed", f"no result after {timeout} s"
     status, _, stderr = done
