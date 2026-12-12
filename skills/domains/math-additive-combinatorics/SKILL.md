@@ -26,10 +26,10 @@ Siblings, optional: `math-analytic-number-theory` (circle method for primes, sie
 
 - **Published bounds**: proved, but many current records (Raghavan 2026 for Roth, Lu 2026 for cap sets, Hou–Zhao 2026 for Sidon, Han–Zhong 2026 for sum-free, a 2025 claim of PFR over Z) are unrefereed arXiv preprints as of 2026-12-09. Cite as "preprint claims"; re-check status.
 - **Python/Sage checker on a set**: proves the set has the property, hence a lower bound. It says nothing about optimality.
-- **OR-Tools CP-SAT `OPTIMAL`**: a solver claim with no proof object. Upgrade: encode "size ≥ best+1" as CNF (PySAT `CardEnc`), run `cadical f.cnf p.drat`, check with `drat-trim f.cnf p.drat` → `s VERIFIED`.
+- **OR-Tools CP-SAT `OPTIMAL`**: a solver claim with no proof object. Upgrade: encode "size ≥ best+1" as CNF (PySAT `CardEnc`), run `cadical f.cnf p.drat`, check with `drat-trim f.cnf p.drat` (exit 0 and exact `s VERIFIED` line).
 - **OEIS terms** (A003002 b-file to n = 211, A090245 to dimension 6, A003022 to 28 marks): contributed computations, not certificates; the primary source for a term is in the entry's references or links.
 - **FFT pattern counts**: floating point; small Fourier bias does not imply the right 4-AP count (counterexample in fourier). Recount in integers for a claim.
-- **Finite-field model**: the polynomial method gives a power saving for 3-APs in F_3^n (Ellenberg–Gijswijt) that is impossible in [N] (Behrend: r_3(N) = N^{1-o(1)}). Do not transfer F_p^n bounds to Z without a Bohr-set argument.
+- **Finite-field model**: the polynomial method gives a power saving for 3-APs in F_3^n (Ellenberg–Gijswijt) that is impossible in [N] (Behrend: r_3(N) = N^{1-o(1)}). Require a map preserving the forbidden triples in the needed direction. Carry-free arithmetic can cost the entire gain.
 - **mathlib**: `Behrend.roth_lower_bound`, `roth_3ap_theorem_nat`, `corners_theorem`, `Finset.pluennecke_ruzsa_inequality_pow_div`, `ZMod.cauchy_davenport` are proved (standard axioms only). `cornersTheoremBound` goes through `SzemerediRegularity.bound` (tower type, per its docstring). A grep of the lab's Mathlib (2026-12-09) for cap set, Kelley, Meka, Ellenberg, Gijswijt found no match.
 
 ## Load on demand

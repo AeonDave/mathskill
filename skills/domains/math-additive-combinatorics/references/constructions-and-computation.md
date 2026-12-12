@@ -96,22 +96,34 @@ print(r3(58))   # lab output: ('OPTIMAL', 19) after 12.8 s; matches A003002(58) 
 ```python
 from pysat.formula import CNF
 from pysat.card import CardEnc, EncType
-N, k = 20, 10                      # claim: r_3(20) = 9, so 10 elements without a 3-AP is UNSAT
+from itertools import combinations
+from pysat.solvers import Solver
+N, k = 20, 10
+witness = {1,2,6,7,9,14,15,18,20}
+assert len(witness) == k-1 and witness <= set(range(1,N+1))
+assert all(a+c != 2*b for a,b,c in combinations(sorted(witness),3))
 cnf = CNF()
 for a in range(1, N + 1):
     for d in range(1, (N - a) // 2 + 1):
         cnf.append([-a, -(a + d), -(a + 2 * d)])
 cnf.extend(CardEnc.atleast(lits=list(range(1, N + 1)), bound=k, top_id=N, encoding=EncType.seqcounter).clauses)
+# Check both sides of the cutoff against the original triples, without the CNF encoder.
+assert all(any(a+c == 2*b for a,b,c in combinations(S,3))
+           for S in combinations(range(1,N+1), k))
+with Solver(bootstrap_with=cnf.clauses) as solver:
+    assert not solver.solve()
 cnf.to_file("r3_20_10.cnf")
-print("vars", cnf.nv, "clauses", len(cnf.clauses))   # vars 120 clauses 290
 ```
 
 ```sh
-cadical -q r3_20_10.cnf r3.drat; echo "exit=$?"   # s UNSATISFIABLE, exit=20
-drat-trim r3_20_10.cnf r3.drat | grep 'VERIFIED'   # s VERIFIED (drat-trim prefixes it with \r: grep '^s ' misses it)
+rc=0
+cadical -q r3_20_10.cnf r3.drat || rc=$?
+test "$rc" = 20 || exit 1
+drat-trim r3_20_10.cnf r3.drat > r3.check || exit 1
+tr -d '\r' < r3.check | grep -Fx 's VERIFIED' || exit 1
 ```
 
-The certificate is the pair (CNF, DRAT proof) plus a check that the CNF encodes the problem: audit the encoder, not just the proof. A witness of size 9 completes r_3(20) = 9.
+Keep the CNF, proof and reduction. The example verifies the lower witness and independently excludes all 184756 ten-subsets. This enumeration is a check on a small instance, exponential near k = N/2. For larger N audit the progression and [cardinality encoding](https://pysathq.github.io/docs/html/api/card.html#pysat.card.CardEnc.atleast) and replay the proof against the exported CNF. A substring test can approve a failed proof. On this CNF an empty proof gave [`drat-trim`](https://github.com/marijnheule/drat-trim) status 1 and `s NOT VERIFIED`, which also matches `grep VERIFIED`.
 
 - Scaling: add symmetry breaking (x ↦ N + 1 − x for [N]; affine group AGL(n,3) for caps, via orbit representatives or lex-leader clauses) before attempting N in the hundreds or caps in dimension ≥ 7. Every symmetry-breaking clause must be justified, or the UNSAT proof no longer covers the original problem.
 - Search for large constructions (LLM-guided program search, local search): `math-research`. Report the found set itself and a checker run, and compare with the tables above before calling it a record.
