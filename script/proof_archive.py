@@ -2,9 +2,9 @@
 """Store immutable candidates and attributed reviews for one mathematical statement.
 
 `report` prints SETTLED only when the newest candidate has two `supported` reviews of that exact
-candidate from distinct reviewers and no defect its author has not withdrawn. A review file must end
-with the line END OF REVIEW. `depends` records that this statement uses another archive's statement;
-`impact` lists the statements whose support is conditional on this one."""
+candidate from distinct reviewers, no outstanding defect and no circular support. Check conditional_on
+for open premises. A review file must end with the line END OF REVIEW. `depends` records a dependency;
+`impact` finds possible consumers by statement hash among the supplied archives."""
 
 import argparse
 import hashlib
@@ -12,7 +12,9 @@ import json
 import os
 import sqlite3
 import sys
+from collections import deque
 from contextlib import closing
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 
@@ -68,6 +70,10 @@ def complete(finding):
     return len(lines) >= 2 and lines[-1] == SENTINEL
 
 
+def reviewer_key(name):
+    return name.strip().casefold()
+
+
 def add_review(db, args):
     require_draft(db, args.revision)
     reviewer = args.reviewer.strip()
@@ -77,10 +83,12 @@ def add_review(db, args):
     if not complete(finding):
         raise ValueError(f"{args.file} does not end with the line {SENTINEL!r} after its text; "
                          "a truncated review is not recorded")
+    # Retry only the latest entry under *any* spelling counted as this reviewer by verdict().
+    db.create_function("reviewer_key", 1, reviewer_key)
     last = db.execute("""
         SELECT sequence, verdict, finding FROM review
-        WHERE draft_id = ? AND reviewer = ? ORDER BY sequence DESC LIMIT 1
-    """, (args.revision, reviewer)).fetchone()
+        WHERE draft_id = ? AND reviewer_key(reviewer) = ? ORDER BY sequence DESC LIMIT 1
+    """, (args.revision, reviewer_key(reviewer))).fetchone()
     if last and last[1:] == (args.verdict, finding):
         return last[0]
     return db.execute("""
@@ -99,7 +107,7 @@ def verdict(db):
     legacy = 0
     for reviewer, kind, finding in db.execute(
             "SELECT reviewer, verdict, finding FROM review WHERE draft_id = ? ORDER BY sequence", (newest,)):
-        entry = state.setdefault(reviewer.strip().casefold(), [reviewer.strip(), False, False])
+        entry = state.setdefault(reviewer_key(reviewer), [reviewer.strip(), False, False])
         entry[0] = reviewer.strip()
         if kind == "supported":
             entry[1] = complete(finding)
@@ -143,25 +151,52 @@ def open_archive(location, mode="ro"):
     return db
 
 
-def dependency_status(base, seen):
-    """Yield (statement, location, verdict) for every dependency reachable from archive base."""
-    with closing(open_archive(base)) as db:
-        edges = dependencies(db)
-    for key, statement, location in edges:
-        if key in seen:
-            continue
-        seen.add(key)
-        path = Path(base).resolve().parent / location
-        try:
-            with closing(open_archive(path)) as db:
-                if digest(db.execute("SELECT body FROM target").fetchone()[0]) != key:
-                    raise ValueError("statement changed")
-                status = verdict(db)[0]
-        except (OSError, ValueError, sqlite3.Error):
-            yield statement, location, "UNREACHABLE"
-            continue
-        yield statement, location, status
-        yield from dependency_status(path, seen)
+def relative_location(path, base):
+    try:
+        return os.path.relpath(path, base)
+    except ValueError:  # another drive
+        return str(path)
+
+
+def dependency_audit(db, statement, archive):
+    """Inspect every reachable archive, but test circularity on statements, even across copies."""
+    root = Path(archive).resolve()
+    queue = deque([(root, statement, dependencies(db))])
+    seen = {(root, digest(statement))}
+    graph, uses = TopologicalSorter(), []
+    while queue:
+        parent, claim, edges = queue.popleft()
+        for key, body, location in edges:
+            # Keep edges to previously visited nodes. Resolve each premise before its consumer.
+            graph.add(claim, body)
+            path = (parent.parent / location).resolve()
+            if (path, key) in seen:
+                continue
+            seen.add((path, key))
+            try:
+                with closing(open_archive(path)) as other:
+                    other.execute("BEGIN")
+                    if digest(other.execute("SELECT body FROM target").fetchone()[0]) != key:
+                        raise ValueError("statement changed")
+                    status = verdict(other)[0]
+                    queue.append((path, body, dependencies(other)))
+            except (OSError, ValueError, sqlite3.Error):
+                status = "UNREACHABLE"
+            uses.append({"statement": body, "archive": relative_location(path, root.parent), "verdict": status})
+    try:
+        graph.prepare()
+    except CycleError as error:
+        # CycleError names only one loop. Drain every independent branch to expose *all*
+        # statements that cannot be discharged, including consumers of other loops.
+        resolved = set()
+        while ready := graph.get_ready():
+            resolved.update(ready)
+            graph.done(*ready)
+        for item in uses:
+            if item["statement"] not in resolved and item["verdict"] == "SETTLED":
+                item["verdict"] = "OPEN"
+        return uses, error.args[1][::-1]  # "A uses B" order
+    return uses, []
 
 
 def add_dependency(db, statement, archive, used):
@@ -169,35 +204,48 @@ def add_dependency(db, statement, archive, used):
         body = other.execute("SELECT body FROM target").fetchone()[0]
     if digest(body) == digest(statement):
         raise ValueError("A statement cannot depend on itself")
-    base = Path(archive).resolve().parent
-    try:
-        location = os.path.relpath(Path(used).resolve(), base)
-    except ValueError:  # another drive
-        location = str(Path(used).resolve())
+    location = relative_location(Path(used).resolve(), Path(archive).resolve().parent)
     db.execute("""CREATE TABLE IF NOT EXISTS dependency (
         digest TEXT PRIMARY KEY, statement TEXT NOT NULL, location TEXT NOT NULL)""")
     db.execute("INSERT OR REPLACE INTO dependency VALUES (?, ?, ?)", (digest(body), body, location))
+    _, cycle = dependency_audit(db, statement, archive)
+    if cycle:
+        raise ValueError("Circular dependency: " + " -> ".join(cycle))
     return digest(body)
 
 
-def impact(statement, status, archives):
-    """List the scanned archives whose statement uses this one, directly or through others."""
+def impact(statement, archives):
+    """Find candidate consumers by hash. A chain may pass through copies with different proofs."""
     users = {}
     for location in archives:
         with closing(open_archive(location)) as db:
             body = db.execute("SELECT body FROM target").fetchone()[0]
             for key, _, _ in dependencies(db):
                 users.setdefault(key, []).append((location, body))
-    found, queue, seen = [], [(digest(statement), [])], {digest(statement)}
+    root = digest(statement)
+    found, queue, seen, listed = [], deque([(root, [])]), {root}, set()
     while queue:
-        key, via = queue.pop(0)
+        key, via = queue.popleft()
         for location, body in users.get(key, []):
-            if digest(body) in seen:
+            path, child = Path(location).resolve(), digest(body)
+            if path in listed or child == root:
                 continue
-            seen.add(digest(body))
+            listed.add(path)
             found.append({"archive": location, "statement": body, "via": via})
-            queue.append((digest(body), via + [location]))
-    return {"statement": statement, "verdict": status, "dependents": found}
+            if child not in seen:
+                seen.add(child)
+                queue.append((child, via + [location]))
+    return found
+
+
+def support(db, statement, archive):
+    status, reason, newest = verdict(db)
+    uses, cycle = dependency_audit(db, statement, archive)
+    if cycle:
+        status, reason = "OPEN", "Circular dependency (see dependency_cycle)"
+    unresolved = dict.fromkeys(item["statement"] for item in uses if item["verdict"] != "SETTLED")
+    return {"statement": statement, "verdict": status, "reason": reason, "newest": newest,
+            "depends_on": uses, "conditional_on": list(unresolved), "dependency_cycle": cycle}
 
 
 def summarize(db, statement, revision, archive=None):
@@ -206,12 +254,7 @@ def summarize(db, statement, revision, archive=None):
             SELECT d.id, COUNT(r.sequence) FROM draft d
             LEFT JOIN review r ON d.id = r.draft_id GROUP BY d.id ORDER BY d.id
         """)
-        status, reason, newest = verdict(db)
-        uses = [{"statement": body, "archive": location, "verdict": state}
-                for body, location, state in dependency_status(archive, {digest(statement)})]
-        return {"statement": statement, "verdict": status, "reason": reason, "newest": newest,
-                "depends_on": uses,
-                "conditional_on": [item["statement"] for item in uses if item["verdict"] != "SETTLED"],
+        return {**support(db, statement, archive),
                 "candidates": [{"id": key, "review_entries": count} for key, count in rows]}
     body = require_draft(db, revision)
     rows = db.execute("""
@@ -219,7 +262,8 @@ def summarize(db, statement, revision, archive=None):
         WHERE draft_id = ? ORDER BY sequence
     """, (revision,))
     history = [dict(zip(("sequence", "reviewer", "verdict", "finding"), row)) for row in rows]
-    current = {item["reviewer"]: item["sequence"] for item in history}
+    latest = {reviewer_key(item["reviewer"]): item for item in history}
+    current = {item["reviewer"]: item["sequence"] for item in latest.values()}
     return {"statement": statement, "id": revision, "candidate": body,
             "reviews": history, "latest_by_reviewer": current}
 
@@ -246,7 +290,8 @@ def run(args):
         if args.action == "depends":
             return add_dependency(db, statement, args.archive, args.used)
         if args.action == "impact":
-            return json.dumps(impact(statement, verdict(db)[0], args.scan), indent=2)
+            return json.dumps({**support(db, statement, args.archive),
+                               "dependents": impact(statement, args.scan)}, indent=2)
         return json.dumps(summarize(db, statement, args.revision, args.archive), indent=2)
 
 

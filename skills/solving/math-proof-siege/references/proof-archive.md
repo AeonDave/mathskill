@@ -1,6 +1,6 @@
 # Resume a proof review
 
-Run the commands below from the Mathskill checkout root or the root of the exported skill. A Markdown-only installation can use the [project's archive helper](https://github.com/AeonDave/mathskill/blob/main/script/proof_archive.py) at `script/proof_archive.py`. Use Python 3 and keep a database per statement on a filesystem that supports SQLite locking. Input files are UTF-8. Their line endings are normalized when stored.
+Run the commands below from the Mathskill checkout root or the root of the exported skill. A Markdown-only installation can use the [project's archive helper](https://github.com/AeonDave/mathskill/blob/main/script/proof_archive.py) at `script/proof_archive.py`. Use Python 3.10+ and keep a database per statement on a filesystem that supports SQLite locking. Input files are UTF-8. Their line endings are normalized when stored.
 
 ```sh
 python script/proof_archive.py work.sqlite init statement.md
@@ -24,9 +24,9 @@ $ python script/proof_archive.py thm.sqlite review $ID referee-A supported cut.m
 proof archive: cut.md does not end with the line 'END OF REVIEW' after its text; a truncated review is not recorded
 ```
 
-## The settle gate
+## What the archive can settle
 
-`report` without an ID carries `verdict`, `reason` and `newest`. The verdict is `SETTLED` only when the newest submitted candidate has `supported` reviews of that exact ID from at least two distinct reviewers and no unwithdrawn `defect`; otherwise it is `OPEN` and `reason` says what is missing. Stop a siege on this field, not on your own reading of the history. The rule follows the idea of a script-decided conclusion in [the math-proof plugin's `ledger.py`](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/math-proof/skills/siege/scripts/ledger.py) (Apache-2.0; reimplemented).
+Read `report` without an ID for the newest candidate. `SETTLED` requires two distinct supporting reviewers of that exact ID, no outstanding defect and no detected cycle. A nonempty `conditional_on` still limits the result to an implication. The helper checks review history and the recorded dependencies. It cannot test the reasoning, detect an omitted edge or recognize equivalent statements written differently. [Implementation, `verdict` and `support`](https://github.com/AeonDave/mathskill/blob/main/script/proof_archive.py) · [review ledger inspiration](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/math-proof/skills/siege/scripts/ledger.py)
 
 - **Newest** means the latest new text submitted. Resubmitting an older text returns its old ID and does not make it newest; a repair starts at zero reviews, so reviews of the parent never carry over.
 - **Distinct** compares reviewer names after trimming and case folding: `referee-A` and `Referee-A ` are one reviewer. Two runs of the same reviewer configuration under different names defeat this check; give the names to genuinely independent readers.
@@ -51,12 +51,12 @@ python script/proof_archive.py thm.sqlite depends lemma.sqlite
 python script/proof_archive.py lemma.sqlite impact thm.sqlite cor.sqlite other.sqlite
 ```
 
-- `depends` stores B's statement hash and B's path relative to A's archive; a self-edge or a non-archive is refused.
-- `report` on A lists `depends_on`, each with that archive's current verdict, followed transitively, and `conditional_on`: every reachable statement not `SETTLED`. A moved archive or one whose statement changed appears as `UNREACHABLE`. **A `SETTLED` verdict with a non-empty `conditional_on` means only "settled conditional on" those statements**: report it in those words.
-- `impact` matches by statement hash, so a moved archive is still found, but it only searches the archives you list. Its output is B's verdict and every listed statement that uses B directly or through others (`via` gives the chain). All of them lose unconditional support while B is `OPEN`. A revised statement B' needs a new archive (an archive refuses a second statement): re-point each listed consumer with `depends` and have its proof re-reviewed against B'.
+- `depends` records B's statement hash and path. It rejects a self-edge or a visible cycle and rolls back that change. If a necessary edge is refused, the recorded graph is incomplete. Keep the claim open.
+- `report` and `impact` recheck the reachable graph. A restored file can close a cycle. `dependency_cycle` then supplies one closed chain of statements in “uses” order and the verdict is `OPEN`. For example, “every positive integer k is even” follows from “every positive integer k has even square” and conversely. Both implications survive review. Neither supplies a starting fact, as k = 1 shows. For mutual induction, state one joint lemma with its base and strict decrease.
+- `depends_on` gives each reachable archive's path relative to the queried archive where possible. A missing file or changed target gives `UNREACHABLE`. Copies with identical statements can have different reviews. Check all of them. `conditional_on` lists each unresolved premise once, including all branches blocked by cycles even when only one cycle is displayed. A premise proved independently and merely used by a cycle remains usable.
+- `impact` finds **possible** consumers by statement hash among the files supplied. Include intermediate archives. A chain in `via` can join two different copies of the same statement. If B₁ uses A and C uses an independent proof B₂, `impact` can still flag C. Check C's `report` before invalidating it. Read against a stable set of files, as each archive is queried separately.
+- Rerunning `depends` with the **same statement** updates its path. A revised statement B′ adds a separate edge. Edges apply to the whole archive, across candidate revisions. If A's proof now uses B′ instead of B, give A a fresh archive with its actual edges, submit the revised argument and review it again. Keep the old archive as evidence of what the old reviews covered.
 
 Real run on the session above, with the theorem settled and the lemma not yet reviewed: `report` on `thm.sqlite` gave `"verdict": "SETTLED"` with `"conditional_on": ["Lemma: for real t, t^2 >= 0.\n"]`, and `impact` from `lemma.sqlite` gave `"verdict": "OPEN"` with dependent `thm.sqlite`, `"via": []`.
 
-Retrieve the candidate and the reviews using `report CANDIDATE_ID`. `latest_by_reviewer` gives the sequence number of each reviewer's latest entry; the full history includes earlier findings. A new review can supersede an earlier one on the same candidate. A revised candidate starts with no reviews. Repeating an unchanged submission or retrying the latest identical review returns its existing ID.
-
-For a handoff, record which candidate IDs address the original claim, what open dependencies each assumes, and who should revisit the disputed inference. The archive index lists every candidate; it makes no selection between competing arguments.
+Use `report CANDIDATE_ID` for the text and full review history. `latest_by_reviewer` gives the last sequence number per case-folded reviewer under their last spelling. A later support entry can coexist with an earlier unwithdrawn defect. Use the overall report for that check. Repeating the latest identical review returns its existing ID.
