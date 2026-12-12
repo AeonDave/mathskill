@@ -27,9 +27,10 @@ Each case runs the moves of the entry point: design theorem, minimal axioms with
 ## Sobolev space (analysis, PDE)
 
 - **Uses.** Weak formulations: find u with B(u, v) = F(v) for all test v; the direct method in the calculus of variations; regularity and embedding theorems.
-- **Design theorem.** Lax–Milgram and the direct method need a *complete* space on which the energy is coercive and bounded sets are weakly compact. C¹ with the energy norm is not complete: minimizing sequences of the Dirichlet energy can fail to converge in C¹, which is what went wrong with the nineteenth-century Dirichlet principle. H¹₀(Ω) is the completion; the Poincaré inequality (Ω bounded in at least one direction) gives coercivity and Rellich–Kondrachov (bounded Lipschitz Ω) gives compactness.
+- **Which completion?** For homogeneous Dirichlet data close C_c^∞(Ω) in H¹ to obtain H¹₀(Ω). On bounded Ω, Poincaré makes the gradient norm equivalent there. Closing unrestricted smooth functions loses the boundary condition. The constant 1 on (0,1) has zero energy and trace 1. [Hunter, §§3.6, 3.9](https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf)
+- **Which existence proof?** For a bounded coercive bilinear form on a real Hilbert space and bounded linear F, [Lax–Milgram, Thm. 4.20](https://www.math.ucdavis.edu/~hunter/pdes/ch4.pdf) gives a unique solution even without symmetry. Minimizing B(u,u)/2 − F(u) sees only the symmetric part of B. Do not lose a skew term by switching proofs.
 - **Two definitions, one space.** H^{k,p}: completion of smooth functions in the W^{k,p} norm. W^{k,p}: L^p functions with weak derivatives in L^p. They coincide for 1 ≤ p < ∞ on every open set ([Meyers–Serrin, "H = W", PNAS 1964](https://doi.org/10.1073/pnas.51.6.1055)); boundary regularity matters only for approximation by functions smooth up to the boundary and for traces and extensions.
-- **Pinning example (critical exponent).** W^{1,p}(ℝⁿ) ⊂ C^{0,1−n/p} for p > n (Morrey), but not at p = n: u(x) = log(1 − log|x|) on the unit disk of ℝ² has finite Dirichlet energy and is unbounded. The check below computes the energy exactly. Use it whenever an argument silently assumes an H¹ function in dimension 2 is bounded.
+- **Critical exponent.** On the unit disk in ℝ² the unbounded u(x) = log(1 − log|x|) belongs to H¹. The energy calculation below only uses the punctured disk. To identify the weak gradient, integrate against a smooth compactly supported test function off radius ρ. The inner boundary term is O(ρ log(1−log ρ)) → 0, so no point contribution was missed.
 - **Motivation.** Tao, [245C Notes 4: Sobolev spaces](https://terrytao.wordpress.com/2009/04/30/245c-notes-4-sobolev-spaces/) (2009), including the scaling heuristics that predict every embedding exponent: test the inequality on u(λx) and on sums of separated bumps before believing it.
 
 ```python
@@ -43,6 +44,7 @@ assert sp.simplify(energy - 2*sp.pi) == 0
 l2 = mp.quad(lambda s: 2*mp.pi*mp.log(s)**2*mp.e**(2*(1 - s)), [1, mp.inf])
 assert 0.66 < l2 < 0.67
 assert sp.limit(u, r, 0, '+') == sp.oo
+assert sp.limit(r*u, r, 0, '+') == 0
 ```
 
 ## Stable homotopy group (algebraic topology)
