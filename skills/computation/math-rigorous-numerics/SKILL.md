@@ -21,7 +21,7 @@ Tool versions run while writing (2026-12-09): python-flint 0.9.0 (Arb inside FLI
 | Linear system, eigenvalues | Verified solve, Rump/van der Hoeven–Mourrain | `arb_mat.solve`, `acb_mat.eig()` | All eigenvalues isolated and simple, or an exception; `multiple=True` gives clusters | solving |
 | Definite integral | Petras adaptive Gauss–Legendre | `acb.integral(f, a, b)` honouring `analytic` | Enclosure; a wrong enclosure if the branch-cut flag is ignored | solving |
 | ODE flow, periodic orbit, invariant set | Taylor/Lohner, Taylor models | CAPD `dynsys`, COSY, `ore_algebra` for D-finite | Enclosure of the flow over a time span; wrapping effect grows with time | solving |
-| PDE or functional equation | A posteriori validation of an approximate solution in a Banach space | Radii polynomial, Newton–Kantorovich | A true solution within r of the numerics; the bounds are the proof | proofs |
+| PDE or functional equation | A posteriori validation of an approximate solution in a Banach space | Radii polynomial, Newton–Kantorovich | Show AF = 0 implies F = 0, including on the tail. A contraction alone can miss an equation | solving, proofs |
 | Whole computer-assisted proof | Reduction to finitely many inequalities + code + data | Lanford, Tucker, Hales, Hass–Schlafly, Chen–Hou templates | Accepted only with released code, versions and reproducible logs | proofs |
 | "Is my rigorous computation actually rigorous?" | Failure-mode audit | Checklist | Decimal literals, libm, FMA, unvalidated steps | pitfalls |
 
@@ -41,6 +41,6 @@ Siblings, optional: `math-numerical-methods` (non-rigorous methods and error ana
 ## Load on demand
 
 - Load [interval-and-ball-arithmetic.md](references/interval-and-ball-arithmetic.md) when choosing an enclosure model or library, constructing exact inputs, or proving an inequality on a box.
-- Load [validated-solving.md](references/validated-solving.md) when certifying zeros, polynomial roots, linear systems, eigenvalues, integrals, ODE flows, global minima or zeta/L-function values.
+- Load [validated-solving.md](references/validated-solving.md) when checking a radii polynomial, certifying zeros, polynomial roots, linear systems, eigenvalues, integrals, ODE flows, global minima or zeta/L-function values.
 - Load [computer-assisted-proofs.md](references/computer-assisted-proofs.md) when structuring, writing up or refereeing a computer-assisted proof, or formalizing its numerical part.
 - Load [pitfalls-and-checklist.md](references/pitfalls-and-checklist.md) when auditing a claimed rigorous computation, tightening an enclosure that is too wide, or wording the result.

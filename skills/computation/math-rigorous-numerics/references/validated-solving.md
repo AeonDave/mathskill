@@ -8,10 +8,12 @@ Runs on 2026-12-09: python-flint 0.9.0 (Windows), SageMath 10.10 and PARI/GP in 
 |---|---|---|---|
 | Interval Newton | Box X, point m ∈ X, enclosure F′(X) not containing a singular matrix | N(X) = m − F′(X)⁻¹f(m) ⊂ int X: exactly one zero in X. N(X) ∩ X = ∅: no zero in X | Iterate X ← N(X) ∩ X to tighten; a quadratic contraction confirms a simple zero |
 | Krawczyk | X, y ∈ X, any nonsingular approximate inverse Y of f′(y) | K(X) = y − Y f(y) + (I − Y F′(X))(X − y) ⊂ int X: unique zero in X | No interval inverse needed; standard for systems |
-| Miranda / Poincaré–Miranda | Signs of fᵢ on opposite faces of a box | Existence only | Use after a preconditioning by an approximate inverse; never gives uniqueness |
-| Newton–Kantorovich, radii polynomial | Approximate zero x̄, A ≈ Df(x̄)⁻¹, bounds ‖A f(x̄)‖ ≤ Y, ‖I − A Df(x)‖ ≤ Z(r) on B_r(x̄) | p(r) = Y + (Z(r) − 1) r < 0: unique zero in B_r(x̄) | Works in Banach spaces (sequence spaces of Fourier/Chebyshev coefficients): the route for periodic orbits, PDE steady states; van den Berg–Lessard, [Notices AMS 62 (2015)](https://doi.org/10.1090/noti1276) |
+| Miranda / Poincaré–Miranda | Continuous f, opposite weak signs of fᵢ on the two i-faces of a box | Existence only | Use after a preconditioning by a nonsingular matrix; never gives uniqueness |
+| Radii polynomial | C¹ map F between Banach spaces, bounded injective linear A from target to source, ‖AF(x̄)‖ ≤ Y, ‖I − A DF(x)‖ ≤ Z(r) on the closed ball of radius r > 0 about x̄ | Y + (Z(r)−1)r < 0 gives a unique zero there | [Radii polynomial approach, Thm. 2.1, Remark 2.2](https://www.math.mcgill.ca/jplessard/Publications_files/compuproofsDEs.pdf#page=3) |
 
-Uniqueness holds only in the verified set; a second zero just outside X is not excluded. The test fails at a multiple zero: F′(X) contains a singular matrix. Certify a double root by a deflated system or by counting with the argument principle.
+**Which equation did the contraction solve?** The inequality makes T(x)=x−AF(x) a contraction into the ball. Its fixed point solves AF(x)=0. For square finite matrices ‖I−A DF(x̄)‖<1 forces A invertible. This shortcut fails in sequence spaces. On ℓ² let F(x)=(1,x₁,x₂,…) and let A discard the first coordinate. Then T ≡ 0, Y = Z = 0 at x̄ = 0, yet F has no zero. For a block-diagonal A check the finite block's kernel and every tail multiplier, including exceptional modes. A lost equation needs a separate argument.
+
+Interval Newton with a regular derivative enclosure cannot certify a multiple zero directly. Use deflation or count zeros with multiplicity by the argument principle. A count of two still allows two simple zeros.
 
 ```python
 from flint import arb, ctx
@@ -20,7 +22,8 @@ f  = lambda x: x**3 - 2*x - 5          # Wallis' cubic
 df = lambda x: 3*x**2 - 2
 X = arb("2.1 +/- 0.1")                  # the box [2, 2.2]
 N = arb(X.mid()) - f(arb(X.mid())) / df(X)
-assert X.contains_interior(N)           # exactly one real zero in [2, 2.2]
+assert X.contains_interior(N)
+assert N > 2 and N < arb("2.2")  # the input ball can be slightly wider than [2,2.2]
 for _ in range(4):                      # contract: quadratic convergence of the radius
     X = N.intersection(X)
     N = arb(X.mid()) - f(arb(X.mid())) / df(X)
