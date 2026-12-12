@@ -42,11 +42,11 @@ How to check a claimed lower bound quickly:
 |---|---|---|
 | Matrix multiplication exponent ω | ω < 2.371177 (2026-08) | Dupont et al., [arXiv:2608.16884](https://arxiv.org/abs/2608.16884) (optimization of the combination-loss laser method, with AlphaEvolve); also stated in [Alman–Duan–Vassilevska Williams–Xu–Xu–Zhou arXiv:2404.16349 v3](https://arxiv.org/abs/2404.16349) (2026-08-19) |
 | previous ω bounds | 2.371339 (ADVWXXZ, SODA 2025); 2.371552 (Vassilevska Williams–Xu–Xu–Zhou, SODA 2024, [arXiv:2307.07970](https://arxiv.org/abs/2307.07970)) | same |
-| Laser-method limit | analysing tensor powers of the Coppersmith–Winograd identity cannot give ω < 2.3725; a wide class of variants not below 2.3078 | Ambainis–Filmus–Le Gall, [STOC 2015](https://arxiv.org/abs/1411.5414) (arXiv 2014) |
+| Laser-method limit | For CW₅, 2.3725 limits the canonical recursive analysis through the 16th power and higher recursive powers. The broader laser-with-merging bound at the base partition is 2.3078. Neither is a lower bound on ω | [Ambainis–Filmus–Le Gall, Thm. 5.3 and Table 3, q=5, r=4 vs r=0](https://arxiv.org/pdf/1411.5414#page=34). Compare [Alman et al. on combination loss](https://arxiv.org/pdf/2404.16349#page=5) before ruling out a new analysis |
 | Time vs space | TIME[t] ⊆ SPACE[O(√(t log t))] (2025) | Williams, [arXiv:2502.17779](https://arxiv.org/abs/2502.17779) |
 | Tree evaluation | in O(log n · log log n) space (Cook–Mertz, STOC 2024); a 2026 claim of poly-time almost-log-space was withdrawn for an error ([arXiv:2604.02606](https://arxiv.org/abs/2604.02606)) | as cited |
 
-- A bilinear algorithm is a certificate: a rank-r decomposition of the ⟨n,n,n⟩ tensor gives ω ≤ log_n r. Check it exactly before trusting it; the 2026 ω bound itself comes from a numerical optimisation over the laser method, so check the paper's verification of feasibility.
+- A rank-r decomposition of the ⟨n,n,n⟩ tensor for n > 1 gives ω ≤ log_n r. Check it by exact coefficient comparison over the claimed field. For a numerical laser optimization, request the rational feasible point, entropy certificates and directed logarithm bounds. [Dupont et al. §4](https://arxiv.org/pdf/2608.16884#page=10) describe that verification against (11). The optimizer's printed objective alone cannot replay it.
 
 ```python
 import itertools
