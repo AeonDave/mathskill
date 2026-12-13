@@ -43,5 +43,6 @@ Siblings, optional: `math-numerical-methods` (iterative solvers), `math-rigorous
 
 - Load [exact-and-integer.md](references/exact-and-integer.md) when a normal form, integer kernel, exact determinant, rank over Z/Q/F_p, rational reconstruction or exact similarity is needed, or rank must survive both norm and divisibility errors.
 - Load [matrix-analysis-and-perturbation.md](references/matrix-analysis-and-perturbation.md) when an eigenvalue, singular value or invariant subspace must be bounded, a PSD or inertia claim checked, or a non-normal or matrix-function problem analysed.
+- Load [complete-spectral-bounds.md](references/complete-spectral-bounds.md) for matrix-valued polynomial or rational filters, boundary certificates or spectral-norm derivatives.
 - Load [numerical-certificates.md](references/numerical-certificates.md) when deciding what a floating-point solve, condition estimate, numerical rank or randomized/structured algorithm actually establishes.
-- Load [random-matrices-and-open-problems.md](references/random-matrices-and-open-problems.md) when using a random-matrix limit law, singularity or smallest-singular-value bound, matrix concentration, or when a claim touches Hadamard, ω, Kadison–Singer or Crouzeix.
+- Load [random-matrices-and-open-problems.md](references/random-matrices-and-open-problems.md) when using a random-matrix limit law, singularity or smallest-singular-value bound, matrix concentration, or when a claim touches Hadamard, ω or Kadison–Singer.

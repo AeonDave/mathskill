@@ -42,11 +42,11 @@ assert eps ** Rational(1, n) == Rational(1, 10)        # each eigenvalue moved b
 ```
 
 - ε-pseudospectrum `Λ_ε(A) = {z : σ_min(zI − A) ≤ ε}` = union of spectra of `A + E`, `‖E‖ ≤ ε`. Compute `σ_min(zI − A)` on a grid (after a Schur reduction, each grid point costs `O(n²)` by inverse Lanczos); EigTool (Wright, 2002) is the standard MATLAB tool. Transients: `sup_t ‖e^{tA}‖ ≥ α_ε(A)/ε` for every `ε > 0` (Kreiss-type lower bound via the pseudospectral abscissa `α_ε`), so a pseudospectrum reaching far into the right half-plane proves transient growth even when every eigenvalue is stable.
-- Numerical range `W(A)` and spectral sets: `‖f(A)‖ ≤ (1+√2) max_{W(A)} |f|` for every polynomial `f` (Crouzeix–Palencia, [arXiv:1702.00668](https://arxiv.org/abs/1702.00668), 2017). The conjectured constant 2 was claimed proved in 2026; see `random-matrices-and-open-problems.md` for status before using 2.
+- For polynomial transients stack the outputs, then apply one [complete numerical-range bound](complete-spectral-bounds.md). Keep a pole inside W(A) out of the domain by an annulus certificate when both A and its inverse satisfy the disk tests.
 
 ## Matrix functions and their conditioning
 
-- The absolute condition number of a matrix function `f` at `A` is the norm of its Fréchet derivative `L_f(A, ·)`; the relative condition number is `‖L_f(A)‖ ‖A‖ / ‖f(A)‖`. For normal `A` and the spectral norm it reduces to the largest divided difference `|f[λ_i, λ_j]|` (with `f'(λ_i)` on the diagonal). For non-normal `A`, eigenvalues do not control it.
+- The absolute condition number of a matrix function `f` at `A` is the norm of its Fréchet derivative `L_f(A, ·)`; the relative condition number is `‖L_f(A)‖ ‖A‖ / ‖f(A)‖`. For normal `A` the maximum absolute divided difference gives the Frobenius-to-Frobenius derivative norm. For the spectral norm use the [Schur multiplier counterexample and PSD test](complete-spectral-bounds.md). When `f(A)=0` the relative normalization is undefined.
 - SciPy computes the Fréchet derivative of `expm` with `scipy.linalg.expm_frechet(A, E)`; `expm_cond(A)` returns the relative condition number of `expm` in the Frobenius norm. `funm` (Schur–Parlett) is unreliable for nearly repeated eigenvalues; prefer the dedicated `expm`, `logm`, `sqrtm`.
 - Exact matrix functions of a rational matrix: use the minimal polynomial and Hermite interpolation on its roots (Sylvester's formula), not a numerical Jordan form.
 
