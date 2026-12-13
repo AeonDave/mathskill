@@ -35,17 +35,84 @@ are_mutually_orthogonal_latin_squares(L)                     # True
 
 ## Transversals
 
-- Ryser (1967): every Latin square of odd order has a full transversal. Open as of 2026-12; check.
-- Brualdi–Stein: every Latin square of order n has a partial transversal of size n−1. Montgomery proves it for all sufficiently large n ([arXiv:2310.19779](https://arxiv.org/abs/2310.19779), 2023; titled "for large even n" because for odd n Ryser asks for more). The same paper: every STS of large order n has a matching of at least (n−4)/3 edges (Brouwer's 1981 conjecture for large n). Previous bound n − O(log n / log log n) by Keevash–Pokrovskiy–Sudakov–Yepremyan (2022). Small n is not covered: an argument for a specific order still needs a computation.
-- The witness against "every Latin square has a transversal": the Cayley table of Z_n for even n has none. Check exhaustively at small n:
+A Latin transversal is a **matching** in the triples (row, column, symbol). Ryser asks for size n at odd order. The covering problem in `math-extremal-and-probabilistic-combinatorics` concerns a different inequality. [Montgomery, Theorems 1.2 and 1.6](https://arxiv.org/pdf/2310.19779#page=3) gives n−1 for Latin squares and a matching of size at least (n−4)/3 for Steiner triple systems, both for sufficiently large n.
+
+### Which divisibility checks can work?
+
+Give rows, columns and symbols weights aᵢ,bⱼ,cₛ modulo d with aᵢ+bⱼ+c_{Lᵢⱼ}=0 on every allowed cell. A full transversal forces the total weight T of the 3n labels to vanish. For a near transversal the omitted row, column and symbol must have total T. In the cyclic table take weights i,j,−s modulo n. At even order the omitted triple must satisfy i+j−s ≡ n/2, and a full transversal is impossible.
+
+For a **complete Latin square** one can decide whether to pursue such an obstruction at all. The [Maillet–Parker step obstruction](https://users.monash.edu.au/~iwanless/papers/transurveyBCC.pdf#page=4) is exhaustive for these additive tests. Subtract the weights of row 0, column 0 and symbol L₀₀ from their respective classes. The three constants sum to zero. Write Aᵢ+Bⱼ=C_{Lᵢⱼ} for the normalized identity with symbol sign reversed.
+
+- Row 0 and column 0 show that A,B,C have the same multiset. Every value in it translates the multiset onto itself, by reading the corresponding row. Thus its support is a finite cyclic subgroup of some order h and every value occurs n/h times.
+- T equals the sum of this one multiset. Pair inverses. A nonzero sum requires h even and n/h odd, and those conditions suffice. Grouping by weights now gives a cyclic array of blocks of odd side n/h. Conversely such blocks supply the weights. One can reduce the cyclic quotient to order 2^{v₂(n)}, the largest power of two dividing even n, keeping odd fibres. Testing modulo 2 alone misses the cyclic square of order 4.
+- **No modulus can obstruct the full odd-order problem this way.** Branch first. After fixing cells, delete every triple using a covered label. Additive certificates on this restricted support can become decisive.
+
+### Certify rejected branches with signed incidence sums
+
+For remaining incidence columns A and uncovered-label indicator b, a failed Smith divisibility row yields w with wA zero and wb nonzero modulo d (d=0 means exact equality). Check this directly on the original columns. Passing only shows Ax=b has a **signed integer** solution. Use `math-linear-algebra` for the lattice algorithms.
 
 ```python
-from itertools import permutations
-def has_transversal(L):
+from itertools import product, permutations
+from sympy import ZZ, ones, zeros
+from sympy.matrices.normalforms import hermite_normal_form, smith_normal_decomp
+
+def obstruction(L,fixed):
     n = len(L)
-    return any(len({L[i][p[i]] for i in range(n)}) == n for p in permutations(range(n)))
-cyclic = lambda n: [[(i + j) % n for j in range(n)] for i in range(n)]
-assert [has_transversal(cyclic(n)) for n in range(2, 8)] == [False, True, False, True, False, True]
+    V = set(range(n))
+    assert n>0 and all(len(r)==n and set(r)==V for r in [*L,*zip(*L)])
+    assert all(i in V and j in V for i,j in fixed)
+    def ids(i,j):
+        return {i,n+j,2*n+L[i][j]}
+    used = {v for i,j in fixed for v in ids(i,j)}
+    assert len(used)==3*len(fixed)
+    cells = [ids(i,j) for i,j in product(V,repeat=2) if used.isdisjoint(ids(i,j))]
+    A,b = zeros(3*n,len(cells)),ones(3*n,1)
+    for k,c in enumerate(cells):
+        for v in c: A[v,k] = 1
+    for v in used: b[v] = 0
+    H = hermite_normal_form(A)   # compress the column lattice
+    D,U,W = smith_normal_decomp(H,domain=ZZ)
+    assert U*H*W == D
+    for i,t in enumerate(U*b):
+        d = abs(int(D[i,i])) if i<D.cols else 0
+        if (t%d if d else t):
+            w = U[i,:]
+            assert all((x%d if d else x)==0 for x in w*A)
+            assert ((w*b)[0]%d if d else (w*b)[0]) != 0
+            return d,tuple(w)
+    return None
+
+L=[tuple(map(int,t)) for t in ("012345","103254","240513","351402","425130","534021")]
+assert obstruction(L,[]) is None
+signed = [(0,1),(0,4),(1,3),(2,2),(3,0),(4,5),(5,0)]
+for axis in range(3):
+    assert sorted((i,j,L[i][j])[axis] for i,j in signed)==[0,0,1,2,3,4,5]
+# Subtract cell (0,0), whose three labels are zero.
+for j in range(6):
+    i = 4 if j in (2,4) else 5
+    for k in range(6):
+        if k!=j and L[i][k]!=j:
+            assert obstruction(L,[(0,j),(i,k)]) is not None
+assert all(len({L[i][p[i]] for i in range(6)})<6 for p in permutations(range(6)))
+O = [[(i+j)%11 for j in range(11)] for i in range(11)]
+fixed = [(0,0),(1,2),(2,4),(3,1),(4,9)]
+assert obstruction(O,[]) is None
+assert obstruction(O,fixed)[0]==2
+used = [set(V) for V in zip(*[(i,j,O[i][j]) for i,j in fixed])]
+rest = [(i,j,O[i][j]) for i,j in product(range(11),repeat=2)
+        if i not in used[0] and j not in used[1] and O[i][j] not in used[2]]
+assert len(rest)==16 and all(t not in U for t,U in zip((7,5,10),used))
+for axis in range(3):
+    for a in set(range(11))-used[axis]:
+        assert sum(t[axis]==a for t in rest)>=2
+assert all(((i==7)+(j==5)+(s==10))%2==0 for i,j,s in rest)
+```
+
+The order-six square L passes both the whole-lattice test (seven positive cells minus one negative) and the nonnegative LP (put 1/6 on every cell). To discover the branching rule, fix row 0 at column j. Test each other row i for a compatible column surviving the residual lattice test. For i=4 the surviving j are {0,1,3,5}. For i=5 they are {2,4}. Their intersection is empty. The 24 failures above therefore exclude every transversal, independently checked against all 720 permutations. On the odd square O every remaining label still occurs at least twice. Yet assigning weight one modulo 2 just to row 7, column 5 and symbol 10 gives three units in total and an even sum on every available cell. No choice in this branch can extend to a full transversal.
+
+### Prime-order MOLS control
+
+```python
 def mols_prime(p):                    # L_a(i,j) = a*i + j mod p, a = 1..p-1: a complete set of p-1 MOLS
     return [[[(a * i + j) % p for j in range(p)] for i in range(p)] for a in range(1, p)]
 def orthogonal(A, B):

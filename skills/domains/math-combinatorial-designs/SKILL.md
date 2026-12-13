@@ -38,6 +38,6 @@ Siblings, optional: `math-graph-theory` (strongly regular graphs, nauty/bliss me
 ## Load on demand
 
 - Load [existence-and-constructions.md](references/existence-and-constructions.md) when deciding whether a design, Steiner system, symmetric design, Hadamard matrix or difference set exists, choosing a direct or recursive construction, or citing an open case.
-- Load [latin-squares-and-orthogonal-arrays.md](references/latin-squares-and-orthogonal-arrays.md) when working with MOLS, orthogonal arrays, transversals, completion, critical sets, quasigroups or loops, or Latin square counts.
+- Load [latin-squares-and-orthogonal-arrays.md](references/latin-squares-and-orthogonal-arrays.md) when working with MOLS, orthogonal arrays, divisibility obstructions to transversals, completion, critical sets, quasigroups or loops, or Latin square counts.
 - Load [computation-and-certificates.md](references/computation-and-certificates.md) when verifying a design, using Sage or GAP DESIGN, computing isomorphism or automorphisms, or planning an exhaustive, Kramer–Mesner or SAT search and its certificate.
 - Load [finite-geometries.md](references/finite-geometries.md) when the object is a projective or affine plane, an oval, arc or cap, a generalized polygon, a spread, or an MDS-conjecture statement.
