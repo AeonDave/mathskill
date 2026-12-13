@@ -19,13 +19,19 @@ Look for an annulus. If R>1 and ‖A‖, ‖A⁻¹‖ ≤ R, [Putinar–Tsikalas
 
 ### Bound derivatives without computing an eigenbasis
 
-For k≥1 and arbitrary directions ‖Eⱼ‖≤1 form the (k+1)-block upper bidiagonal matrix T with A on the diagonal and τEⱼ immediately above it, τ>0. Its numerical range lies in W(A) enlarged by a disk of radius r=τ cos(π/(k+2)). Indeed the diagonal contribution is a convex combination by convexity of W(A), and the rest is bounded by τ Σ ‖xⱼ‖‖xⱼ₊₁‖. The latter quadratic form divided by τ has off-diagonals 1/2, diagonalized by the sine vectors of the path.
+For k≥1 and arbitrary directions ‖Eⱼ‖≤1 form the (k+1)-block upper bidiagonal matrix T with A on the diagonal and r βⱼ Eⱼ immediately above it, r>0. Use the weights of the [Crabb matrix, Lewis–Overton §4](https://arxiv.org/pdf/1901.00050#page=10). Take v₀=vₖ=1 and vᵢ=√2 at the interior indices, βⱼ=2/(vⱼ₋₁ vⱼ).
 
-The top-right block of F[T] (in blocks indexed by the k+1 copies) collects exactly the words with k ordered insertions and carries the factor τᵏ. Sum over all k! permutations of the directions to obtain τᵏ times the mixed Fréchet derivative. Therefore for every polynomial P of degree <k,
+Then W(T) lies in W(A) enlarged by a disk of radius r. The diagonal contribution is a convex combination by convexity of W(A). For unit block vector x the rest is bounded by
 
-    ‖DᵏF[A] (E₁,…,Eₖ)‖ ≤ C k! τ⁻ᵏ max_{dist(z,W(A))≤r} ‖F(z)−P(z)‖.
+    r Σ βⱼ ‖xⱼ₋₁‖ ‖xⱼ‖ ≤ r Σ (‖xⱼ₋₁‖²/vⱼ₋₁² + ‖xⱼ‖²/vⱼ²) = r.
 
-Use a numerical-range constant valid for **every** T, including all orders of insertion. A matrix-specific constant can fail even at A=0. Taking F(z)=z, k=1, P=0 and C=1 from normality of A would give 1≤1/2 for a unit direction. Optimize τ against the remainder bound. At k=1 subtract a constant and use τ=2r. The polynomial proof needs no commutativity of the directions. For a rational F use only radii keeping every pole outside the enlarged set and justify the block identity by expanding the resolvent along the superdiagonal.
+The product of these k weights is 2. This is optimal among positive weights keeping the same scalar quadratic bound. Testing the bound at v/‖v‖ gives Σ βⱼ vⱼ₋₁ vⱼ ≤ 2k and AM–GM gives ∏ βⱼ ≤ 2.
+
+The top-right block of F[T] collects exactly the words with k ordered insertions and carries the factor 2rᵏ. Sum over all k! permutations of the directions to obtain 2rᵏ times the mixed Fréchet derivative. Therefore for every polynomial P of degree <k,
+
+    ‖DᵏF[A] (E₁,…,Eₖ)‖ ≤ (C/2) k! r⁻ᵏ max_{dist(z,W(A))≤r} ‖F(z)−P(z)‖.
+
+Use a numerical-range constant valid for **every** T, including all orders of insertion. A matrix-specific constant can fail even at A=0. Taking F(z)=zᵏ, Eⱼ=I and P=0 gives equality at C=2. Optimize r against the remainder bound. For rational F take radii keeping every pole outside the enlarged set and expand the resolvent along the superdiagonal for the block identity.
 
 ## Certify the boundary instead of sampling it
 
