@@ -1,15 +1,12 @@
 # Zeta and L-functions: zeros, effectivity, conditional toolkit
 
-## Status of the zero-free half-plane (read first, as of 2026-12-09)
+## Which zeros does the argument need?
 
-OpenAI's [openai/math](https://github.com/openai/math) repository (family 003; [Lean scope note](https://github.com/openai/math/blob/main/lean/docs/003.md)) claims:
+For the December 2026 OpenAI work compare the [target definitions](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean#L53-L111) with [Sutherland's independent checks](https://math.mit.edu/~drew/erh/). The latter report passes for both challenge files. Cite the particular input used below. A run for a theorem does not audit its downstream analytic estimates.
 
-- ζ(s), every Dirichlet L-function and every finite-order Hecke L-function over Q(√−3) have no zero with Re s > 7/8 (preprint dated 2026-09-30); a companion gives 11/12 by a shorter route;
-- uniform exclusion of Landau–Siegel zeros: (1 − β) log q ≥ c for every real zero of every primitive real χ mod q ≥ 3. The scope note gives no value of c; [Kimura, arXiv 2610.21511](https://arxiv.org/abs/2610.21511) extracts c = 5.8·10⁻⁴ and proves it in Lean.
-
-The scope note says the Lean development formalizes these statements but not the papers' applications. The manuscripts are not refereed, and the repository README calls them "raw research data". Follow-ups assume the inputs and push the boundary: 0.8748867 ([Xu–Sang, arXiv 2610.15291](https://arxiv.org/abs/2610.15291)); 0.874886647… and abelian number fields ([Liu, arXiv 2610.26835](https://arxiv.org/abs/2610.26835)); 599/600 via Q(i) ([Ji, arXiv 2611.16665](https://arxiv.org/abs/2611.16665)).
-
-How to use it: state every consequence as "assuming the 7/8 half-plane (OpenAI preprint, 2026)", keep the classical unconditional route next to it, and recheck refereeing status. Examples already in the literature: Fiori–Jaskari, |ψ(x) − x| < 0.04934 x^{3/4} log² x + 0.02636425 x^{7/8} for x ≥ 21 ([arXiv 2609.23222](https://arxiv.org/abs/2609.23222)); Kimura, all imaginary quadratic fields with h ≤ 2000; Li–Liu, the Goldbach exceptional set (see `circle-method-exponential-sums.md`).
+- Classical RH, primitive Dirichlet GRH and all number fields' Dedekind zeta functions are separate targets. Imprimitive Dirichlet characters only remove Euler factors. For `χ(p) ≠ 0` their extra zeros satisfy `|p^(−s)|=1` and lie on Re s=0. Track them for boundary contours.
+- [Hecke and Artin statements](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean#L27-L47) allow deletion of finitely many Euler factors. In the open strip, finite-order Hecke L-functions are holomorphic with zeros on the line. For complex representations of finite Galois groups, **zeros and poles** of Artin L-functions are confined to the line. A contour shift requiring absence of poles there needs an extra argument. These claims supply neither zero simplicity, linear independence of ordinates nor GRH for arbitrary automorphic L-functions.
+- If a proof needs only the earlier [7/8 half-plane or real-zero exclusion](https://github.com/openai/math/blob/0a7d702ba75d/lean/docs/003.md), keep that weaker dependency. A specific constant still needs a source, e.g. [Kimura](https://arxiv.org/abs/2610.21511) for the real-zero gap.
 
 ## Zero-free regions for ζ (explicit; recheck arXiv)
 
@@ -25,7 +22,7 @@ No region matters below height 3·10¹²: all zeros with 0 < γ ≤ 3·10¹² li
 ## Dirichlet L-functions, Siegel zeros, ineffectivity
 
 - **Landau–Page.** L(s,χ) ≠ 0 for σ > 1 − c/log(q(|t|+2)), except possibly one simple real zero β of one real χ mod q. Among all primitive real characters of modulus ≤ Q, at most one has a zero with σ > 1 − c/log Q.
-- **Siegel.** For every ε > 0, L(1,χ) > c(ε)q^{−ε} and β < 1 − c(ε)q^{−ε}, with c(ε) not computable. Everything downstream inherits that: Siegel–Walfisz (uniform PNT for q ≤ (log x)^A), the implied constant in Bombieri–Vinogradov, h(−d) ≫_ε d^{1/2−ε}, and results proved through them (Zhao's X^{7/10} Goldbach exceptional set says "ineffective" in its abstract).
+- **Siegel.** For every ε > 0, L(1,χ) > c(ε)q^{−ε} and β < 1 − c(ε)q^{−ε}, for nonprincipal primitive real χ, with no computable c(ε) supplied by this proof. Track this dependency in Siegel–Walfisz (uniform PNT for q ≤ (log x)^A), the implied constant in Bombieri–Vinogradov, h(−d) ≫_ε d^{1/2−ε}, and results proved through them (Zhao's X^{7/10} Goldbach exceptional set says "ineffective" in its abstract).
 - **Spot it in a proof.** Siegel–Walfisz with an arbitrary A; "c(ε)" or "x ≥ x₀(A)" with no formula; a case split "if an exceptional zero exists … otherwise …" in which only one branch is quantified. Deuring–Heilbronn repulsion keeps both branches quantified and stays effective (Linnik's theorem is effective).
 - **Make it effective.** Replace Siegel by an explicit Page-type bound plus a computation. Platt verified GRH for all primitive χ mod q ≤ 400 000 up to height max(10⁸/q, 7.5·10⁷/q + 200) for even q and max(10⁸/q, 3.75·10⁷/q + 200) for odd q ([arXiv 1305.3087](https://arxiv.org/abs/1305.3087)), which excludes exceptional zeros for those q. For class numbers use the effective Goldfeld–Gross–Zagier lower bound (Oesterlé made it explicit), as Watkins did for h ≤ 100 (owner: `math-algebraic-number-theory`).
 - **Least prime in a progression.** p ≪ q^L with L = 5.2 ([Xylouris, Acta Arith. 2011, arXiv 0906.2749](https://arxiv.org/abs/0906.2749)); O(q⁵) is also claimed in [Zhao 2511.05631](https://arxiv.org/abs/2511.05631). Under GRH, p ≤ (φ(q) log q)² for q > 3 ([Lamzouri–Li–Soundararajan, Cor. 1.2](https://www.math.ksu.edu/about/personal/xiannan/papers/QuaResL1ver2Sound.pdf)).
@@ -62,14 +59,40 @@ Lindelöf (exponent ε) follows from RH; subconvexity results are unconditional 
 
 ψ₀(x) = x − Σ_ρ x^ρ/ρ − log 2π − ½ log(1 − x⁻²), summed symmetrically over |Im ρ| < T, T → ∞. For explicit work use a truncated version with explicit error ([Cully-Hugill, arXiv 2107.14468](https://arxiv.org/abs/2107.14468), an explicit Goldston estimate) or a smoothed version (Büthe's method, `explicit-estimates.md`). The standard pipeline: RH-verified height H, zero-free region above H, zero-density estimate for the zeros near σ = 1. Johnston–Yang and Fiori–Jaskari tune exactly this ([Fiori–Jaskari, §1](https://arxiv.org/abs/2609.23222)).
 
+## Isolate an oscillation without a rightmost zero
+
+Transfer the [Gaussian selection argument](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1904-L1975) to an explicit formula with modes `exp(zt)`, `z=β−1+iγ`, 0<β<1. First combine equal exponents and remove zero coefficients. Put t=wT with T large. Average translates against the convolution of a length-b interval [0,b] with a centered Gaussian of variance cT. Its multiplier `((exp(bz)−1)/z) exp(cT z²/2)` preserves every such mode for b>0. The exponential rate is
+
+`f(β,γ)=(β−1)w + c((β−1)²−γ²)/2`.
+
+1. Choose c>0 small enough to keep some candidate above the **smoothed** remainder. For fixed w>0 avoid the countable set of crossings in c between distinct rates, treating conjugates as one. No particular zero is guaranteed to win.
+2. Certify the tail before pruning. For w>0, c≥c₀>0 and `|γ|≥H>1` the rate is ≤ `c₀(1−γ²)/2`. With polynomially bounded total absolute coefficients per unit height, summing over unit shells gives an exponentially smaller tail if the bound at H is below the winning rate by a uniform gap.
+3. For bounded heights compare affine differences at the corners of a (w,c) rectangle. This proves a gap throughout it. Here the rightmost candidate loses. The synthetic rows represent conjugate pairs.
+
+```python
+from fractions import Fraction as Q
+from itertools import product
+
+def rate(beta, gamma, w, c):
+    return (beta-1)*w + c*((beta-1)**2-gamma**2)/2
+
+modes = [(Q(9,10),8), (Q(4,5),3), (Q(7,10),1)]
+for w,c in product([Q(98,100), Q(102,100)], [Q(1,200), Q(1,100)]):
+    a,b,d = [rate(*z,w,c) for z in modes]
+    tail = Q(1,200)*(1-12**2)/2
+    assert b > max(a,d,tail) + Q(3,100)
+```
+
+A conjugate pair contributes a cosine times the envelope. Retain windows where the cosine is ≥1/2, checking their length and spacing against the available t-range. At discrete sample times prove the phase is actually hit. For a real mode check the coefficient sign. A signed lower bound never follows from the envelope alone.
+
 ## GRH as a labelled toolkit
 
-| Under | Consequence | Unconditional counterpart |
+| Input | Consequence | Estimate without this input |
 |---|---|---|
-| GRH | ψ(x;q,a) = x/φ(q) + O(x^{1/2} log² x), every q | Siegel–Walfisz, q ≤ (log x)^A, ineffective |
-| GRH | least prime ≡ a mod q ≤ (φ(q) log q)² | q^{5.2} |
-| GRH | least prime outside a proper subgroup H of (Z/q)* is ≤ 2(log q)² (Bach; LLS §1) | far weaker power bounds |
-| GRH | least prime in a Chebotarev class N𝔭 ≤ (4 log d_L + 2.5 n_L + 5)² (Bach–Sorenson, quoted in [Ahn–Kwon](https://arxiv.org/abs/1807.00508)) | d_L^{16} for large d_L ([Kadiri–Ng–Wong, arXiv 1902.08640](https://arxiv.org/abs/1902.08640)); d_L^{12577} for all L ≠ Q (Ahn–Kwon) |
+| Dirichlet GRH | ψ(x;q,a) = x/φ(q) + O(x^{1/2} log² x), (a,q)=1, 1 ≤ q ≤ x | Siegel–Walfisz, q ≤ (log x)^A, ineffective |
+| Dirichlet GRH | least prime ≡ a mod q ≤ (φ(q) log q)² for (a,q)=1, q>3 | ≪ q^{5.2} |
+| Dirichlet GRH | least prime outside a proper subgroup H of (Z/q)* is ≤ 2(log q)² (Bach; LLS §1) | far weaker power bounds |
+| Dedekind GRH | least prime in a Chebotarev class N𝔭 ≤ (4 log d_L + 2.5 n_L + 5)² (Bach–Sorenson, quoted in [Ahn–Kwon](https://arxiv.org/abs/1807.00508)) | d_L^{16} for large d_L ([Kadiri–Ng–Wong, arXiv 1902.08640](https://arxiv.org/abs/1902.08640)); d_L^{12577} for all L ≠ Q (Ahn–Kwon) |
 | RH | π(x) = li(x) + O(√x log x), explicit (Schoenfeld 1976) | VK-type error (`explicit-estimates.md`) |
 | GRH + LI | prime-race densities (Rubinstein–Sarnak) | none: races change leader infinitely often |
 
