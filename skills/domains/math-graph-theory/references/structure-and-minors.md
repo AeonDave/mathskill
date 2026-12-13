@@ -24,9 +24,44 @@
 ## Colouring conjectures driven by minors
 
 - **Hadwiger** (K_t-minor-free ⇒ (t−1)-colourable): proved for t ≤ 6, t = 6 by reduction to the four colour theorem ([Robertson–Seymour–Thomas, Combinatorica 13 (1993)](https://doi.org/10.1007/BF01202354)). General bounds: O(t log log t) ([Delcourt–Postle, arXiv:2108.01633](https://arxiv.org/abs/2108.01633)); O(t), i.e. linear Hadwiger ([Norin–Steiner, arXiv:2610.05291](https://arxiv.org/abs/2610.05291), Oct 2026, proof found by GPT-6 Astra; unrefereed).
-- **Status warning (2026).** The [openai/math](https://github.com/openai/math) collection (manuscripts dated 23 Sep 2026, family 157) claims a **counterexample to Hadwiger's conjecture**: arbitrarily large graphs with α ≤ 2 and h(G) < 26m/75 + 2/3 < m/2 ≤ χ(G) on m vertices, with a Lean formalization of the ordinary chromatic form (the fractional strengthening is outside the formalized statement), plus χ_list ≤ C·h(G). Unrefereed as of 2026-12-09; check the [Lean scope page](https://github.com/openai/math/blob/main/lean/docs/157.md) and later literature before citing either "open" or "false". Small cases t ≤ 6 are unaffected.
+- The [2026 Hadwiger target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/HadwigerCounterexample.lean#L10-L46) has arbitrarily large orders n, α ≤ 2 and a maximum pairwise touching matching of size μ < n/100. This yields h < 26n/75 + 2/3 < n/2 ≤ χ, consistent with the separate [linear list target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/ListHadwiger.lean#L23-L31) χ_list ≤ C h. The fractional lower bound n/α follows separately by summing fractional cover constraints.
 - **Hajós** (no K_t subdivision ⇒ (t−1)-colourable) is false for t ≥ 7 ([Catlin, JCTB 26 (1979)](https://doi.org/10.1016/0095-8956(79)90062-5)); true for t ≤ 4, open for t = 5, 6.
 - Four colour theorem: [Robertson–Sanders–Seymour–Thomas, JCTB 70 (1997)](https://doi.org/10.1006/jctb.1997.1750) (computer-assisted; Gonthier's Coq formalization).
+
+## Bound clique minors without enumerating all branch sets
+
+For singleton count s and two-vertex count t in a K_h model, 3h ≤ n+2s+t. The singletons form a clique. Pair them off to get ⌊s/2⌋ more disjoint edges touching one another and every two-vertex branch. Thus t+⌊s/2⌋ ≤ μ, where the matching edges must touch **pairwise** via edges of G. This recovers [3h ≤ n+4μ+2](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-counterexample-to-Hadwigers-conjecture-September-23-2026/build/sections/01-introduction.tex#L13-L37). Just requiring the graph induced by all matched vertices to be connected gives a different parameter.
+
+For a concrete candidate keep the compatibility constraints between different sizes. At cutoff d, build H on all connected sets B of size < d, with adjacency for disjoint touching sets. Let W be the maximum clique weight with weight d−|B|. Then
+
+    ω(H) ≤ h(G) ≤ floor((n+W)/d).
+
+Any clique supplies a minor. Conversely charge d per branch, use at most n vertices, and recover all positive deficits in one clique. Bounds nest as d increases. Each new clique gains at most its own cardinality in weight over its restriction to smaller sets, hence at most the previous upper bound. Stop at equality. Enumerating all subsets costs O(n^(d−1)) candidates for fixed d before testing compatibility. Omitting candidates can destroy the upper bound.
+
+```python
+from itertools import combinations
+import networkx as nx
+
+def bounds(G, d):
+    assert d >= 2
+    H = nx.Graph()
+    for j in range(1, min(len(G)+1,d)):
+        for B in combinations(G,j):
+            if nx.is_connected(G.subgraph(B)):
+                H.add_node(B, weight=d-j)
+    for B,C in combinations(H,2):
+        if set(B).isdisjoint(C) and any(G.has_edge(u,v) for u in B for v in C):
+            H.add_edge(B,C)
+    _, W = nx.max_weight_clique(H)
+    witness, lower = nx.max_weight_clique(H, weight=None)
+    return lower, (len(G)+W)//d, witness
+
+assert bounds(nx.petersen_graph(), 3)[:2] == (5,5)
+assert bounds(nx.cycle_graph(7), 3)[:2] == (2,3)
+assert bounds(nx.cycle_graph(7), 4)[:2] == (3,3)
+```
+
+On the Petersen graph the independent estimates ω = 2 and μ = 5 give only ⌊(10+4+5)/3⌋ = 6. Check W ≤ 5 without trusting the optimizer. Two singletons exclude every touching edge branch by girth five. One singleton permits at most three such branches by degree. Without singletons at most five disjoint edges fit. Contract the five spokes to attain the bound. On a new instance retain the branch sets for the lower bound and certify the weighted maximum separately, for example by ruling out weight W+1 **or more** with a checked pseudo-Boolean proof.
 
 ## Planarity and embeddings
 

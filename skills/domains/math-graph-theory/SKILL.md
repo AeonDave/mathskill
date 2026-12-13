@@ -1,6 +1,6 @@
 ---
 name: math-graph-theory
-description: "Generate, search, decide and certify statements about specific graphs or graph classes: exhaustive generation and isomorphism with nauty, graph databases, minors and width parameters, colouring and spectral bounds with certificates, and checking a claimed record or counterexample against the current literature."
+description: "Generate, search, decide and certify statements about specific graphs or graph classes: exhaustive generation and isomorphism with nauty, graph databases, minors and width parameters, colouring and spectral bounds, crossing numbers and unit-distance graphs, and checking a claimed record or counterexample against the current literature."
 license: MIT
 metadata:
   author: AeonDave
@@ -34,11 +34,12 @@ Siblings, optional: `math-combinatorics` (enumeration, generating functions), `m
 - Sage `chromatic_number`, `clique_number`: exact; `fractional_chromatic_number`: exact rational. `lovasz_theta` needs optional `csdp`. Any SDP value (CVXPY/SCS) is floating point: θ(C5) came back 2.23606797661 vs √5. Upgrade: rational dual point checked exactly.
 - SAT `UNSAT`: trust only with a DRAT proof checked by `drat-trim`, plus an audited encoding and a soundness argument for the symmetry breaking.
 - RL / local search (Wagner 2021 style) outputs: a witness to verify, never a non-existence result.
-- Conjecture status moves. As of 2026-12-09 a Hadwiger counterexample, χ(ℝ²) ≥ 6 and the Hill and Zarankiewicz formulas are claimed in AI-produced manuscripts with Lean formalizations, unrefereed: check the records reference before calling any of them open or settled.
+- A clique minor needs disjoint connected branches touching pairwise. Repeated crossings of one pair cost multiple points.
 
 ## Load on demand
 
 - Load [generation-and-search.md](references/generation-and-search.md) when generating all graphs of a class, testing isomorphism, querying a graph database, estimating feasibility by order, or searching for a counterexample.
-- Load [structure-and-minors.md](references/structure-and-minors.md) when using minors, treewidth, Courcelle, perfect graphs, planarity, flows, cycle covers or reconstruction.
+- Load [structure-and-minors.md](references/structure-and-minors.md) when bounding clique minors by branch size, or using treewidth, Courcelle, perfect graphs, planarity, flows, cycle covers or reconstruction.
 - Load [colouring-spectra-and-invariants.md](references/colouring-spectra-and-invariants.md) when bounding or computing χ, ω, α, χ_f, θ, graph polynomials, eigenvalues, Ramanujan or strongly regular graphs.
+- Load [geometric-graph-certificates.md](references/geometric-graph-certificates.md) to reject rotations and price crossings, or turn a unit-distance graph into a density bound.
 - Load [open-problems-and-records.md](references/open-problems-and-records.md) when a claimed improvement, record, new value or conjecture status must be checked, or a witness verified.

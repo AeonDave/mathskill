@@ -1,6 +1,6 @@
 # Open problems and records: current values to check a claim against
 
-Status date: 2026-12-09. Every line moves; open the source (and anything citing it) before claiming an improvement. "Claimed (AI, unrefereed)" marks results from the [openai/math](https://github.com/openai/math) collection (manuscripts of 23 Sep 2026, public 6 Oct 2026; its README calls them raw research data at different stages of verification, about 42% of top-line results Lean-formalized). For a Lean-formalized claim, read the family's `lean/docs/<n>.md` scope page: the formal statement can be narrower than the paper.
+Check the following dated bounds for updates before claiming a record. For rotations, repeated crossings or the measurability assumption use [geometric-graph-certificates.md](geometric-graph-certificates.md).
 
 ## Benchmark table
 
@@ -16,12 +16,12 @@ Status date: 2026-12-09. Every line moves; open the source (and anything citing 
 | Degree–diameter | Largest known (Δ,D)-graphs, few optimal | [Combinatorics Wiki table](http://combinatoricswiki.org/wiki/The_Degree_Diameter_Problem_for_General_Graphs) (data "as of September 2009", edited 2022): check newer papers |
 | Moore graph, degree 57 | Open | [arXiv:2210.09577](https://arxiv.org/abs/2210.09577) |
 | srg(99,14,1,2) (Conway 99-graph) | Open (`?`) | [Brouwer table](https://aeb.win.tue.nl/graphs/srg/srgtab51-100.html), fetched 2026-12-09 |
-| cr(K_n) (Hill) | Human-proved: n ≤ 12 (cr(K11) = 100); asymptotically cr(K_n) ≥ 0.9899·H(n). Full formula claimed (AI, unrefereed, Lean-formalized; crossings counted as points) | [Pan–Richter, JGT 56 (2007)](https://doi.org/10.1002/jgt.20249); [Balogh et al., arXiv:2610.25204](https://arxiv.org/abs/2610.25204) Thm 8; [openai/math 165](https://github.com/openai/math/blob/main/lean/docs/165.md) |
-| cr(K_{m,n}) (Zarankiewicz) | Human-proved: min(m,n) ≤ 6 and a few small cases; cr(K_{n,n}) ≥ 0.96936·Z(n,n) + o(n⁴). Full formula claimed (AI, unrefereed, Lean-formalized); extended to the independent odd crossing number (hence the algebraic and pair crossing numbers) by Schaefer–Štefankovič | Kleitman 1970, Woodall 1993 (via Balogh et al. §1); [arXiv:2611.21516](https://arxiv.org/abs/2611.21516) |
-| χ(ℝ²) | 5 ≤ χ ≤ 7 by refereed work ([de Grey 2018](https://arxiv.org/abs/1804.02385), 1581-vertex graph). χ ≥ 6 claimed (AI, unrefereed, Lean-formalized for arbitrary colourings) | [openai/math 158](https://github.com/openai/math/blob/main/lean/docs/158.md) |
+| cr(K_n) (Hill) | H(n) = ⌊n/2⌋⌊(n−1)/2⌋⌊(n−2)/2⌋⌊(n−3)/2⌋ / 4 | [2026 target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/CompleteCrossing.lean#L74-L83), [Salazar, Theorems 3–4](https://arxiv.org/html/2611.03515#S1) |
+| cr(K_{m,n}) (Zarankiewicz) | D(m)D(n), D(r) = ⌊r/2⌋⌊(r−1)/2⌋ | [2026 target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/BipartiteCrossing.lean#L17-L60), [Schaefer–Štefankovič on independent odd crossings](https://arxiv.org/abs/2611.21516) |
+| χ(ℝ²) | 6 ≤ χ ≤ 7 in the [2026 targets](https://github.com/openai/math/blob/0a7d702ba75d/lean/docs/158.md) | [de Grey](https://arxiv.org/abs/1804.02385) gives a finite obstruction to **four** colours |
 | Smallest known 5-chromatic unit-distance graph | 449 vertices (preprint, Nov 2026); previously 509 (Parts 2020) | [arXiv:2611.28518](https://arxiv.org/abs/2611.28518); [arXiv:2010.12665](https://arxiv.org/abs/2010.12665) |
-| Measurable χ(ℝ²) | ≥ 5, since a measurable unit-distance-avoiding planar set has density ≤ 0.2470 < 1/4 | [Ambrus et al., arXiv:2207.14179](https://arxiv.org/abs/2207.14179) |
-| Hadwiger's conjecture | True for t ≤ 6; O(t log log t) (2021), O(t) (Oct 2026, preprint). Counterexample claimed (AI, unrefereed, Lean-formalized ordinary form) | see `structure-and-minors.md` |
+| Measurable χ(ℝ²) | The arbitrary-colouring lower bound applies here too. The independent-set density bound ≤ 0.2470 alone gives only ≥ 5 | [Ambrus et al.](https://arxiv.org/abs/2207.14179) |
+| Hadwiger's conjecture | See [structure and minors](structure-and-minors.md) | Compare exact and constant-factor formulations |
 | Snarks | Complete lists: all snarks to 36 vertices; girth ≥ 5 counts to 38 vertices (OEIS A130315); none of girth ≥ 7 up to 42 vertices | [arXiv:1206.6690](https://arxiv.org/abs/1206.6690); [arXiv:1512.05944](https://arxiv.org/abs/1512.05944) |
 | Graceful tree conjecture | Verified for all trees with ≤ 35 vertices (largest verified range found) | [Fang, arXiv:1003.3045](https://arxiv.org/abs/1003.3045) |
 | Reconstruction conjecture | Verified for ≤ 13 vertices | [McKay, arXiv:2102.01942](https://arxiv.org/abs/2102.01942) |
@@ -34,8 +34,6 @@ Asymptotic Ramsey and Turán values belong to `math-extremal-and-probabilistic-c
 1. Compare with the table and search for newer work. Apply the circulant exclusion in note (i) only in its stated range, with its possible exceptions. Check whether the candidate still has that symmetry **after** the edits.
 2. **Verify the witness independently**, never with the submitter's code: parse the graph6/adjacency list, recompute the defining property with a second tool (networkx and Sage, or nauty `countg`), check exact arithmetic for geometric or spectral claims.
 3. **Upper bounds and non-existence** need the full computational certificate: encoding, symmetry-breaking proof, case split and DRAT/LP certificates (see `generation-and-search.md`); a reported "no graph found" from a heuristic search is not a bound.
-4. **Formal claims**: compare the Lean statement with the conjecture (for crossing numbers: drawing model and how repeated crossings are counted; for χ(ℝ²): no measurability assumption).
-
 ### Can a record witness grow by one vertex?
 
 [Exoo's colouring, as reconstructed in §1, Definition 1.2](https://arxiv.org/pdf/2212.12630#page=4), starts with cyclic distances **modulo 43**, removes vertex 0 and changes 16 edges. Keeping modulus 43 matters. The unedited restriction still has red K₅s.
@@ -111,4 +109,12 @@ def colourable(H, k):
     return any(all(col[V.index(u)] != col[V.index(v)] for u, v in H.edges())
                for col in itertools.product(range(k), repeat=len(V)))
 assert not colourable(M, 3) and colourable(M, 4)
+V = list(M)
+single = set()
+for values in itertools.product(range(3), repeat=len(V)):
+    c = dict(zip(V, values))
+    bad = [e for e in M.edges() if c[e[0]] == c[e[1]]]
+    if len(bad) == 1:
+        single.add(bad[0])
+assert single == set(M.edges())       # uniform weights are optimal
 ```
