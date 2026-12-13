@@ -10,7 +10,7 @@
 | Codimension-one problems with volume terms: isoperimetric, phase boundaries, image segmentation | Sets of finite perimeter, BV functions | BV compactness in L¹_loc, l.s.c. of perimeter | Higher codimension |
 | Soap films with prescribed topology-free boundary | Almgren (M,0,δ)-minimal sets, Reifenberg / sliding formulations | Reifenberg (1960), Čech-homology boundary | Heavier existence theory |
 
-The varieties of "minimal": area-minimizing (compared with all competitors with the same boundary) ⇒ stationary (first variation zero) ⇒ nothing more. Every regularity theorem below needs to know which.
+Interior stationarity tests domain variations. A minimizing current with fixed boundary gives a stationary varifold away from that boundary. The reverse implication already fails for two lines crossing at right angles, since pairing adjacent endpoints inside a disk shortens the network.
 
 ## Area and coarea formulas (Lipschitz maps)
 - Area: f: R^m → R^n Lipschitz, m ≤ n: ∫_A J f dx = ∫_{R^n} #(A ∩ f⁻¹(y)) dH^m(y), J f = √det(Df^T Df). Use it for the mass of a parametrized current and for changes of variables in non-injective maps (multiplicity counts).
@@ -27,9 +27,8 @@ The varieties of "minimal": area-minimizing (compared with all competitors with 
 - The topological boundary can have positive Lebesgue measure for a set of finite perimeter; state every boundary condition and normal on ∂*E, and normalize E by its Lebesgue points before speaking of its boundary.
 
 ## Monotonicity and ε-regularity
-- Stationary m-varifold in R^N: the density ratio θ(x,r) = \|V\|(B_r(x))/(ω_m r^m) is nondecreasing in r; with generalized mean curvature H ∈ L^p, p > m, a corrected ratio e^{C r^{1−m/p}}θ is. Consequences: density exists everywhere, is upper semicontinuous, ≥ 1 on the support of an integral varifold; tangent cones exist and are cones.
-- Allard regularity: a rectifiable m-varifold with density ≥ 1 and H ∈ L^p, p > m, is a C^{1,α} graph near any point whose density ratio is close enough to 1. The proof rests on monotonicity, tied to the symmetries of area; for anisotropic integrands no monotonicity formula is available and the analogue is "extremely hard and widely open" in general ([De Rosa–Tione, introduction](https://cvgmt.sns.it/media/doc/paper/4899/Regularity%20for%20graphs%20with%20bounded%20anisotropic%20mean%20curvature.pdf), who prove it for Lipschitz graphs under a new ellipticity condition near area).
-- Allard gives regularity on an open dense subset of a stationary integral varifold, not almost everywhere; full-measure regularity of stationary integral varifolds is a long-standing open problem. Do not transfer theorems for minimizers to stationary or min–max objects without checking which class they cover.
+- For a stationary integral m-varifold in a Euclidean open set, μ(Bᵣ(x))/(ωₘ rᵐ) is nondecreasing. Densities exist, are upper semicontinuous and at least one on the support. Under stationary convergence and xᵢ → x, [Θ(x) ≥ limsup Θᵢ(xᵢ)](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-Codimension-One-Bound-for-the-Singular-Set-of-a-Stationary-Integral-Varifold-October-5-2026/build/sections/02-flat-scales.tex#L19-L35). Two parallel planes coalescing show that the inequality can be strict.
+- Use [stationary-varifolds.md](stationary-varifolds.md) for the scaled Allard hypotheses, the 2026 singular-set claim, its spherical transfer and a joint density-drop estimate. Anisotropic energy needs a separate regularity theorem. [De Rosa–Tione, introduction](https://cvgmt.sns.it/media/doc/paper/4899/Regularity%20for%20graphs%20with%20bounded%20anisotropic%20mean%20curvature.pdf) treat Lipschitz graphs under a specific ellipticity condition.
 - Other monotone quantities used the same way: Almgren's frequency (multivalued Dir-minimizers, branch points, thin obstacle) and Weiss's energy (free boundaries; see [regularity-and-computation.md](regularity-and-computation.md)).
 
 ## Regularity of area-minimizing currents (status as of 2026-12-09)

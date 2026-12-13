@@ -22,39 +22,47 @@ A positive answer in size d×m passes to smaller sizes, a counterexample to larg
 | 2×m, m ≥ 3 | No, claimed in 2026 preprints | [Cassese, arXiv:2608.03488](https://arxiv.org/abs/2608.03488) (p-homogeneous examples; an explicit quartic on R^{2×3}); [Agazzi–Bruno–Guerra–Pasqualotto, arXiv:2608.12298](https://arxiv.org/abs/2608.12298) (R^{2×4}, from Grabovsky's R^{8×2} example). Cassese's results are formalized in the Lean repository above |
 | 2×2 | Open | Pedregal's claimed positive proof ([arXiv:1905.06571](https://arxiv.org/abs/1905.06571)) is reported to fail by the same Lean audit; do not cite it as a theorem |
 
-- Quasiconvexity has no local characterization (Kristensen 1999, as reported in the Mingione survey §4). A numerical Legendre–Hadamard check (rank-one convexity on samples) therefore never certifies quasiconvexity.
+- A polynomial counterexample search on 2×2 can impose an SOS certificate for D²f(X)[a⊗b,a⊗b] in X,a,b. [The 2026 density preprint, Theorem 1.2 and Corollary 1.3](https://arxiv.org/pdf/2611.35338#page=4) claims this restriction loses no continuous counterexample over **all degrees**. A strict failure by γ on a fixed Lipschitz test survives uniform approximation within γ/3 on the compact range of the base matrix and perturbed gradients. Failure of an SDP at fixed degree cannot decide the problem. A variable polynomial multiplier of det X in Theorem 1.4 cannot be discarded as a null Lagrangian. For example (det X)² integrates positively for a compactly supported smooth map equal to the identity on an inner ball.
 - Certify instead: polyconvexity of a polynomial integrand by an SOS certificate, and the polyconvex envelope pointwise by the moment–SOS hierarchy ([Fantuzzi–Henrion–Kružík–Murali–Weis, arXiv:2604.11124](https://arxiv.org/abs/2604.11124), 2026).
 - Bracket an unknown quasiconvex envelope: Pf ≤ Qf ≤ Rf (polyconvex ≤ quasiconvex ≤ rank-one convex envelope). Pf is a linear program over measures on matrices (Dacorogna's formula, see [arXiv:2606.21391](https://arxiv.org/abs/2606.21391)); Rf is reached from above by laminates. Where the two bounds meet, Qf is known.
 
-## Lavrentiev phenomenon: when discretization finds the wrong infimum
-Manià (1934): I(u) = ∫_0^1 (u³ − x)² (u′)⁶ dx, u(0) = 0, u(1) = 1. The minimizer over W^{1,1} is u* = x^{1/3} with I(u*) = 0, but inf over W^{1,∞} is strictly positive ([Ball–Knowles, Numer. Math. 1987, eq. (1.1)–(1.4)](https://people.maths.ox.ac.uk/ball/Papers/Ball%20&%20Knowles%20Num.%20Math%201986.pdf)). By the technique of Ball–Mizel (1985, Thm 5.5), for p > 3/2 every sequence in W^{1,p} converging a.e. to u* has I → ∞.
+## A two-sided Lavrentiev test for power-law interpolation
 
-- P1 finite elements on a uniform mesh converge to a smooth Euler–Lagrange solution that minimizes in W^{1,p}, p ∈ [3/2, 2), "with nothing in the numerical results to alert the unwary" (Ball–Knowles §1). The trapezoidal rule hides the gap for Manià (nodal values on x^{1/3} give I_h = 0), but not for their integral (3.11), where lim I_h > 0.
-- The phenomenon also occurs for regular integrands satisfying Tonelli's conditions (Ball–Mizel 1985), and for 1D autonomous Lagrangians with one end-point condition ([Cerf–Mariconda, arXiv:2209.03820](https://arxiv.org/abs/2209.03820)).
-- It cannot occur under two-sided p-growth c₁ + d₁\|v\|^p ≤ f ≤ c₂ + a\|u\|^p + d₂\|v\|^p (Ball–Knowles, (2.50)), and for (p,q)-growth integrands it needs x-dependence: never when p = q or F = F(z) (Mingione survey §6.5). Double-phase and p(x) integrands (Zhikov) are the standard gap examples.
-- Test before trusting a discrete minimum: compute inf with a scheme that decouples u and u′ (Ball–Knowles), compare quadratures, or bound from below by a convex dual.
+[Manià's example as analysed by Ball–Knowles, (1.1)–(1.4)](https://people.maths.ox.ac.uk/ball/Papers/Ball%20&%20Knowles%20Num.%20Math%201986.pdf#page=1) has k = 3, q = 2, p = 6 in the family
+
+    I(u) = ∫₀¹ |uᵏ−x|^q |u′|^p dx,    u(0)=0, u(1)=1.
+
+Let k ≥ 2 be integral and p,q > 0. Over W^{1,1} the minimum is zero at x^(1/k). Set β = 1 + q − p(1−1/k). A gap to Lipschitz competitors occurs **exactly when β ≤ 0**.
+
+- Patch x^(1/k) linearly from 0 to its value at h. The resulting Lipschitz function has energy h^β ∫₀¹ (y−yᵏ)^q dy by substitution. This gives recovery for β > 0. Divergence of this particular patch would not by itself prove a gap.
+- For β ≤ 0 take any competitor in W^{1,k/(k−1)}. Hölder on [0,x] gives |u(x)| = o(x^(1/k)). Fix 0 < a < 1 and take the first positive contact t = inf{x > 0 : |u(x)| ≥ a x^(1/k)}. Continuity and u(1)=1 give equality at t. Before it, |uᵏ−x| ≥ (1−aᵏ)x. Bound a t^(1/k) by ∫₀ᵗ |u′| and apply Hölder with factors x^(q/p)|u′| and x^(−q/p). Since p > q+1, this yields
+
+      I(u) ≥ (1−aᵏ)^q a^p ((p−1−q)/(p−1))^(p−1) t^β.
+
+  With t ≤ 1 this is uniform. Optimize at aᵏ = p/(p+kq). For β < 0 any such sequence converging a.e. to x^(1/k) has energies tending to infinity because its first contacts tend to zero. At β = 0 the linear patch shows why this stronger conclusion fails.
+
+For Manià the lower bound is 243/50000 even on arbitrary conforming P1 meshes. On an interpolant the first cell alone costs 8/(105h), yet both endpoint samples vanish. The exact integrand on each cell is a polynomial of degree at most six. Changing meshes cannot close the gap. A formulation that decouples the value and derivative, as in [Ball–Knowles, §2](https://people.maths.ox.ac.uk/ball/Papers/Ball%20&%20Knowles%20Num.%20Math%201986.pdf), needs a separate convergence argument.
 
 ```python
-# Mania: the P1 interpolant of the true minimizer x^(1/3) has exact energy growing linearly in N,
-# while the trapezoidal rule reports 0: discrete energies say nothing about the W^{1,1} infimum.
-import numpy as np
-gx, gw = np.polynomial.legendre.leggauss(12)      # exact for the degree-20 integrand on each cell
-def energy_exact(N):
-    t = np.linspace(0, 1, N + 1); a = t**(1/3); total = 0.0
-    for i in range(N):
-        h = t[i+1] - t[i]; s = (a[i+1] - a[i]) / h
-        x = t[i] + h * (gx + 1) / 2; u = a[i] + s * (x - t[i])
-        total += h / 2 * np.sum(gw * (u**3 - x)**2 * s**6)
-    return total
-def energy_trapezoid(N):
-    t = np.linspace(0, 1, N + 1); a = t**(1/3); s = np.diff(a) / np.diff(t)
-    f = (a**3 - t)**2                              # vanishes at every node
-    return float(np.sum((f[:-1] + f[1:]) / 2 * s**6 * np.diff(t)))
-Ns = (10, 100, 1000); E = [energy_exact(N) for N in Ns]
-assert all(e >= 8 / 105 * N for e, N in zip(E, Ns))   # the first cell alone gives (8/105) N
-assert 9.9 < E[2] / E[1] < 10.1                         # linear growth: about 0.762 N
-assert max(abs(energy_trapezoid(N)) for N in Ns) < 1e-20
+from fractions import Fraction as Q
+from math import comb
+
+def patch(k,q,p,N):
+    # h = N^(-k), integer k,q,p. Compute by integrating the cell polynomial.
+    assert k>=2 and q>=1 and p>0 and N>=1
+    h = Q(1,N**k)
+    slope = N**(k-1)
+    return sum(Q((-1)**i*comb(q,i)*slope**(p+k*i),j+1)*h**(j+1)
+               for i in range(q+1) for j in [q+(k-1)*i])
+
+for N in (1,2,7,100):
+    assert patch(3,2,6,N) == Q(8,105)*N**3
+    assert patch(2,1,4,N) == Q(1,6)
+    assert patch(3,2,4,N) == Q(8,105*N)
+assert Q(3,5)**5/16 == Q(243,50000)
 ```
+
+**Autonomous countertest.** With only u(0)=0, [Cerf–Mariconda, Proposition 3.1](https://arxiv.org/pdf/2209.03820#page=5) use L(y,v) = v²(v²−1/(4y²))² for y ≠ 0, L(0,v)=1. The curve √x pays zero. A Lipschitz departure from zero would pay at least a constant times ∫ |(1/u)′|² near the departure, impossible on a finite interval with 1/u unbounded. Thus only the zero path has finite Lipschitz cost, equal to one. Dropping explicit x-dependence alone does not remove gaps.
 
 ## Relaxation: when the infimum is not attained
 - The relaxed functional is the sequentially weakly l.s.c. envelope. For ∫f(∇u) with p-growth it is ∫Qf(∇u) (scalar: f**). Relaxed minimum = original infimum; relaxed minimizers are weak limits of minimizing sequences, whose fine oscillation (microstructure) is recorded by gradient Young measures.
