@@ -19,7 +19,8 @@ metadata:
 | Exact or small Turán/Ramsey value | `geng -t` / `geng -f` (nauty) for n ≤ ~12; SAT with DRAT; flag-algebra SDP for densities | Exhaustive within the generated class; records belong to `math-graph-theory` | flag |
 | Density inequality between subgraph counts, Turán density π(F) | flag algebras (FlagAlgebraToolbox, Flagmatic) | Proof only after exact rounding; float optimum is evidence | flag |
 | Removal, property testing, counting in dense graphs | regularity / weak regularity / Fox removal | Tower-type bounds are forced for regularity, not for removal | flag |
-| Cap sets, k-sunflower-free families, "polynomial in a field" shape | slice rank / Croot–Lev–Pach | Power savings only over bounded-exponent groups (F_q^n, Z_4^n); no analogue over Z_N (Behrend) | alg |
+| Sunflower-free families | Transversals, forced core, disjoint petals | A fixed base need not give a usable numerical bound | frontier |
+| Cap sets and polynomial constraints | slice rank / Croot–Lev–Pach | Power savings only over bounded-exponent groups (F_q^n, Z_4^n); no analogue over Z_N (Behrend) | alg |
 | Lower-bound construction for bipartite Turán / off-diagonal Ramsey | norm graphs, Bukh random algebraic, unitals/pseudorandom algebraic graphs | Tightness known only for K_{2,2}, K_{3,3}, K_{s,t} with t > (s−1)! (norm graphs) or t ≥ t_0(s) (random algebraic), C_4, C_6, C_10; K_{4,4} open | alg, frontier |
 | Kneser-type chromatic numbers, necklace splitting | Borsuk–Ulam, Lovász–Kneser | Lower bounds on χ invisible to counting | alg |
 
@@ -32,11 +33,11 @@ Siblings, optional: `math-graph-theory` (generation with nauty, small Ramsey num
 - SDP solvers (CVXPY with CLARABEL/SCS in the lab): floating-point, heuristic as a bound. Lovász theta of C_5 printed `2.236067979341983` versus √5 = `2.23606797749979`; the error is in the 9th digit and sits on the wrong side. Upgrade: round to an exact rational or algebraic PSD certificate and verify the identity exactly.
 - Flag-algebra inequalities hold up to o(1): C_5 has zero monochromatic triangles although Goodman's limit bound is 1/4. Extract the exact finite-n statement separately (stability + exact step).
 - FlagAlgebraToolbox claims to round to exact proofs ([arXiv:2601.06590](https://arxiv.org/abs/2601.06590)); not in the lab (Sage 10.10 has no flag-algebra module: `import sage.algebras.flag_algebras` fails). Doc-verified only.
-- Frontier statements here come from arXiv abstracts read on 2026-12-09; several are unrefereed 2026 preprints, some AI-assisted. Cite them as claims and re-check status.
+- Separate the fixed-petal sunflower result from the quantitative dependence of its base on the petal count.
 
 ## Load on demand
 
-- Load [probabilistic-method.md](references/probabilistic-method.md) when choosing a probabilistic tool (moments, LLL, Janson, concentration, nibble, absorption, dependent random choice, entropy, containers, spread measures, differential equations) or checking its hypotheses.
+- Load [probabilistic-method.md](references/probabilistic-method.md) for rounding one choice per cell, moments, LLL, Janson, concentration, nibble, absorption, dependent random choice, entropy, containers or spread measures.
 - Load [turan-ramsey-frontier.md](references/turan-ramsey-frontier.md) when stating or improving a Ramsey, Turán, Zarankiewicz, sunflower, Erdős–Hajnal or union-closed bound, or claiming novelty.
 - Load [regularity-and-flag-algebras.md](references/regularity-and-flag-algebras.md) when using regularity or removal lemmas with explicit bounds, graph limits, or producing and certifying a flag-algebra SDP proof.
-- Load [algebraic-and-geometric-methods.md](references/algebraic-and-geometric-methods.md) when using the polynomial method, slice rank, linear-algebra bounds, algebraic or random algebraic constructions, topological lower bounds, or routing a spectral/LP bound.
+- Load [algebraic-and-geometric-methods.md](references/algebraic-and-geometric-methods.md) for a strict-majority coefficient filter, polynomial and slice-rank arguments, algebraic constructions, topology or spectral bounds.

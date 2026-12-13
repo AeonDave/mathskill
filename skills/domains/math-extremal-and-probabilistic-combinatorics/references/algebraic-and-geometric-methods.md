@@ -64,6 +64,25 @@ print(omega, alpha, "chi = 5")
 
 Exhaustive colouring confirms only this instance; for general n, k the lower bound needs Borsuk–Ulam (Lovász 1978; Bárány's and Greene's short proofs) and does not come from any finite check.
 
+## Extract a strict majority inside a generating function
+
+The [symbol slots and degree reduction](https://github.com/openai/math/blob/0a7d702ba75d/preprints/An-exponential-bound-for-sunflowers-November-24-2026/build/vote.tex#L73-L125) suggest a small exact filter. Suppose the assignments of n≥1 votes are already encoded by a product of local polynomials. Give each symbol s a variable t_s, and let one vote for s contribute `t_s²`. Reduce in each slot by `t_s^(n+1) = z_s t_s`. A monomial with h votes in this slot has exponent 2h≤2n. It picks up exactly one marker z_s iff 2h>n. No two slots can do this. Substitute t_s=1 **after** reduction, then extract the coefficient of z_s for the weighted sum of assignments with winner s. Other variables can retain further statistics.
+
+```python
+from sympy import rem, symbols
+t,z = symbols("t z")
+def winner(poly, n):
+    return rem(poly, t**(n+1)-z*t, t).subs(t,1).expand().coeff(z)
+
+# Four binary votes. The other symbol can be ignored to count only first-symbol wins.
+assert winner((1+t**2)**4,4) == 5
+assert winner(t**4,4) == 0                 # tie
+assert winner(t**8,4) == 1                 # unanimity
+assert winner((1+t**2)**3,3) == 4          # disappears mod 2
+```
+
+Over a finite field, zero can be cancellation even for unweighted assignments. This coefficient filter requires no characteristic restriction. It gives no tensor-rank estimate and the unreduced slot product can be exponential in the alphabet size.
+
 ## Spectral and SDP bounds: what to expect
 - Lovász theta is an upper bound on α and on Shannon capacity; ϑ(C_5) = √5 equals the capacity, but ϑ can be far from α for other graphs (Haemers' rank bound beats it on some). A floating SDP value is not a certificate (see `regularity-and-flag-algebras.md`); the exact value needs a rational or algebraic feasible pair for the primal and the dual.
 - Delsarte's LP bound for codes and its SDP strengthening by Schrijver are owned by `math-coding-theory`; the solver mechanics by `math-optimization`.

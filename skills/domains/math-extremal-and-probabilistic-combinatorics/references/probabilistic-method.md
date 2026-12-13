@@ -60,6 +60,43 @@ All three are far below the true scale question: no exponential improvement over
 - **Entropy method and Shearer's lemma**: H(X) ≤ Σ_F H(X_F)/k for a cover in which every coordinate lies in at least k members. Use it for counting homomorphisms (Sidorenko for some H, Kahn's independent-set bound for regular bipartite graphs), projections (Loomis–Whitney) and the union-closed constant (Gilmer). The cover multiplicity k must hold for **every** coordinate.
 - **Hypergraph containers** ([Balogh–Morris–Samotij](https://arxiv.org/abs/1204.6530); Saxton–Thomason; [short proof 2024](https://arxiv.org/abs/2408.08514)): every independent set of a uniform hypergraph with well-distributed edges lies in one of few containers, each nearly independent. Combine with a **supersaturation** theorem for the target (many copies of H once e(G) exceeds ex(n,H)+εn²); this is the input most often missing. Yields counts of H-free graphs (2^{(1+o(1))ex(n,H)} for non-bipartite H; bipartite cases need balanced supersaturation) and sparse random Turán and Szemerédi theorems.
 
+## Round a fractional cover to one choice per cell
+
+The [common fundamental domain construction](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2005-L2099) uses a partition of unity as a distribution on lifts. Choosing exactly one lift per cell preserves the tiling. For a finite analogue, let independent cells each choose **one** option. Its nonnegative integer vector g contributes simultaneously to tests j with required totals t_j.
+
+For rational b>1 keep `P_j = b^(t_j−1−fixed_j) ∏ E[b^(−g_j)]` over remaining cells. This bounds failure probability because a failed integer total is ≤ t_j−1. If `Σ P_j < 1`, remove one cell's expectation factor and try each actual choice. The average new sum is the old sum, so a minimizing option preserves the strict bound. At the end any failed test would contribute ≥1. Dependence **between tests** is harmless. Options in one cell are mutually exclusive.
+
+```python
+from fractions import Fraction as Q
+from math import prod
+
+def round_cover(cells, target, b=Q(3)):     # uniform options in each cell
+    b = Q(b)
+    ix = range(len(target))
+    means = [[sum(b**(-g[j]) for g in cell)/len(cell) for j in ix]
+             for cell in cells]
+    p = [b**(target[j]-1)*prod(m[j] for m in means) for j in ix]
+    if sum(p) >= 1:
+        return None                        # inconclusive
+    result = []
+    for cell,m in zip(cells, means):
+        def update(g):
+            return [p[j]*b**(-g[j])/m[j] for j in ix]
+        g = min(cell, key=lambda a: sum(update(a)))
+        p = update(g)
+        result.append(g)
+    return result
+
+unit = [(1,0,0), (0,1,0), (0,0,1)]
+cells = [unit]*9
+out = round_cover(cells, (2,2,2))
+assert len(out)==9 and all(g in c for g,c in zip(out,cells))
+assert all(sum(col)>=2 for col in zip(*out))
+assert round_cover([unit]*6, (2,2,2)) is None  # unit repeated twice works
+```
+
+Even expected totals at target can be infeasible. One fair choice between (2,0) and (0,2) has mean (1,1) and cannot cover (1,1). To extend a finite grid to all parameters, first count only hits with twice the required boundary margin. Prove displacement to a nearest grid point costs at most one margin. A dense grid alone can miss every boundary loss.
+
 ## What the method does not give
 - A random construction proves existence; an explicit one with the same bound is a different, usually open, problem (explicit Ramsey graphs).
 - Probabilistic lower bounds for small parameters are almost always beaten by computer search: compare against `math-graph-theory` tables before reporting a "bound".
