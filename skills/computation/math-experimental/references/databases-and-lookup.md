@@ -14,7 +14,7 @@ Probed 2026-12-09. Query syntax and JSON endpoints for OEIS, LMFDB, arXiv, zbMAT
 | [House of Graphs](https://houseofgraphs.org) | Interesting graphs (extremal, counterexamples) with invariants | That a graph with the given invariants is recorded; not completeness of a class | JavaScript front end; use the web search or downloads |
 | [ATLAS of Finite Group Representations v3](https://brauer.maths.qmul.ac.uk/Atlas/v3/) | Generators, presentations, maximal subgroups, class representatives for about 716 groups with 5215 representations (front page) | Explicit matrices/permutations you can check in GAP (`AtlasRep`) | Standard generators are defined per group; check the word program conventions |
 | [Calabi–Yau operator database v3](https://cydb.mathematik.uni-mainz.de/) | Fourth-order Calabi–Yau differential operators (AESZ list and successors) | That an operator with those invariants is listed | Search by AESZ number, local exponents (Riemann symbol), a pair of instanton numbers, degree or hash |
-| [MZV data mine](https://arxiv.org/abs/0907.2557) | Proven reductions of MZVs (weight ≤ 22) and Euler sums (weight ≤ 12) | Proven reductions to explicit bases; data to weight 30 is evidence from modular arithmetic | Basis choices and sign conventions are on its conventions page |
+| [MZV data mine, §9.1](https://arxiv.org/pdf/0907.2557#page=44) | Reductions of ordinary MZVs through weight 22 and Euler sums through 12 | Higher modular coverage depends on depth. A modular rank drop alone proves no identity | [Index conventions and exact elimination](multiple-zeta-values.md) |
 
 ## OEIS in depth
 

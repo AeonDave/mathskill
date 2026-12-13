@@ -38,6 +38,7 @@ Siblings, optional: `math-rigorous-numerics` (turning digits into a theorem: int
 ## Load on demand
 
 - Load [high-precision-evaluation.md](references/high-precision-evaluation.md) when computing an integral, sum, limit, root or slowly converging constant to many digits and deciding which digits are correct.
+- Load [multiple-zeta-values.md](references/multiple-zeta-values.md) to align GP and Lean indices or eliminate double zeta values before PSLQ.
 - Load [integer-relations-and-recognition.md](references/integer-relations-and-recognition.md) when testing a number against a basis of constants, finding a minimal polynomial, choosing precision for PSLQ/LLL, certifying a coefficient bound, or naming a decimal.
 - Load [guessing-sequences.md](references/guessing-sequences.md) when turning terms into a recurrence, differential or algebraic equation, closed form or asymptotic expansion, or judging how many terms make a guess credible.
 - Load [databases-and-lookup.md](references/databases-and-lookup.md) when looking up a sequence, constant, combinatorial statistic, knot, graph, group, L-function or Calabi–Yau operator, or citing or submitting a new one.
