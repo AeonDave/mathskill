@@ -75,6 +75,27 @@ K = bnfinit(x^2+3*5*7*11*13*17*19*23, 1); K.cyc   \\ [42, 2, 2, 2, 2, 2, 2]: 2-r
 
 - Root-discriminant records from towers: an infinite unramified tower keeps rd constant, so it bounds lim inf rd. Totally complex: Martinet 1978, 92.37 (K = Q(√2, √−23, cos 2π/11)); Hajir–Maire 2002, 82.10; Hajir–Maire–Ramakrishna 2019, 78.43. Totally real: 857.57 (HMR 2019). GRH lower bound for totally complex: 8πe^γ ≈ 44.76. Sources: [optimization-constants page with references](https://teorth.github.io/optimizationproblems/constants/87a.html), [Maire's 2019 talk](https://www.rnta.eu/4MSRNTA/Maire-Boughadi.pdf). Recheck before quoting a record.
 
-## Leopoldt's conjecture: what is known
+## Regulator rank without a fundamental-unit computation
 
-The p-adic regulator of K is nonzero, equivalently the maximal abelian pro-p extension of K unramified outside p has Z_p-rank r₂ + 1. Proved for K abelian over Q or over an imaginary quadratic field (Ax's reduction plus Brumer's p-adic Baker theorem); open in general, including most non-abelian totally real fields. A claimed general proof for CM fields (Mihăilescu) is announced, not accepted ([Wikipedia: Leopoldt's conjecture](https://en.wikipedia.org/wiki/Leopoldt%27s_conjecture)). Any argument using Z_p-ranks of ray class groups or the count of Z_p-extensions (r₂ + 1 + δ) of a non-abelian field is conditional on Leopoldt for that field and p. To check one field and one p numerically, compute the p-adic regulator from compact units (`bnfunits`, then p-adic logarithms in the completions above p) with precision-tracking p-adics: a value whose valuation is below the tracked precision is provably nonzero and proves Leopoldt for that (K, p) (if the BNF is certified).
+Separate the [December 2026 rank statements](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/AlgebraicIndependence.lean#L48-L74). Leopoldt asks for rank r₁+r₂−1 of the ordinary unit logs over all embeddings into C_p. Gross–Kuz’min uses **p-units**, one column of local norm logs per p-unit and one row per prime over p. Its target is the sum-zero hyperplane of dimension #primes−1. Neither a square full determinant of the latter nor a leading-term formula follows.
+
+For one field and prime, exhibit r₁+r₂−1 integral units and one nonzero minor of their log columns. That proves the rank directly. Finite index only scales a maximal minor by a nonzero factor. No regulator magnitude or fundamental basis is certified this way.
+
+Take `f=x³+x²−2x−1` and a root a. There is no rational root, signs alternate at −2,−1,0,2 and `|f(0)|=|f(−1)|=1`. Thus the unit rank is two and a,a+1 are units. At p=13 simple roots lift uniquely. For each image u, `log(u^12)/13 ≡ (u^12−1)/13 mod 13` by the log series. Only two input digits are needed.
+
+```python
+p = 13
+roots = [x for x in range(p*p) if (x**3+x*x-2*x-1) % (p*p)==0]
+assert len(roots)==len({x%p for x in roots})==3
+assert all((3*x*x+2*x-2)%p for x in roots)
+def row(x, power):
+    return [(pow(u,power*(p-1),p*p)-1)//p for u in (x,x+1)]
+A = [row(x,1) for x in roots]
+assert A == [[12,10],[3,2],[11,1]]
+assert (A[0][0]*A[1][1] - A[0][1]*A[1][0])%p == 7
+assert all(row(x,p)==[0,0] for x in roots)
+```
+
+Taking 13th powers preserves rank over Q₁₃ while killing the entire displayed reduction. Lift precision or change units after a modular rank drop.
+
+For symbolic determinants use the [normalized log kernel](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-conjectures-of-Leopoldt-and-Gross-Kuzmin-December-11-2026/build/main.tex#L950-L984). For algebraic u≠0, `log_p u=0` iff some positive power belongs to `p^Z`. Thus 2 and 2p have identical logs even when multiplicatively independent (odd p). After proving a Q-basis of the logs, the [relation-ideal result](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-conjectures-of-Leopoldt-and-Gross-Kuzmin-December-11-2026/build/main.tex#L205-L219) lets you substitute indeterminates for this basis in polynomials with algebraic coefficients. Arbitrary p-adic coefficients invalidate the test. For a direct [p-adic exponential argument](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/PadicSchanuel.lean), check `|z|_p < p^(−1/(p−1))` strictly.

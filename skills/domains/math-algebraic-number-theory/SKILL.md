@@ -35,13 +35,13 @@ Siblings, optional: `math-number-theory` (Diophantine equations, Thue, primality
 - `bnrstark` and real `quadhilbert`/`quadray` use Stark's conjecture to find a polynomial; the output field is proved correct once its conductor, degree and abelianness are checked.
 - Sage `ZpFM`/`ZpFP` print wrong digits after division by p; capped-relative (default `Zp`) and PARI track precision; `ZpLC` avoids precision collapse.
 - p-adic field labels changed in 2025 (`p.f.e.cAi.j` replaces `p.n.c.num`); LMFDB slopes are upper jumps + 1.
-- Cohen–Lenstra fails for p with μ_p in the base (always p = 2); Malle's log exponent is false (Klüners, C₃ ≀ C₂); tables to 10^6 undershoot predictions because of the X^{5/6} term. Vandiver is verified only below 2^31; Leopoldt is known for abelian fields over Q or imaginary quadratic fields.
+- Cohen–Lenstra fails for p with μ_p in the base (always p = 2); Malle's log exponent is false (Klüners, C₃ ≀ C₂); tables to 10^6 undershoot predictions because of the X^{5/6} term. For Leopoldt, any full-rank log minor of actual units suffices.
 - Bach (12 log²|d|) and Grenié–Molteni (4.01 log²|d|) bounds are GRH statements: quoting them certifies nothing unconditionally.
 
 ## Load on demand
 
 - Load [number-field-computation.md](references/number-field-computation.md) when computing or certifying Z_K, class groups, units, S-units, ray class groups, relative extensions, norm equations or prime decompositions, or reading LMFDB number-field data.
 - Load [local-fields.md](references/local-fields.md) when working over Q_p: Newton polygons, Krasner, enumerating local fields, ramification groups, conductors, local class field theory or p-adic precision.
-- Load [class-field-theory.md](references/class-field-theory.md) when constructing a class field, computing conductors, bounding a Chebotarev search, checking Grunwald–Wang, class field towers or Leopoldt.
+- Load [class-field-theory.md](references/class-field-theory.md) for conductors, Chebotarev, Grunwald–Wang, towers or certifying p-adic regulator rank.
 - Load [arithmetic-statistics.md](references/arithmetic-statistics.md) when a heuristic, a count of fields, a discriminant bound, a class number problem or a database coverage claim is at stake.
 - Load [iwasawa-and-galois-representations.md](references/iwasawa-and-galois-representations.md) when citing Herbrand–Ribet, the main conjecture, μ = 0, Vandiver, or routing a Galois-representation question.
