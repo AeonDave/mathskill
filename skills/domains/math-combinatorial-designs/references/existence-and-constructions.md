@@ -67,9 +67,8 @@ for v in (9, 15, 21, 27):
 
 ## Hadamard matrices
 
-- Constructions in use: Sylvester (Kronecker), Paley I (q ≡ 3 mod 4, order q+1), Paley II (q ≡ 1 mod 4, order 2(q+1)), Williamson and Goethals–Seidel arrays from supplementary difference sets, T-sequences, orthogonal designs. Twenty-nine orders ≤ 10 000 are reached only by computer-found matrices ([Egan–Kotsireas–London–Ó Catháin, arXiv:2610.27175v2, §4](https://arxiv.org/abs/2610.27175)).
-- Status, re-check before use: 428 constructed by Kharaghani–Tayfeh-Rezaie (2005), after which 668 was the smallest open order. On 12 August 2026 Alpöge, Voinov and Reynolds-Haertle announced matrices for the twelve open orders below 2000 (668, 716, 892, 1132, 1244, 1388, 1436, 1676, 1772, 1916, 1948, 1964), given without method; the survey above verified them (each a Goethals–Seidel array over an abelian group), constructed sixteen more, and states that the smallest open order is now 2396 = 4·599, with 95 open orders ≤ 10 000 in its Table 5 (the arXiv abstract says 85; read the table). All its matrices are at `https://www.math74.com/Hadamard/`, verified by exact H Hᵀ.
-- Sage implements known constructions up to order 1208 (Cati–Pasechnik, cited there); Sage 10.10 `hadamard_matrix(668, existence=True)` returns `Unknown`, `hadamard_matrix(428)` builds and the module function `is_hadamard_matrix(H)` returns `True` (there is no matrix method; `hadamard_matrix(2396, existence=True)` is `Unknown`). Import from `sage.combinat.matrices.hadamard_matrix`; it is not in the `designs` catalog.
+- Constructions in use: Sylvester (Kronecker), Paley I (q ≡ 3 mod 4, order q+1), Paley II (q ≡ 1 mod 4, order 2(q+1)), Williamson and Goethals–Seidel arrays from supplementary difference sets, T-sequences, orthogonal designs. For the constructions and a dated list see [Egan–Kotsireas–London–Ó Catháin, §4 and Table 5](https://arxiv.org/abs/2610.27175v2). The list predates explicit certificates for 2396 and 2572. See [the search and verification tests](hadamard-search.md) before treating a gap as open.
+- Sage 10.10 `hadamard_matrix(668, existence=True)` returns `Unknown`, `hadamard_matrix(428)` builds and the module function `is_hadamard_matrix(H)` returns `True` (there is no matrix method; `hadamard_matrix(2396, existence=True)` is `Unknown`). Import from `sage.combinat.matrices.hadamard_matrix`; it is not in the `designs` catalog.
 
 ## Data
 
@@ -84,7 +83,7 @@ for v in (9, 15, 21, 27):
 | Projective plane of order 12 | Open; BRC allows it; many partial nonexistence results under assumed collineations | [Moorhouse](http://ericmoorhouse.org/pub/planes/): completeness known only for n ≤ 10 |
 | Plane of non-prime-power order | None known; 10 excluded by computer (Lam–Thiel–Swiercz 1989) | computation reference |
 | Non-Desarguesian plane of prime order | Open | finite-geometries reference |
-| Hadamard conjecture | Smallest open order 2396 since the August–October 2026 work; 668 is settled | arXiv:2610.27175v2 |
+| Hadamard conjecture | The [December 2026 list](https://github.com/teorth/optimizationproblems/blob/d3dec88ee9c606d24c81f9606d35f0fca9157839/constants/23a.md) puts 2676 next after 2396 and 2572 were constructed. Recheck for newer matrices | A gap in a list gives no upper bound on the first impossible order |
 | Three MOLS of order 10 | Open; N(10) ∈ [2,6] | latin reference |
 | Biplanes (symmetric, λ = 2) | 18 known, largest k = 13 (two of order 11, Aschbacher 1971); orders 5, 6, 8, 10 excluded by BRC; whether infinitely many exist is open | [Hall 1986 via Wikipedia](https://en.wikipedia.org/wiki/Block_design#Biplanes) |
 | Symmetric designs with fixed λ ≥ 2 | Projective planes are the only known infinite family with constant λ (Hughes–Piper p. 109) | same page |
