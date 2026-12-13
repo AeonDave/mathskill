@@ -61,11 +61,11 @@ Lindelöf (exponent ε) follows from RH; subconvexity results are unconditional 
 
 ## Isolate an oscillation without a rightmost zero
 
-Transfer the [Gaussian selection argument](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1904-L1975) to an explicit formula with modes `exp(zt)`, `z=β−1+iγ`, 0<β<1. First combine equal exponents and remove zero coefficients. Put t=wT with T large. Average translates against the convolution of a length-b interval [0,b] with a centered Gaussian of variance cT. Its multiplier `((exp(bz)−1)/z) exp(cT z²/2)` preserves every such mode for b>0. The exponential rate is
+Transfer the [Gaussian selection argument](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1904-L1975) to an explicit formula with modes `exp(zt)`, `z=β−1+iγ`, 0<β<1. Require finitely many modes at each bounded height. Combine equal exponents and remove zero coefficients. Put t=wT with T large. Average translates against the convolution of a length-b interval [0,b] with a centered Gaussian of variance cT. Its multiplier `((exp(bz)−1)/z) exp(cT z²/2)` preserves every such mode for b>0. The exponential rate is
 
 `f(β,γ)=(β−1)w + c((β−1)²−γ²)/2`.
 
-1. Choose c>0 small enough to keep some candidate above the **smoothed** remainder. For fixed w>0 avoid the countable set of crossings in c between distinct rates, treating conjugates as one. No particular zero is guaranteed to win.
+1. Choose c>0 small enough to keep some candidate above the **smoothed** remainder. For fixed w>0 avoid the countable set of crossings in c between distinct rates, treating conjugates as one. A height cutoff alone fails for spectra with finite accumulation points. At w=1 and 0<c<1, `β_n=1−1/n, γ_n=1` for n≥2 give rates rising to −c/2 with no maximum even for coefficients `2^(−n)`.
 2. Certify the tail before pruning. For w>0, c≥c₀>0 and `|γ|≥H>1` the rate is ≤ `c₀(1−γ²)/2`. With polynomially bounded total absolute coefficients per unit height, summing over unit shells gives an exponentially smaller tail if the bound at H is below the winning rate by a uniform gap.
 3. For bounded heights compare affine differences at the corners of a (w,c) rectangle. This proves a gap throughout it. Here the rightmost candidate loses. The synthetic rows represent conjugate pairs.
 
@@ -83,7 +83,7 @@ for w,c in product([Q(98,100), Q(102,100)], [Q(1,200), Q(1,100)]):
     assert b > max(a,d,tail) + Q(3,100)
 ```
 
-A conjugate pair contributes a cosine times the envelope. Retain windows where the cosine is ≥1/2, checking their length and spacing against the available t-range. At discrete sample times prove the phase is actually hit. For a real mode check the coefficient sign. A signed lower bound never follows from the envelope alone.
+A conjugate pair with conjugate coefficients contributes a cosine times the envelope. Retain windows where the cosine is ≥1/2, checking their length and spacing against the available t-range. At discrete sample times prove the phase is actually hit. For a real mode check the coefficient sign. A signed lower bound never follows from the envelope alone.
 
 ## GRH as a labelled toolkit
 
