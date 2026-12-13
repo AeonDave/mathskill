@@ -39,8 +39,8 @@ For a small-n cap or code question, use exhaustive search, SAT or the Delsarte/S
 
 On a k-uniform family, any separator of degree h ≤ k, multilinear on 0/1 inputs and nonzero only on the diagonal of the family, gives size ≤ C(n,h). Its evaluation factors through the inclusion matrix of all subsets of sizes ≤ h. Over Q each smaller column is a sum of h-columns divided by C(k−j,h−j) for a j-column. Reduce the **integer matrix rank** modulo p, which can only drop. Dividing by those coefficients directly in the field can fail.
 
-- For allowed off-diagonal residues L modulo a prime p, with k mod p outside L, use Π_{r∈L} (x−r) on x = |A∩B|. Here h = |L|.
-- For q = pᵃ, assuming all off-diagonal intersections avoid k mod q, set r = k mod q. Evaluate C(x+q−1−r,q−1) modulo p. This is the indicator of x ≡ r mod q by the low a base-p digits. Vandermonde expands it in C(x,j) for j ≤ q−1, each a sum of squarefree monomials. Compute binomials **before** reducing, since (q−1)! can vanish. See [Babai–Frankl, §5.9 and Theorem 7.18](https://people.cs.uchicago.edu/~laci/babai-frankl-book2024.pdf#page=141).
+- For allowed off-diagonal residues L modulo a prime p, with k mod p outside L, use Π_{r∈L} (x−r) on x = |A∩B|. Here h = min(k,|L|), dropping monomials of degree > k on the slice.
+- For q = pᵃ, assuming all off-diagonal intersections avoid k mod q, set r = k mod q. Evaluate C(x+q−1−r,q−1) modulo p. This is the indicator of x ≡ r mod q by the low a base-p digits. Vandermonde expands it in C(x,j) for j ≤ q−1, each a sum of squarefree monomials. Use h = min(k,q−1). At k = 2, q = 4, n = 4 all six pairs qualify while C(4,3) = 4. Compute binomials **before** reducing, since (q−1)! can vanish. See [Babai–Frankl, §5.9 and Theorem 7.18](https://people.cs.uchicago.edu/~laci/babai-frankl-book2024.pdf#page=141).
 
 At q = 6, r = 0 this replacement fails over both prime divisors. C(7,5) = 21 is odd at x = 2 and C(8,5) = 56 survives modulo 3 at x = 3. A list of s residues modulo pᵃ does not give the degree-s prime argument.
 

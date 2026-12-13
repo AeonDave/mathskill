@@ -2,13 +2,13 @@
 
 ## Separate the logarithmic exponent from a constant factor
 
-For fixed s, t → ∞, compare a graph construction to
+For each fixed s ≥ 4, every ε > 0 and sufficiently large t, compare a graph construction to
 
     t^(s−1) / (log t)^(s−2+ε) ≤ R(s,t) ≤ C_s t^(s−1) / (log t)^(s−2).
 
 The 2026 targets split [s = 5](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/RamseyFive.lean#L13-L26) from [s ≥ 6](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/SharpLogRamsey.lean#L15-L33). For s = 4 see [Lin–Zhang, Theorem 1.1 and Proposition 3.1](https://arxiv.org/html/2610.17891#S3). The threshold can depend on ε. Losing another log log t factor in the lower bound is consistent with all these statements. A positive constant at ε = 0 would be stronger.
 
-- **Change the clique size.** In an extremal K_{k+1}-free graph on R(k+1,t)−1 vertices with α < t, every degree is < R(k,t) by looking inside a neighbourhood. Apply Shearer's K_{k+1}-free independence bound with this degree cap D = R(k,t)−1. For fixed k ≥ 3 the factor log D/(D log log D) gives R(k,t) ≳_k R(k+1,t) log t/(t log log t). This suffices to descend the sharp log exponent. To avoid the log log loss use the stronger local estimate in Proposition 3.1(ii) under its polynomial-order hypothesis.
+- **Change the clique size.** In an extremal K_{k+1}-free graph on R(k+1,t)−1 vertices with α < t, every degree is < R(k,t) by looking inside a neighbourhood. Apply Shearer's K_{k+1}-free independence bound with this degree cap D = R(k,t)−1. For fixed k ≥ 3 the factor log D/(D log log D) gives R(k,t) ≳_k R(k+1,t) log t/(t log log t). This suffices to descend the sharp log exponent. For Proposition 3.1(ii) assume R(k,t) = t^(k−1+o(1)). Every neighbourhood has maximum internal degree ≤ a = R(k−1,t)−1 by applying the same argument twice. The elementary upper bound a+1 = O_k(t^(k−2)) now gives D/(a+1) ≥ √t eventually. The local estimate (Theorem 2.2, decreasing in the degree argument) replaces the factor by (log(D/(a+1))−1)/D, avoiding the log log loss.
 - **Change the indexing parameter.** For d = s−1 ≥ 5 the [prime construction](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Sharp-Logarithmic-Exponents-for-Fixed-Off-Diagonal-Ramsey-Numbers-September-24-2026/build/sections/00-introduction.tex#L111-L138) uses N ≍ qᵈ log q, α < q(log q)^(1+η), 0 < η < 1/10. Pick a prime between X/2 and X for X = t/(log t)^(1+η). This gives a loss of d−1+dη powers of log t. Keep η < ε/d to absorb the constant. Taking q of order t would lose control of α.
 
 ## An exact test at finite size
