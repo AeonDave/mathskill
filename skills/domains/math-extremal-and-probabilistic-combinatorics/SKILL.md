@@ -1,6 +1,6 @@
 ---
 name: math-extremal-and-probabilistic-combinatorics
-description: "Bound, construct or certify extremal objects in Turán-, Ramsey- and Erdős-type problems: choose among the probabilistic method, regularity, flag algebras, containers, spread measures and algebraic constructions, check a claimed bound against the dated frontier, and judge what a computer-assisted or SDP bound proves."
+description: "Bound, construct or certify extremal objects in Turán-, Ramsey- and Erdős-type problems or intersecting hypergraphs: choose among the probabilistic method, regularity, flag algebras, containers, spread measures and algebraic constructions, check a claimed bound against the dated frontier, and judge what a computer-assisted or SDP bound proves."
 license: MIT
 metadata:
   author: AeonDave
@@ -19,6 +19,7 @@ metadata:
 | Exact or small Turán/Ramsey value | `geng -t` / `geng -f` (nauty) for n ≤ ~12; SAT with DRAT; flag-algebra SDP for densities | Exhaustive within the generated class; records belong to `math-graph-theory` | flag |
 | Density inequality between subgraph counts, Turán density π(F) | flag algebras (FlagAlgebraToolbox, Flagmatic) | Proof only after exact rounding; float optimum is evidence | flag |
 | Removal, property testing, counting in dense graphs | regularity / weak regularity / Fox removal | Tower-type bounds are forced for regularity, not for removal | flag |
+| Ryser covers of intersecting words | Force one private agreement per coordinate | Equal part sizes do not imply regular degrees | covers |
 | Sunflower-free families | Transversals, forced core, disjoint petals | A fixed base need not give a usable numerical bound | frontier |
 | Cap sets and polynomial constraints | slice rank / Croot–Lev–Pach | Power savings only over bounded-exponent groups (F_q^n, Z_4^n); no analogue over Z_N (Behrend) | alg |
 | Lower-bound construction for bipartite Turán | norm graphs, Bukh random algebraic, unitals/pseudorandom algebraic graphs | Tightness known only for K_{2,2}, K_{3,3}, K_{s,t} with t > (s−1)! (norm graphs) or t ≥ t_0(s) (random algebraic), C_4, C_6, C_10; K_{4,4} open | alg, frontier |
@@ -40,5 +41,6 @@ Siblings, optional: `math-graph-theory` (generation with nauty, small Ramsey num
 - Load [probabilistic-method.md](references/probabilistic-method.md) for rounding one choice per cell, moments, LLL, Janson, concentration, nibble, absorption, dependent random choice, entropy, containers or spread measures.
 - Load [turan-ramsey-frontier.md](references/turan-ramsey-frontier.md) when stating or improving a Ramsey, Turán, Zarankiewicz, sunflower, Erdős–Hajnal or union-closed bound, or claiming novelty.
 - Load [regularity-and-flag-algebras.md](references/regularity-and-flag-algebras.md) when using regularity or removal lemmas with explicit bounds, graph limits, or producing and certifying a flag-algebra SDP proof.
+- Load [intersecting-covers.md](references/intersecting-covers.md) to search balanced Ryser instances or transfer an exact cover number to monochromatic trees.
 - Load [ordered-ramsey-flags.md](references/ordered-ramsey-flags.md) for fixed-clique Ramsey lower bounds, or to price an adaptively selected bad subsequence in an iid stream.
 - Load [algebraic-and-geometric-methods.md](references/algebraic-and-geometric-methods.md) for modular intersection separators, a strict-majority coefficient filter, polynomial and slice-rank arguments, algebraic constructions, topology or spectral bounds.
