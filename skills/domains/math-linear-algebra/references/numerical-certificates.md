@@ -46,9 +46,9 @@ assert not (ref / 10 < wrong < ref * 10)
 [arXiv:0909.4061](https://arxiv.org/abs/0909.4061), SIAM Review 53 (2011). Draw an `n×(k+p)` standard Gaussian `Ω`, orthonormalize `Y = AΩ` into `Q`.
 
 - Theorem 1.1 (exact arithmetic, `k ≥ 2`, `p ≥ 2`, `k + p ≤ min(m,n)`): `E‖A − QQ*A‖ ≤ [1 + 4√(k+p)/(p−1) · √min(m,n)] σ_{k+1}`.
-- Eq. (1.9), §10.3: `‖A − QQ*A‖ ≤ [1 + 11√(k+p)·√min(m,n)] σ_{k+1}` with probability at least `1 − 6p^{−p}`; `p = 5` or `10` is the recommended oversampling. Power iterations `(AA*)^q A Ω` shrink the dimension factor when singular values decay slowly.
-- A posteriori check (§4.3): with `r` extra Gaussian vectors `ω_i`, `‖(I − QQ*)A‖ ≤ 10√(2/π) max_i ‖(I − QQ*)Aω_i‖` with probability at least `1 − 10^{−r}`. Report this probability: the error bound is probabilistic, not deterministic.
-- Structured test matrices (SRFT) are faster but fail with probability about `1/k` rather than exponentially small (§11): do not quote Gaussian probabilities for them.
+- In that real Gaussian setup with `p ≥ 4`, [Corollary 10.9, second bound](https://arxiv.org/pdf/0909.4061#page=59) gives `‖A − QQ*A‖ ≤ (1 + 8√((k+p)p log p)) σ_{k+1} + 3√(k+p) ‖σ_{>k}‖₂` with probability ≥ `1 − 6p^{−p}`. Retain the tail norm for a rapidly decaying spectrum.
+- A posteriori check (§4.3): with `r` fresh independent standard Gaussian vectors independent of Q, `ω_i`, `‖(I − QQ*)A‖ ≤ 10√(2/π) max_i ‖(I − QQ*)Aω_i‖` with probability at least `1 − 10^{−r}`. Report this probability: the error bound is probabilistic, not deterministic.
+- For an SRFT and a fixed k-dimensional input subspace, Theorem 11.1 bounds the probability of losing the stated embedding by `O(1/k)` when `4(√k + √(8 log(kn)))² log k ≤ ℓ ≤ n`. A fixed oversampling of 5 eventually falls outside this range.
 
 ## Structured matrices
 

@@ -9,7 +9,7 @@ Run versions (2026-12-09): python-flint 0.9.0 and SymPy 1.14 locally; SageMath 1
 | Structure of `Z^n / rowspan(A)`, homology `ker ∂ / im ∂`, cokernel of a map of lattices | Smith form `D = U A V`, `d_1 \| d_2 \| …` | `U`, `V` integer with `det = ±1`, `U A V == D`, divisibility; independently `d_1⋯d_k = gcd` of `k×k` minors |
 | Are two integer matrices row-equivalent / do two vector sets span the same lattice | Hermite form | HNF is unique: compare HNFs; transform `U` with `det U = ±1` and `U A = H` |
 | Is a vector in the lattice | HNF, then triangular back-substitution | the integer coefficient vector |
-| Integer points of `ker A`, saturation | Z-basis of `ker A ∩ Z^n` | `A K = 0` and some maximal minor of `K` is `±1` (equivalently SNF of `K` is all ones) |
+| Integer points of `ker A`, saturation | Z-basis of `ker A ∩ Z^n` | `A K = 0`, `rank K = #columns K = nullity A` and gcd of maximal minors of `K` equal to 1 |
 | Unimodularity of a square `U` | `det U = ±1` (exact det) | the integer inverse `U⁻¹` |
 | Two matrices similar over a field `F` | rational canonical (Frobenius) form over `F` | transformation `P` with `P⁻¹ A P = B`; invariant factors equal |
 | Similar over `Z` | not decided by Frobenius form; class-number type problem | needs ideal-class or Latimer–MacDuffee machinery, not a normal form |
@@ -67,11 +67,18 @@ python-flint (local): `fmpz_mat` has `det, rank, snf, hnf, charpoly, minpoly, nu
 
 ## Integer kernels: the scaling trap
 
-A rational kernel basis cleared of denominators spans a sublattice of `ker A ∩ Z^n` of index possibly > 1. FLINT's `nullspace` on `B = [1..15]` (3×5) returns columns like `(5, −10, 5, 0, 0)`; the Z-kernel has the Sage basis above with a unimodular 3×3 minor. Saturate by HNF of the kernel basis followed by division by the gcd of maximal minors, or compute directly with `matkerint` / `right_kernel_matrix`. For a short basis (small integer relations, nullspace of a system with small solutions), LLL-reduce the Z-basis: `matkerint` already does; Sage `right_kernel_matrix(basis='LLL')`. LLL mechanics and guarantees belong to `math-lattice-cryptanalysis`.
+For a full independent set of integer kernel columns K, the gcd of their maximal minors is the index in the saturated kernel. In [Smith form](https://pari.math.u-bordeaux.fr/dochtml/html-stable/Vectors,_matrices,_linear_algebra_and_sets.html#matsnf) `UKV = S` this is the product of the nonzero factors. Replace them by 1 **in place** and multiply by U⁻¹ on the left. PARI pads above the diagonal block for tall matrices. Dividing every entry by the index fails already for `diag(2,3)`. Or use `matkerint` / `right_kernel_matrix` directly.
+
+```gp
+? K=[2;3]; [U,V,S]=matsnf(K,1); print([U,V,S,U^(-1)*S])
+[[3, -2; -1, 1], Mat(1), [0; 1], [2; 3]]
+```
 
 ```python
 from math import gcd
 from flint import fmpz_mat, nmod_mat
+v = fmpz_mat([[2], [3]])                  # no unit minor
+assert fmpz_mat([[3, -2]]) * v == fmpz_mat([[0]]) and v.snf()[0, 0] == 1
 B = fmpz_mat(3, 5, range(1, 16))
 X, nullity = B.nullspace()                      # Q-basis of ker B scaled to integers
 col0 = [int(X[i, 0]) for i in range(5)]
@@ -87,8 +94,44 @@ assert nmod_mat(3, 5, list(range(1, 16)), 7).rank() == 2
 ## Linear systems over Q at scale
 
 - Dixon p-adic lifting: invert `A mod p` once (`p ∤ det A`), lift `A⁻¹B mod p^s`, then rational reconstruction of each entry; the number of steps follows from the Hadamard/Cramer bound on numerators and denominators ([FLINT multimodular, Algorithm 2](https://flintlib.org/doc/algorithms/linear-algebra/multimodular.html)). FLINT: `fmpz_mat_solve_dixon`, `fmpz_mat_solve_dixon_den`, `fmpz_mat_solve_multi_mod_den`, front end `fmpz_mat_solve`.
-- Rational reconstruction alone (recover `a/b` from `c mod m`) is unique when `2|a||b| < m`; past the bound it returns a wrong fraction silently. Certify the result by substituting it back exactly (`A*X == B`), which is cheap.
+- Require **common** bounds `|a| ≤ A, 0 < b ≤ B` with b invertible mod m and `2AB < m`. The cross difference of two candidates is divisible by m and smaller in magnitude. Individual tests `2|a|b < m` admit both 2 and −1/2 mod 5. Substitute in the original system.
+
+```python
+pairs = [(2, 1), (-1, 2)]
+assert all(2*abs(a)*b < 5 and a*pow(b, -1, 5) % 5 == 2 for a,b in pairs)
+assert 2*2 != -1*1
+```
+
 - Inconsistent systems: a certificate is a vector `y` with `yA = 0`, `yb ≠ 0`. Over `Z` (integer solutions) the obstruction is read from the SNF: `Ax = b` is solvable iff `(U b)_i ≡ 0 mod d_i` for `i ≤ r` and `(U b)_i = 0` for `i > r`. Modular systems: PARI `matsolvemod(M, D, B, 1)` returns a particular solution and a generator matrix of the solution module.
+
+## A rank obstruction when part of the error is divisible
+
+For a cut of a tensor of equality constraints, discard inconsistent assignments on each side. Each fixed pair of internal assignments gives an identity block of size r, the product of crossing alphabet sizes. The blocks are entry-disjoint, so relative Frobenius error ε leaves **some** block with squared error ≤ ε²r. Adapt [Arithmetic tensor geometry, rank theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L432-L518) as follows.
+
+Suppose `I_r = Z + G + E` over R, `DZ` and `G/M` integral for positive integers D, M with M ≥ 2, and `‖E‖_F² ≤ t < r`. G may have arbitrarily large norm. To exclude `rank Z ≤ R` test every integer `r−t ≤ s ≤ r` as the possible rank of B = Z + G.
+
+- On ker B, E is the identity. This spends r−s of the error budget. On its orthogonal complement the triangle inequality gives `‖B‖_F ≤ √s + √(t−r+s)`. By AM–GM on singular values every s-minor has absolute value ≤ `(1+√((t−r+s)/s))^s`.
+- Take a nonzero s-minor. If R < s, expand by rows. Terms with j > R rows of Z vanish, the rest are integer multiples of `M^(s−R)/D^R` since `(MD)^(R−j)` is integral. Exclude R if this lower bound strictly beats the upper bound for **every** s.
+
+Testing only s=r would wrongly exclude rank 2 for `Z=diag(1,1,0)`, G=0, D=1, M=8 and t=1. Here s=2.
+
+```python
+from fractions import Fraction as Q
+# r=8, t=1, M=9, D=2. Exclude R=5 with rational upper bounds.
+for s, u in [(7, Q(0)), (8, Q(3, 8))]:
+    assert u*u*s >= 1-8+s
+    assert 9**(s-5) > 2**5 * (1+u)**s
+
+# Dropping D would wrongly force full rank for this 2 by 2 block.
+# G has sole nonzero entry G[0,1]=M, E[1,0]=1/M is the entire error.
+from sympy import Matrix, Rational, eye
+M = 9
+G = Matrix([[0, M], [0, 0]])
+E = Matrix([[0, 0], [Rational(1, M), 0]])
+Z = eye(2) - G - E
+assert Z.rank() == 1 and all(x.is_integer for x in M*Z)
+assert E.norm()**2 == Q(1, M*M) and (1 + Q(1, M))**2 < M
+```
 
 ## Characteristic and minimal polynomials, Frobenius and Jordan forms
 
