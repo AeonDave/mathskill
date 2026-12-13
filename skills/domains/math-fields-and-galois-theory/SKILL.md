@@ -21,7 +21,7 @@ metadata:
 | Factor over F_q, Z, number field | Cantor–Zassenhaus, van Hoeij, Trager | `factormod`, `nffactor`, `factor` | Factors multiply back; irreducibility of each factor is the claim | polys |
 | Model F_{p^n}, embed, convert | Conway / pseudo-Conway lattice | `GF(p^n,'a')`, `ffinit`, `ffembed` | Compatibility only within one lattice | finite |
 | Count points, bound sums | Weil, Deligne, Chevalley–Warning, Ax–Katz | `hyperellcharpoly`, `ellcard` | Exact zeta numerator, or a proved bound under stated hypotheses | finite |
-| Is the number transcendental / irrational? | Lindemann–Weierstrass, Gelfond–Schneider, Baker, Nesterenko | none; cite | A theorem applies or the question is open | transc |
+| Constants and exponentials | Baker, Gelfond–Schneider, Schanuel rank test | Separate Q-rank of arguments from trdeg of outputs | Count the arguments too | transc |
 | Is ∫f elementary? | Liouville, Risch | SymPy `risch_integrate` | `NonElementaryIntegral` is a proof in the supported class | transc |
 
 Siblings, optional: `math-group-theory` (transitive groups as permutation groups, GAP), `math-algebraic-number-theory` (rings of integers, class groups, ramification, class field theory), `math-algebraic-geometry` (Gröbner bases, varieties), `math-coding-theory` (BCH/RS over F_q), `math-number-theory` (finite-field discrete logarithms, factoring q−1 at record sizes), `math-elliptic-curve-cryptography` (curve orders for cryptographic fields), `math-computer-algebra-systems` (running the tools), `math-experimental` (PSLQ for guessed identities).
@@ -35,7 +35,7 @@ Siblings, optional: `math-group-theory` (transitive groups as permutation groups
 - A polynomial can be reducible modulo every prime and still irreducible over Q (x^4+1, Swinnerton-Dyer polynomials). Mod-p irreducibility proves irreducibility over Q only for p not dividing the leading coefficient.
 - Sage `GF(p^n,'a')` uses the Conway polynomial if tabulated, else a minimal-weight polynomial (p = 2) or Adleman–Lenstra (p > 2): two sessions agree on the field only if both used Conway. `GF(p^n)` without a name builds pseudo-Conway polynomials.
 - `risch_integrate` covers only exponentials and logarithms (transcendental case). `NotImplementedError` is not a non-elementarity proof, nor is a plain `integrate` returning an unevaluated `Integral`.
-- Irrationality and transcendence records move fast (2026 preprints on π, ζ(3), ζ(5)); quote with year and recheck the arXiv listing before claiming a bound or an open case.
+- Irrationality exponent 2 need not give bounded partial quotients. Use convergent blocks for small-divisor series.
 
 ## Load on demand
 
