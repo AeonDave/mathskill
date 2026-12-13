@@ -14,6 +14,8 @@ On a four-set relabel the vertices in increasing order as 0,1,2,3. Write a,b,c,d
 
 To recover the signs use the [cycle pairing lemma](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-crossing-number-of-complete-graphs-September-23-2026/build/main.tex#L187-L245). For the three pairs in lexicographic order among cycles 0120, 0130, 0230, add half the signed spoke order at common vertices to the interior pairing to get zero. Writing x,y,z for the three I's gives 2(z−y, x+z, x−y) = (−a−b, −a+c, −a−d). In particular an odd number of reversals forces half-integers. Otherwise only alternating signs have zero cost. Each other pattern forces at least one crossing, on the unique pair with nonzero I.
 
+Before searching for a realization apply a global test. Suppose r > 0 distinct edges on v endpoints are forced to cross. Planarize the drawing with C crossing points and retain just the first segment from **each end** of each forced edge to its first crossing. These 2r segments give a simple planar bipartite graph on at most v+C vertices (adjacent edges cannot cross). Hence 2r ≤ 2(v+C)−4. Also C and the sum of absolute signed counts have the same parity since opposite signs cancel in pairs.
+
 ```python
 from itertools import combinations
 
@@ -21,7 +23,7 @@ def forced(rot):
     pos = {v: {u:i for i,u in enumerate(row)} for v,row in rot.items()}
     for v,row in rot.items():
         assert len(row) == len(rot)-1 and set(row) == set(rot)-{v}
-    crossings = 0
+    crossings, hit = 0, set()
     for Q in combinations(sorted(rot),4):
         def orientation(v):
             a,b,c = (pos[v][w] for w in Q if w != v)
@@ -29,8 +31,17 @@ def forced(rot):
         a,b,c,d = map(orientation,Q)
         if a*b*c*d == -1:
             return None
-        crossings += int(not (a == c == -b == -d))
-    return crossings
+        x,y,z,t = Q
+        for num,e,f in [(-a+b+c-d, (x,y), (z,t)),
+                        (a+b+c+d, (x,z), (y,t)),
+                        (-a-b+c+d, (x,t), (y,z))]:
+            if num:
+                crossings += 1
+                hit.update((e,f))
+    if not hit:
+        return 0
+    gap = max(0, len(hit) - len(set().union(*hit)) + 2 - crossings)
+    return crossings + gap + (gap % 2)
 
 # CCW rows at (0,0), (7,0), (0,7), (2,1), (1,2)
 one = {0:[1,3,4,2], 1:[2,4,3,0], 2:[0,4,3,1], 3:[2,4,0,1], 4:[2,0,3,1]}
@@ -39,9 +50,11 @@ convex = {v:[u for u in range(5) if u != v] for v in range(5)}
 assert forced(convex) == 5
 convex[0].reverse()
 assert forced(convex) is None
+bad = {i:list(map(int,t)) for i,t in enumerate(("1234","0243","0314","0421","0132"))}
+assert forced(bad) == 7
 ```
 
-Each independent edge pair belongs to just one four-set. This sums a lower bound, exact for a realized drawing with at most one crossing per pair. Passing the test supplies no realization. On arbitrary abstract rotations [Salazar, Theorem 4 (2026)](https://arxiv.org/html/2611.03515#S1) bounds the count of crossing four-sets **plus three times** the count of impossible four-sets from below by Hill's formula. Do not silently drop the latter term in a relaxation.
+Each independent pair belongs to one four-set. With at most one crossing per pair the local sum must already be exact. For `bad` it demands the five pairs 01×34, 02×14, 03×12, 04×23, 13×24. All ten edges occur, forcing C ≥ 10−5+2 = 7. Reject this rotation in the single-crossing-per-pair model. The bound gives no realization with repeated crossings. On arbitrary abstract rotations [Salazar, Theorem 4 (2026)](https://arxiv.org/html/2611.03515#S1) bounds the count of crossing four-sets **plus three times** the count of impossible four-sets from below by Hill's formula. Do not silently drop the latter term in a relaxation.
 
 For deletion bounds on normalized drawings every crossing survives exactly n−4 vertex deletions, yielding cr(Kₙ) ≥ ⌈n cr(Kₙ₋₁)/(n−4)⌉ for n > 4. This transfers [Hill at odd n−1 to even n](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-crossing-number-of-complete-graphs-September-23-2026/build/main.tex#L696-L705). Starting at cr(K₅) = 1 gives 3 at six and then only 7 at seven, short of 9. On K_{m,n}, deleting from the m-side replaces n/(n−4) by m/(m−2) for m > 2.
 
