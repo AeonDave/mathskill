@@ -38,11 +38,12 @@ Siblings, optional: `math-analytic-number-theory` (sieves, circle method, explic
 - `ellrank` returns bounds on the rank. `ellanalyticrank` estimates analytic rank numerically; it does not certify algebraic rank. Completeness by elliptic logarithms needs a proved basis modulo torsion.
 - `factor(n, D)` can return a composite entry. SymPy's Pythagorean parametrization can miss scaled triples; its `cubic_thue` classifier is not a solver.
 - A factor found on a subfamily does not establish a uniform bit-complexity bound. For a negative search result specify the height (minimum and maximum coordinate bounds are different) and prove the tail separately.
-- Records and solved-case lists change: quote them with source and date and recheck them before claiming novelty or infeasibility. abc is a conjecture. Hilbert's tenth problem is undecidable over the integers of every number field; this does not extend to its fraction field by scalar extension. For the separate 2026 claim over Q see the Diophantine reference.
+- For abc distinguish a count of exceptional scales from a bound on the last one. Hilbert's tenth problem is undecidable over the integers of every number field; this does not extend to its fraction field by scalar extension. For the separate 2026 claim over Q see the Diophantine reference.
 
 ## Load on demand
 
 - Load [diophantine-equations.md](references/diophantine-equations.md) when an equation must be solved completely, shown to have no or finitely many solutions, or matched to a method and its hypotheses.
 - Load [primality-factoring-dlp.md](references/primality-factoring-dlp.md) when a primality, factorization or discrete-log claim, a certificate, a tool default or a feasibility/record estimate is at stake.
 - Load [pari-gp.md](references/pari-gp.md) when running PARI/GP or judging whether its output is proved, conditional or probabilistic.
-- Load [worked-checks.md](references/worked-checks.md) for runnable checks that refute common shortcuts.
+- Load [height-cutoffs.md](references/height-cutoffs.md) for abc, optimizing a radical multiplier or bounding all hyperbolic Fermat–Catalan signatures at once.
+- Load [worked-checks.md](references/worked-checks.md) for determinant divisibility across primes and executable checks on proposed solutions.

@@ -1,5 +1,32 @@
 # Worked checks
 
+## Combine local rank losses on one determinant
+
+Adapt [One determinant for all primes](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L546-L587) to force an auxiliary equation on integer points. Put the candidate monomials in n columns of an integer evaluation matrix A. For each of several distinct primes p prove `rank(A mod p) ≤ r_p`, possibly by a **different** column basis. Subtract integer lifts of pivot combinations from the dependent columns. Then `p^(n−r_p)` divides **every** maximal n-row minor. If their product over p exceeds a uniform absolute upper bound on the minors, all vanish. Recover a rational relation by taking the kernel. A nontrivial relation on a sample extends to the whole set only with a bound on the whole set and enough independent sample rows to span it.
+
+For columns (1,x,y), any line containing all reductions mod p saves one factor p. In a box of widths W,H every determinant is at most WH in magnitude (affine in each coordinate, so check corners). Equality is dangerous.
+
+```python
+from itertools import combinations
+from math import prod
+from flint import fmpz_mat, nmod_mat
+
+def check(points, primes):
+    rows = [[1,x,y] for x,y in points]
+    widths = [max(u)-min(u) for u in zip(*points)]
+    div = prod(p**(3-nmod_mat(len(rows),3,sum(rows,[]),p).rank()) for p in primes)
+    dets = [abs(int(fmpz_mat(list(m)).det())) for m in combinations(rows,3)]
+    assert all(d % div == 0 and d <= prod(widths) for d in dets)
+    return div, prod(widths), max(dets)
+
+assert check([(0,0),(1,1),(3,3),(4,4)], [2,3,5]) == (30,16,0)
+assert check([(0,0),(2,0),(0,3)], [2,3]) == (6,6,6)
+```
+
+For columns `1,x,…,x^d` switch instead to monic falling factorials. Column j is divisible by j! even for negative x, hence `∏ j!` divides the determinant. For distinct nodes the **exact** p-adic valuation is `Σ_{h≥1} Σ_a binom(n_{a,h},2)` where `n_{a,h}` counts nodes in class a mod p^h. Each difference contributes once per power dividing it. This already includes the factorial saving. Adding both valuations double counts. Raising the determinant to a power multiplies the size cost and the divisibility gain equally.
+
+## Solver counterexamples
+
 SymPy 1.14: contrast an exact periodic continued fraction with the finite-precision tail in [pari-gp.md](pari-gp.md).
 
 ```python
