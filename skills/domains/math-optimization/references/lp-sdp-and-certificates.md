@@ -1,6 +1,6 @@
 # LP and SDP: from a floating answer to a proved bound
 
-A solver's objective value is a number with a tolerance. A bound in a paper is a certificate: a primal point that is exactly feasible, a dual point that is exactly feasible, or both with equal objectives. Produce that object and check it in rational arithmetic.
+For free variables, universal tightness, strict inequalities or an irreducible infeasible subsystem, use [optimal-faces.md](optimal-faces.md). The table uses nonnegative variables.
 
 ## LP certificates
 

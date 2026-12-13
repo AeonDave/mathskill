@@ -27,7 +27,7 @@ metadata:
 | Worst-case rate of a first-order method | PEP: SDP over Gram matrices, PEPit | A tight numerical rate; a proof needs the dual multipliers made exact | convex |
 | Duality, conjugates, splitting | Fenchel–Rockafellar under a CQ, ADMM, Douglas–Rachford | Strong duality is not guaranteed without the CQ; 3-block ADMM can diverge | convex |
 
-Siblings, optional: `math-algebraic-geometry` (SOS, real algebraic geometry), `math-computational-complexity` (hardness of approximation), `math-research` (SAT/CP certificates for finite search), `math-extremal-and-probabilistic-combinatorics` (flag algebras), `math-discrete-geometry` (polytopes), `math-coding-theory` (Delsarte LP bounds), `math-rigorous-numerics` (interval verification).
+See `math-discrete-geometry` for face walks, `math-extremal-and-probabilistic-combinatorics` for flag algebras and `math-coding-theory` for Delsarte bounds.
 
 ## Trust flags
 
@@ -37,10 +37,10 @@ Siblings, optional: `math-algebraic-geometry` (SOS, real algebraic geometry), `m
 - A global NLP solver can stop within feasibility and gap tolerances. Local `success` may reflect small relative objective decrease with a large gradient. In SciPy L-BFGS-B even a constant offset can change this verdict. Check the original residual and curvature.
 - Lasserre hierarchy. Compare moment ranks at t and t−max(1, maxᵢ ⌈deg(gᵢ)/2⌉), or match an exact SOS lower bound with a feasible point. Consecutive ranks can give false positives.
 - PEP and PEPit: the numerical optimum is the worst case up to solver accuracy; a theorem needs the closed form verified by exact dual multipliers.
-- Bayesian optimization: regret bounds assume a GP prior or RKHS-norm bound that a fitted kernel does not certify; the output is a witness.
 
 ## Load on demand
 
+- Load [optimal-faces.md](references/optimal-faces.md) to identify every forced equality, shrink a Farkas certificate, or check a strongly polynomial LP claim.
 - Load [lp-sdp-and-certificates.md](references/lp-sdp-and-certificates.md) when an LP, QP or SDP value must become a proved bound: exact LP, rational duals, OSQP rays, Slater failure, facial reduction, SOS rounding, solver choice.
 - Load [integer-and-combinatorial.md](references/integer-and-combinatorial.md) when modelling with integers, reading a MIP gap, distrusting big-M or tolerances, using Lagrangian relaxation, column generation or CP-SAT, or benchmarking solvers.
 - Load [nonconvex-and-global.md](references/nonconvex-and-global.md) when a global optimum, a polynomial minimum, a convergence guarantee for a local method, a benign-landscape claim or a black-box optimizer is at stake.
