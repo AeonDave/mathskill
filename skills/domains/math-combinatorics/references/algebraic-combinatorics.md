@@ -13,7 +13,7 @@
 | Class growth for a forbidden pattern | Marcus–Tardos, grid classes, insertion encodings, Combinatorial Exploration | Exponential growth; exact GF if a specification is found | Fitting an exponent from terms for 1324 is notoriously unreliable |
 | Fixed points of a cyclic action | Cyclic sieving: X(q) at a primitive d-th root of unity counts fixed points of c^{n/d} | Fixed-point counts for all elements at once ([Reiner–Stanton–White 2004, JCTA 108:17](https://doi.org/10.1016/j.jcta.2004.04.009)) | The triple (X, C, X(q)) must be proved; evaluating q-binomials numerically at roots of unity needs exact cyclotomic arithmetic |
 
-Symmetric functions as counting tools: Kostka numbers count SYT and SSYT; Littlewood–Richardson coefficients count LR tableaux; the RSK identity Σ s_λ(x)s_λ(y) = ∏(1 − x_i y_j)⁻¹ counts matrices. Sage `SymmetricFunctions(QQ).s()` changes bases exactly (`s(h[2,1])` gives `s[2, 1] + s[3]`, lab run). Route plethysm, characters and Kronecker coefficients to `math-representation-theory`.
+To test symmetry and elementary positivity for an ordered graph, use [chromatic-expansions.md](chromatic-expansions.md). Sorting the colour multiplicities before counting can silently impose symmetry. Sage `SymmetricFunctions(QQ).s()` changes bases exactly (`s(h[2,1])` gives `s[2, 1] + s[3]`, lab run). Route plethysm, characters and Kronecker coefficients to `math-representation-theory`.
 
 ```python
 from math import factorial, prod

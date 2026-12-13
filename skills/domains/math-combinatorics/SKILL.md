@@ -1,6 +1,6 @@
 ---
 name: math-combinatorics
-description: "Count combinatorial objects exactly or asymptotically, decide whether a generating function is rational, algebraic, D-finite or worse, and use the algebraic structures behind a count (tableaux, posets, matroids, permutation patterns) with certified tool output."
+description: "Count combinatorial objects exactly or asymptotically, decide whether a generating function is rational, algebraic, D-finite or worse, and use the algebraic structures behind a count (tableaux, posets, matroids, permutation patterns, chromatic quasisymmetric functions)."
 license: MIT
 metadata:
   author: AeonDave
@@ -27,7 +27,6 @@ Siblings, optional: `math-graph-theory` (graph enumeration and invariants), `mat
 
 ## Trust flags
 
-- **Exact enumeration** (`Permutations(n, avoiding=p).cardinality()`, brute force, transfer-matrix powers, DP): proved for each n computed, nothing about n+1. A formula fitted to the terms is heuristic.
 - **Guessing** (PARI `seralgdep`, Sage/ore_algebra `guess`, gfun): heuristic; it checks the relation only up to the series precision. Upgrade: derive the equation from a decomposition, or prove the recurrence by creative telescoping or a kernel-method identity. `seralgdep(C,2,1)` on 20 Catalan terms returns `t*x^2 - x + 1` (lab run, PARI in Sage 10.10).
 - **Sage singularity analysis** `coefficients_of_generating_function(f, singularities=...)`: correct only if the listed points are exactly the dominant singularities and f is Δ-analytic there; the call checks neither; likewise `FractionWithFactoredDenominatorRing(...).asymptotics(p, ...)` trusts that your point p is minimal. Upgrade: prove the location (Pringsheim, aperiodicity) and the continuation, or use sage_acsv.
 - **sage_acsv**: exact algebraic arithmetic, but it assumes the input "has a combinatorial expansion" (nonnegative coefficients) without checking; it raises `ACSVException` when no smooth minimal or contributing point is found. Not in the verification lab; doc-verified against version 0.4.0.
@@ -35,12 +34,13 @@ Siblings, optional: `math-graph-theory` (graph enumeration and invariants), `mat
 - **Floating determinants** (Kasteleyn, LGV, matrix-tree) at real sizes: not a count. Use an exact integer determinant (python-flint `fmpz_mat.det`) or modular determinants with a Hadamard bound.
 - **OEIS / FindStat matches**: leads. Check offset, definition and whether the entry itself is conjectural before reusing a formula.
 - **PermPAL / Combinatorial Exploration**: a found combinatorial specification is a proof of the enumeration, resting on the correctness of the implemented strategies; absence of a specification proves nothing.
-- Records here (self-avoiding walks, 1324, Rota) are dated 2026-12; recheck before claiming novelty.
+- Recheck dated records on self-avoiding walks, 1324 and Rota.
 
 ## Load on demand
 
 - Load [diagonal-sums.md](references/diagonal-sums.md) when substituting a coloring into its own factors destroys a fast count or interpolation has too few nodes.
 - Load [exact-enumeration.md](references/exact-enumeration.md) when choosing a method for an exact count, classifying a generating function, or proving one is not D-finite.
 - Load [asymptotic-enumeration.md](references/asymptotic-enumeration.md) when extracting coefficient asymptotics, a limit law, or estimating growth constants and exponents from terms.
+- Load [chromatic-expansions.md](references/chromatic-expansions.md) to check symmetry, elementary positivity or a permutation witness for all alphabet sizes.
 - Load [algebraic-combinatorics.md](references/algebraic-combinatorics.md) when the count runs through tableaux, posets, Coxeter groups, matroids, log-concavity, permutation patterns or q-analogues.
 - Load [tools-and-data.md](references/tools-and-data.md) when running Sage combinat, querying OEIS, FindStat, the Combinatorial Object Server or PermPAL, or self-checking a determinant or transfer-matrix count.
