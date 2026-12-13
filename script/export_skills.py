@@ -12,6 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 HELPERS = {
     "math-dependency-map": "check_map.py",
+    "math-lean-formalization": "lean_targets.py",
     "math-proof-siege": "proof_archive.py",
     "math-research-paper": ["tex_build.py", "bib_check.py"],
 }

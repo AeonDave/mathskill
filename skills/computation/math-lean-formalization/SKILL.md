@@ -16,6 +16,7 @@ A Lean check proves the statement as elaborated, under the axioms `#print axioms
 | Shape | Machinery and call | What the answer certifies, or the barrier | Load |
 |---|---|---|---|
 | Informal claim or new `def` to Lean | `#check @thm`, back-translate, instances by `decide`/`norm_num`, `plausible`, `False` from hypotheses; witness/non-witness for each `def` | Nothing yet: `3 - 5 = 0` in ℕ, `Real.log 0 = 0`, `Nat.card ℕ = 0` all compile | fidelity |
+| Which exact claim did a formal release target? | `script/lean_targets.py`, Comparator config and solution probe | One name can occur in two configs. A scope page can cite papers with no matching target. | paper |
 | Formalize or audit a paper's results | Cited results as named hypotheses, route check of proof dependencies, bridge lemmas | An axiom-clean theorem can still assume the paper's hard step; a different proof is no check of the paper's proof | paper |
 | Does mathlib have X; plan a project; judge an AI-prover claim | 1000+ theorems page, Loogle, blueprints; miniF2F-v2, PutnamBench, Formal Conjectures | Status pages lag; benchmark statements carry known misformalizations | landscape |
 | Run Lean: project setup, lemma search, tactics, lean-lsp-mcp, timeouts, axiom audit, CI gates | `lean4` | Tool workflow and what each tool's output certifies | — |
@@ -33,5 +34,5 @@ Siblings, optional: `lean4` (driving Lean and mathlib), `math-proof-solo`, `math
 ## Load on demand
 
 - Load [statement-fidelity.md](references/statement-fidelity.md) when writing, reviewing or accepting a formal statement or a new definition, or when a "proof" seems too easy.
-- Load [formalizing-a-paper.md](references/formalizing-a-paper.md) when formalizing a paper or preprint, or auditing whether a formalization follows the paper's statements and proofs.
+- Load [formalizing-a-paper.md](references/formalizing-a-paper.md) to index Comparator targets, emit a probe, or trace a paper lemma through proof dependencies.
 - Load [formalization-landscape.md](references/formalization-landscape.md) when checking what is formalized, planning a project, or judging AI-prover, autoformalization or benchmark claims.
