@@ -10,8 +10,6 @@ metadata:
 
 ## Triage by problem shape
 
-Before any formula, fix labelled versus unlabelled, the symmetry group acting, and the size parameter. A first-terms match fixes none of them.
-
 | Shape | Machinery | Call | Certifies / barrier | Ref |
 |---|---|---|---|---|
 | Strip of bounded width, finite local constraint | Transfer matrix | exact integer powers or `det(I - xT)` | Rational GF; states grow exponentially in width, so 2D lattice counts stay series | exact |
@@ -41,6 +39,7 @@ Siblings, optional: `math-graph-theory` (graph enumeration and invariants), `mat
 
 ## Load on demand
 
+- Load [diagonal-sums.md](references/diagonal-sums.md) when substituting a coloring into its own factors destroys a fast count or interpolation has too few nodes.
 - Load [exact-enumeration.md](references/exact-enumeration.md) when choosing a method for an exact count, classifying a generating function, or proving one is not D-finite.
 - Load [asymptotic-enumeration.md](references/asymptotic-enumeration.md) when extracting coefficient asymptotics, a limit law, or estimating growth constants and exponents from terms.
 - Load [algebraic-combinatorics.md](references/algebraic-combinatorics.md) when the count runs through tableaux, posets, Coxeter groups, matroids, log-concavity, permutation patterns or q-analogues.
