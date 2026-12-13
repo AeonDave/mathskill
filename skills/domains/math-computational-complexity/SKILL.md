@@ -18,9 +18,10 @@ metadata:
 | Explicit lower bound (circuits, formulas) | Random restrictions, approximation method, Williams' algorithmic method | Must evade relativization, natural proofs, algebrization; formula bounds stall near n³ | lower-bounds |
 | Permanent vs determinant, VP vs VNP, GCT | Partial-derivative and shifted-partials measures, set-multilinearisation | Permanent equals determinant in characteristic 2. Separate exact arithmetic, border and Boolean models | lower-bounds |
 | Faster algorithm for ω, time vs space | Rectangular exponents, laser method, tree evaluation | Passing all inputs over a finite field can miss a formal identity | lower-bounds |
-| "Can this O(n²) / O(n³) be beaten?" | SETH, OV, 3SUM, APSP reductions | Rules out n^{c−ε}, never log-factor speedups | fine-grained |
-| Approximation ratio: is it optimal? | PCP, Håstad gadgets, Unique Games, 2-to-2 | NP-hard vs UG-hard vs integrality gap are different claims | fine-grained |
-| Running time in a parameter k | FPT, W[1]-hardness, ETH, kernel lower bounds | No f(k)·n^{o(k)} for k-Clique under ETH | fine-grained |
+| Can a quadratic or cubic exponent drop? | OV, 3SUM, APSP reductions | Check which hypothesis actually survives and whether the reduction spends the saving | fine-grained |
+| Transfer a subexponential #SAT bound | Count variables, width and encoding bits | A polynomial blow-up can lose all savings | counting |
+| Approximation ratio: is it optimal? | PCP, translation games, rational gap reductions | Check the alphabet, objective scale and baseline added by each gadget | fine-grained |
+| Running time in a parameter k | FPT, W[1]-hardness, ETH, kernel lower bounds | A polynomial reduction can destroy the parameter | fine-grained |
 | UNSAT claim from a SAT/PB solver | `cadical f.cnf p.drat` then `drat-trim f.cnf p.drat`; VeriPB for pseudo-Boolean | `s VERIFIED` certifies the CNF, not your encoding of the problem | proof |
 | Lower bound for a proof system or for SOS/PC degree | Width, degree, interpolation, pseudo-expectations | No superpolynomial Frege lower bound is known | proof |
 
@@ -32,14 +33,13 @@ Siblings, optional: `math-logic` (decidability, computability), `math-provable-s
 - `s SATISFIABLE`: proved once you evaluate the model against the original CNF yourself.
 - Pseudo-Boolean or MaxSAT optimum: heuristic until a VeriPB proof (`veripb instance.opb proof.pbp`) checks; doc-verified only.
 - Complexity Zoo: a curated wiki. Every inclusion line is a pointer to the cited paper; read the paper before citing it.
-- A fine-grained "lower bound" is conditional on a named hypothesis (SETH, OV, 3SUM, APSP, ETH, UGC). Name it in the statement; a result under UGC is not NP-hardness.
-- A reduction checked by brute force on small instances is evidence, not proof; test both directions, including unsatisfiable instances.
+- Match the assumed hypothesis (SETH, OV, 3SUM, APSP, ETH) or the precise source promise. For Unique Games, fix the errors **before** the input. Subdivision can preserve a gap while destroying the desired ratio.
 - Oracle separations and barrier results restrict proof techniques; they say nothing about the truth of P vs NP.
-- Records and statuses carry a date (today's sources: 2026). Re-check ω, ACC0 frontier, MIP* publication status, UGC status before citing.
 
 ## Load on demand
 
 - Load [classes-and-reductions.md](references/classes-and-reductions.md) when writing or checking a hardness proof, placing a problem in a class, choosing a reduction type, or citing an inclusion or separation.
 - Load [lower-bounds-and-barriers.md](references/lower-bounds-and-barriers.md) when a circuit, formula or algebraic lower bound is claimed or attempted, when checking a barrier, or choosing rectangular batch sizes and citing ω or time–space bounds.
+- Load [counting-transfers.md](references/counting-transfers.md) to check a fixed-width #SAT encoding, its count or whether a 2026 result invalidates a hardness assumption.
 - Load [fine-grained-and-approximation.md](references/fine-grained-and-approximation.md) when stating a conditional polynomial lower bound, an inapproximability result, a parameterized bound, or reporting an algorithmic improvement.
 - Load [proof-and-algebraic-complexity.md](references/proof-and-algebraic-complexity.md) when certifying UNSAT or an optimum, or when proving or citing proof-system, Nullstellensatz, PC or SOS lower bounds.
