@@ -51,12 +51,38 @@ assert forced(convex) == 5
 convex[0].reverse()
 assert forced(convex) is None
 bad = {i:list(map(int,t)) for i,t in enumerate(("1234","0243","0314","0421","0132"))}
-assert forced(bad) == 7
+assert forced(bad) == 7   # first bound, strengthened below
 ```
 
 Each independent pair belongs to one four-set. With at most one crossing per pair the local sum must already be exact. For `bad` it demands the five pairs 01×34, 02×14, 03×12, 04×23, 13×24. All ten edges occur, forcing C ≥ 10−5+2 = 7. Reject this rotation in the single-crossing-per-pair model. The bound gives no realization with repeated crossings. On arbitrary abstract rotations [Salazar, Theorem 4 (2026)](https://arxiv.org/html/2611.03515#S1) bounds the count of crossing four-sets **plus three times** the count of impossible four-sets from below by Hill's formula. Do not silently drop the latter term in a relaxation.
 
 For deletion bounds on normalized drawings every crossing survives exactly n−4 vertex deletions, yielding cr(Kₙ) ≥ ⌈n cr(Kₙ₋₁)/(n−4)⌉ for n > 4. This transfers [Hill at odd n−1 to even n](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-crossing-number-of-complete-graphs-September-23-2026/build/main.tex#L696-L705). Starting at cr(K₅) = 1 gives 3 at six and then only 7 at seven, short of 9. On K_{m,n}, deleting from the m-side replaces n/(n−4) by m/(m−2) for m > 2.
+
+### Spend the next two crossings
+
+At C = 7 the two extra crossings in `bad` must be an opposite-sign pair on the **same** pair of independent edges. Mark these crossings 5 and 6. The five forced ones are numbered 0 to 4. Enumerate the order of the three marks on each affected edge. Planarization is necessary even after forgetting orientations, rotations and parallel copies. Keeping labels of original vertices as strings separates them from integer crossing labels.
+
+```python
+from itertools import combinations, permutations, product
+import networkx as nx
+
+pairs = [("01","34"),("02","14"),("03","12"),("04","23"),("13","24")]
+hit = {e:i for i,pair in enumerate(pairs) for e in pair}
+tested = 0
+for e,f in combinations(hit,2):
+    if set(e) & set(f):
+        continue
+    for p,q in product(permutations((hit[e],5,6)), permutations((hit[f],5,6))):
+        H = nx.Graph()
+        order = {e:p, f:q}
+        for g,i in hit.items():
+            nx.add_path(H, [g[0], *order.get(g,(i,)), g[1]])
+        assert not nx.check_planarity(H)[0]
+        tested += 1
+assert tested == 540
+```
+
+Here every order fails, so C ≥ 9 even with repeated crossings, conditional on realization without adjacent crossings. For larger budgets distribute extra pairs over edge pairs and interleave their marks. A planar result still needs alternating strands at every crossing and the prescribed original rotations in the same embedding.
 
 ## From a finite obstruction to a density of conflicts
 
