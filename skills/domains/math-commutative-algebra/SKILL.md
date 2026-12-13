@@ -1,6 +1,6 @@
 ---
 name: math-commutative-algebra
-description: "Compute and certify invariants of rings and modules (dimension, depth, Cohen-Macaulay, Gorenstein and normal tests, free resolutions, Betti tables, regularity, local cohomology, Frobenius singularities in characteristic p) in Macaulay2 or Singular, and cite the status of the homological and multiplicity conjectures."
+description: "Compute and certify invariants of rings and modules (dimension, depth, Cohen-Macaulay, Gorenstein and normal tests, free resolutions, Betti tables, regularity, local cohomology, Frobenius singularities in characteristic p) in Macaulay2 or Singular, compare local multiplicities and test obstructions to finite maximal Cohen–Macaulay modules."
 license: MIT
 metadata:
   author: AeonDave
@@ -23,7 +23,7 @@ Calls below were run in Macaulay2 1.26.11 (2026-12-09) unless marked doc-verifie
 | Local cohomology, cohomological dimension | Ext and graded local duality; Grothendieck, Hartshorne–Lichtenbaum | Finite length of H^i_m detects generalized CM | resolutions |
 | Monomial or squarefree ideal | SimplicialComplexes: `simplicialComplex`, `ideal`, `dual`, `fVector`; Hochster, Reisner | CM of a Stanley–Reisner ring depends on the characteristic | resolutions |
 | Frobenius singularities | TestIdeals: `isFRegular`, `isFPure`, `testIdeal`; FrobeniusThresholds `fpt`; Fedder's criterion | `false` from `isFRegular` is a proof only for normal Q-Gorenstein rings | char-p |
-| Homological, multiplicity, Stillman conjectures | Status table with dated sources | Several were settled 2016–2023; re-check before calling one open | char-p |
+| Local intersection, flat local extension, completed surface cone | Tor Euler sum, competing filtrations, slope bounds | Embedded components can cancel. Graded obstructions need a new argument at completion | local |
 
 Siblings, optional: `math-algebraic-geometry` (Gröbner bases, primary decomposition, varieties), `math-homological-algebra` (Tor, Ext, local duality, `localCohom`), `math-algebraic-number-theory` (Dedekind domains of number fields), `math-combinatorics` (simplicial complexes and posets from the combinatorial side), `math-discrete-geometry` (Normaliz, affine semigroups and polytopes).
 
@@ -40,4 +40,5 @@ Siblings, optional: `math-algebraic-geometry` (Gröbner bases, primary decomposi
 
 - Load [dimension-depth-and-singularities.md](references/dimension-depth-and-singularities.md) when testing dimension, depth, CM, Gorenstein, complete intersection, regularity of a ring, normality or multiplicity, or when a discriminating example is needed.
 - Load [resolutions-and-local-cohomology.md](references/resolutions-and-local-cohomology.md) when computing or bounding Betti tables and Castelnuovo–Mumford regularity, using local cohomology vanishing, or working with monomial and Stanley–Reisner ideals.
-- Load [characteristic-p-and-open-problems.md](references/characteristic-p-and-open-problems.md) when using Frobenius, F-singularities, test ideals, tight closure or big CM algebras, or citing the homological, multiplicity or Stillman conjectures.
+- Load [characteristic-p-and-open-problems.md](references/characteristic-p-and-open-problems.md) when using Frobenius, F-singularities, test ideals, tight closure or big CM algebras, or citing the homological or Stillman conjectures.
+- Load [local-multiplicities.md](references/local-multiplicities.md) for Serre intersections, Lech comparisons and quantitative obstructions to small CM modules.
