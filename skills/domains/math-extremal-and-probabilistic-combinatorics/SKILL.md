@@ -21,7 +21,7 @@ metadata:
 | Removal, property testing, counting in dense graphs | regularity / weak regularity / Fox removal | Tower-type bounds are forced for regularity, not for removal | flag |
 | Sunflower-free families | Transversals, forced core, disjoint petals | A fixed base need not give a usable numerical bound | frontier |
 | Cap sets and polynomial constraints | slice rank / Croot–Lev–Pach | Power savings only over bounded-exponent groups (F_q^n, Z_4^n); no analogue over Z_N (Behrend) | alg |
-| Lower-bound construction for bipartite Turán / off-diagonal Ramsey | norm graphs, Bukh random algebraic, unitals/pseudorandom algebraic graphs | Tightness known only for K_{2,2}, K_{3,3}, K_{s,t} with t > (s−1)! (norm graphs) or t ≥ t_0(s) (random algebraic), C_4, C_6, C_10; K_{4,4} open | alg, frontier |
+| Lower-bound construction for bipartite Turán | norm graphs, Bukh random algebraic, unitals/pseudorandom algebraic graphs | Tightness known only for K_{2,2}, K_{3,3}, K_{s,t} with t > (s−1)! (norm graphs) or t ≥ t_0(s) (random algebraic), C_4, C_6, C_10; K_{4,4} open | alg, frontier |
 | Kneser-type chromatic numbers, necklace splitting | Borsuk–Ulam, Lovász–Kneser | Lower bounds on χ invisible to counting | alg |
 
 Siblings, optional: `math-graph-theory` (generation with nauty, small Ramsey numbers and cages, structure), `math-combinatorics` (exact enumeration), `math-additive-combinatorics` (progressions, sum-product), `math-combinatorial-designs` (absorption targets, designs), `math-probability-theory` (concentration inequalities themselves), `math-optimization` (SDP and LP solvers, duality), `math-coding-theory` (Delsarte LP for codes), `math-research` (SAT certificates, search loops).
@@ -40,4 +40,5 @@ Siblings, optional: `math-graph-theory` (generation with nauty, small Ramsey num
 - Load [probabilistic-method.md](references/probabilistic-method.md) for rounding one choice per cell, moments, LLL, Janson, concentration, nibble, absorption, dependent random choice, entropy, containers or spread measures.
 - Load [turan-ramsey-frontier.md](references/turan-ramsey-frontier.md) when stating or improving a Ramsey, Turán, Zarankiewicz, sunflower, Erdős–Hajnal or union-closed bound, or claiming novelty.
 - Load [regularity-and-flag-algebras.md](references/regularity-and-flag-algebras.md) when using regularity or removal lemmas with explicit bounds, graph limits, or producing and certifying a flag-algebra SDP proof.
-- Load [algebraic-and-geometric-methods.md](references/algebraic-and-geometric-methods.md) for a strict-majority coefficient filter, polynomial and slice-rank arguments, algebraic constructions, topology or spectral bounds.
+- Load [ordered-ramsey-flags.md](references/ordered-ramsey-flags.md) for fixed-clique Ramsey lower bounds, or to price an adaptively selected bad subsequence in an iid stream.
+- Load [algebraic-and-geometric-methods.md](references/algebraic-and-geometric-methods.md) for modular intersection separators, a strict-majority coefficient filter, polynomial and slice-rank arguments, algebraic constructions, topology or spectral bounds.

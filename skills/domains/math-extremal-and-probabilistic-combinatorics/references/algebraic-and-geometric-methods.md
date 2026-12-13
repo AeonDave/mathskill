@@ -7,14 +7,12 @@
 | Find a point avoiding a polynomial's zeros on a grid S_1×…×S_n | Combinatorial Nullstellensatz (Alon 1999) | the coefficient of Π x_i^{t_i} in f is nonzero, Σ t_i = deg f, \|S_i\| > t_i; over a field | Cauchy–Davenport, Erdős–Ginzburg–Ziv, Alon–Füredi hyperplane covers. The coefficient is the hard part; compute it (SymPy `Poly.coeff_monomial`) rather than argue it is nonzero |
 | Set in F_q^n free of a 3-variable linear pattern (x+y+z = 0, 3-APs) | Croot–Lev–Pach / slice rank | pattern with three variables; ambient group of bounded exponent | \|A\| ≤ c^n with c < q: Z_4^n with c ≈ 4^{0.926} ([CLP](https://arxiv.org/abs/1605.01506)), F_q^n ([Ellenberg–Gijswijt](https://arxiv.org/abs/1605.09223)); also k = 3 Erdős–Szemerédi sunflowers through Alon–Shpilka–Umans |
 | Same question in Z_N or [N] | none from slice rank | — | Behrend: r_3(N) ≥ N e^{−c√log N}, so no N^{1−δ} bound exists; use `math-additive-combinatorics` (Kelley–Meka type density increments) |
-| k-APs, k ≥ 4, in F_p^n | slice rank does not apply directly | the pattern has more than three variables | no c^n bound with c < p is known to this check; bounds come from higher-order Fourier analysis |
-| Family with restricted intersection sizes | linear-algebra bound: Fisher, Ray-Chaudhuri–Wilson, Frankl–Wilson | the modular version needs a **prime** (prime power) modulus | \|F\| ≤ C(n,s); for composite moduli Grolmusz-type families are superpolynomially larger. Frankl–Wilson also gives explicit Ramsey graphs and Kahn–Kalai's Borsuk counterexample |
+| Family with restricted intersection sizes | Frankl–Wilson | Separate a prime modulus from the prime-power case below | Uniformity and degree control the binomial bound |
 | Lower bound for ex(n,K_{s,t}), ex(n,C_{2k}) | algebraic constructions: polarity graph (C_4), Brown (K_{3,3}), norm and projective norm graphs, Benson/Wenger (C_6, C_10) | field size and the (s,t) range: projective norm graphs need t > (s−1)! | exponent 2 − 1/s; Bukh's random algebraic graphs need only t ≥ t_0(s) ([arXiv:1409.3856](https://arxiv.org/abs/1409.3856)), via very non-smooth distributions of zero-set sizes |
-| Off-diagonal Ramsey lower bound R(s,t) | pseudorandom algebraic graph + random sampling | the algebraic graph must have few large cliques and good independence behaviour after sampling | R(4,t) = Ω(t³/log⁴t) ([Mattheus–Verstraete](https://arxiv.org/abs/2306.04007)) |
+| Off-diagonal Ramsey lower bound R(s,t) | [Ordered incident flags](ordered-ramsey-flags.md) | Preserve the order. Charge for the selection of an independent tuple | See [log exponents](turan-ramsey-frontier.md) |
 | Chromatic number lower bound that counting misses | topological method: Borsuk–Ulam, Lovász's Kneser theorem, box/Hom complexes, Z_2-index | a free Z_2-action and a connectivity estimate | χ(KG(n,k)) = n − 2k + 2 (n ≥ 2k); Schrijver graphs are vertex-critical; necklace splitting (Alon). Only lower bounds on χ, never on α |
 | α, Shannon capacity, code size, eigenvalue bounds | Hoffman ratio bound, Lovász theta, Delsarte LP, Schrijver SDP | regular graph for Hoffman; association scheme for Delsarte | route: `math-graph-theory` (spectra), `math-coding-theory` (Delsarte LP), `math-optimization` (SDP solve and duality) |
 
-- The polynomial method in F_q^n is all-or-nothing: either the pattern fits the slice-rank template and you get an exponential saving, or the method gives nothing. Test fit before investing in a degree argument.
 - Slice-rank bounds are weak at small n. The Ellenberg–Gijswijt bound beats 3^n only from n = 4 and is 4.5 times the true maximum cap at n = 6:
 
 ```python
@@ -32,10 +30,19 @@ first_useful = next(n for n in range(1, 200) if eg_bound(n) < 3 ** n)
 base = exp(log(eg_bound(1500)) / 1500)
 print([eg_bound(n) for n in caps], first_useful, round(base, 4))   # [3, 9, 30, 45, 153, 504] 4 2.7509
 assert first_useful == 4 and eg_bound(6) > 4 * caps[6]   # beats 3^n from n = 4, yet 4.5x the truth at n = 6
-assert 2.74 < base < 2.7552                              # (bound)^(1/n) increases to 2.7551...
+assert 2.74 < base < 2.7552                              # numerical check at n = 1500 only
 ```
 
 For a small-n cap or code question, use exhaustive search, SAT or the Delsarte/Schrijver programs, not slice rank.
+
+## Choose the actual intersection separator
+
+On a k-uniform family, any separator of degree h ≤ k, multilinear on 0/1 inputs and nonzero only on the diagonal of the family, gives size ≤ C(n,h). Its evaluation factors through the inclusion matrix of all subsets of sizes ≤ h. Over Q each smaller column is a sum of h-columns divided by C(k−j,h−j) for a j-column. Reduce the **integer matrix rank** modulo p, which can only drop. Dividing by those coefficients directly in the field can fail.
+
+- For allowed off-diagonal residues L modulo a prime p, with k mod p outside L, use Π_{r∈L} (x−r) on x = |A∩B|. Here h = |L|.
+- For q = pᵃ, assuming all off-diagonal intersections avoid k mod q, set r = k mod q. Evaluate C(x+q−1−r,q−1) modulo p. This is the indicator of x ≡ r mod q by the low a base-p digits. Vandermonde expands it in C(x,j) for j ≤ q−1, each a sum of squarefree monomials. Compute binomials **before** reducing, since (q−1)! can vanish. See [Babai–Frankl, §5.9 and Theorem 7.18](https://people.cs.uchicago.edu/~laci/babai-frankl-book2024.pdf#page=141).
+
+At q = 6, r = 0 this replacement fails over both prime divisors. C(7,5) = 21 is odd at x = 2 and C(8,5) = 56 survives modulo 3 at x = 3. A list of s residues modulo pᵃ does not give the degree-s prime argument.
 
 ## Topological lower bounds: the discriminating case
 

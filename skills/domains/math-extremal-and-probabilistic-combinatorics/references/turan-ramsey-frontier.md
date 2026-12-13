@@ -1,21 +1,19 @@
-# Turán- and Ramsey-type frontier (as of 2026-12-09)
+# Turán- and Ramsey-type frontier
 
-Every row was read from the linked abstract on 2026-12-09. Entries marked *preprint* were unrefereed when read; several 2026 items are days or weeks old, and some were AI-assisted. Before citing a bound as best known, run an arXiv listing query on the title words (`export.arxiv.org/api/query?search_query=ti:Ramsey&sortBy=submittedDate&sortOrder=descending`) and read the newest abstracts. Small exact Ramsey numbers and cages live in `math-graph-theory`.
+Use the dated bounds as benchmarks and check for later improvements. For exact small Ramsey numbers and cages use `math-graph-theory`.
 
 ## Ramsey numbers
 
-| Quantity | Best bounds known to this check | Source |
+| Quantity | Dated bounds | Source |
 |---|---|---|
 | R(k,k) upper | (4−ε)^k, first exponential gain over Erdős–Szekeres | [Campos–Griffiths–Morris–Sahasrabudhe 2023](https://arxiv.org/abs/2303.09521) |
 | | (3.8)^{k+o(k)} (3.7992…), with a short inductive proof and off-diagonal/multicolour versions | [Gupta–Ndiaye–Norin–Wei 2024](https://arxiv.org/abs/2407.19026) |
-| | 3.4986238^k (Zhao–Booth-Clibborn–Schwahn), cited by the next row; not opened here | via [arXiv:2612.04894](https://arxiv.org/abs/2612.04894) |
 | | 3.4451^k for large k, computer-assisted, *preprint 2026-12-03* | [Chen–Fan–Wang](https://arxiv.org/abs/2612.04894) |
 | R(k,k) lower | Still (√2+o(1))^k up to polynomial factors; no exponential improvement found in this check | — |
 | R(ℓ, Cℓ) lower, C > 1 fixed | (p_C^{−1/2}+ε)^ℓ, first exponential gain over Erdős, where C = log p_C / log(1−p_C) | [Ma–Shen–Xie 2025](https://arxiv.org/abs/2507.12926); simplified by Hunter–Milojević–Sudakov; sharper exponent [arXiv:2605.25843](https://arxiv.org/abs/2605.25843) (*preprint*) |
 | R(3,k) | (1/2+o(1))k²/log k ≤ R(3,k) ≤ (1+o(1))k²/log k; ½ conjectured sharp | lower: [Hefty–Horn–King–Pfender 2025](https://arxiv.org/abs/2510.19718), before it 1/3 [CJMS 2025](https://arxiv.org/abs/2505.13371) and 1/4 (triangle-free process); upper: Shearer |
 | R(3,3,k) | Θ(k³/log²k); also R_r(3,…,3,k) up to constants | [arXiv:2609.28455](https://arxiv.org/abs/2609.28455) (*preprint 2026*) |
-| R(4,t) | Ω(t³/log⁴t), so determined up to log²t | [Mattheus–Verstraete 2023](https://arxiv.org/abs/2306.04007) |
-| R(s,t), s ≥ 5 fixed | polynomial order in t open | survey [arXiv:2601.05221](https://arxiv.org/abs/2601.05221) lists the recent breakthroughs |
+| R(s,t) for fixed s ≥ 4 | t^(s−1)/(log t)^(s−2+o(1)) in the 2026 statements. A constant-factor lower bound at exponent s−2 would improve this | [Ordered flags, quantifiers and neighbourhood descent](ordered-ramsey-flags.md) |
 | 3-uniform R(H,n) | polynomial in n iff H is iteratively 3-partite | [Gishboliner–Hajebi–Li](https://arxiv.org/abs/2610.32644) (*preprint 2026*) |
 | r_k(s,n) for k ≥ 4 | ≥ twr_{k−1}(Ω(n)) (Erdős–Hajnal conjecture) verified for s ≥ k+3 by Mubayi–Suk and by Conlon–Fox–Sudakov, and for s = k+2 by the cited *preprint 2026* (Du–Hu–Liu–Wang, via r_4(6,n) ≥ 2^{2^{cn}}); s = k+1 open | [arXiv:2609.26563](https://arxiv.org/abs/2609.26563) |
 
