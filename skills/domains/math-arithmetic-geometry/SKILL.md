@@ -1,6 +1,6 @@
 ---
 name: math-arithmetic-geometry
-description: "Determine and certify arithmetic invariants of elliptic curves, abelian varieties and curves over number fields (Mordell–Weil groups, torsion, Sha, integral and rational points, Galois images, heights, modular forms and L-functions), and judge whether a PARI, Sage, Magma or LMFDB answer is proved, conditional or numerical."
+description: "Determine and certify arithmetic invariants of elliptic curves, abelian varieties and curves over number fields (Mordell–Weil groups, torsion, Sha, integral and rational points, Galois images, modular forms and L-functions), test Vojta height bounds and Zilber–Pink optimality, and judge whether a PARI, Sage, Magma or LMFDB answer is proved, conditional or numerical."
 license: MIT
 metadata:
   author: AeonDave
@@ -8,7 +8,7 @@ metadata:
 
 # Arithmetic geometry
 
-Fix the object, the field and the claim: an exact group, a bound, a complete list, or a heuristic count. Most errors come from software output that answers a weaker question than the one asked. The calls below were run in Sage 10.10 with PARI 2.17.4 (2026-12). Magma calls are checked against its handbook only.
+The calls below were run in Sage 10.10 with PARI 2.17.4 (2026-12). Magma calls are checked against its handbook only.
 
 | Question | Machinery and call | Default status, then how to upgrade | Load |
 |---|---|---|---|
@@ -39,6 +39,7 @@ Siblings, optional: `math-number-theory` (Diophantine triage, Thue and Mordell e
 - Load [elliptic-curves.md](references/elliptic-curves.md) for the rank, generators, torsion, Sha, integral points, isogenies, CM, the Cremona and LMFDB databases, rank records or rank heuristics of an elliptic curve over Q or a number field.
 - Load [modular-forms-l-functions.md](references/modular-forms-l-functions.md) for spaces of modular forms, eta quotients, half-integral weight, Sturm proofs, L-function rigour, modularity, the modular method, Sato–Tate, or Galois images.
 - Load [rational-points-curves.md](references/rational-points-curves.md) when the rational points of a curve of genus ≥ 2 must be determined or bounded, or when a question involves modular curves, Serre uniformity or Program B.
+- Load [exceptional-sets.md](references/exceptional-sets.md) to normalize Vojta contact counts, derive abc, or separate an optimal-subvariety degree bound from a listing.
 - Load [higher-dimensional-heights.md](references/higher-dimensional-heights.md) for local-global principles, Brauer–Manin, Manin–Peyre counts, Bombieri–Lang and uniformity, heights, endomorphisms of abelian varieties, or zeta functions over finite fields.
 
 For LMFDB SQL queries (joins, statistics, bulk export) beyond the paginated REST API, see `math-experimental`, reference `databases-and-lookup.md` §"LMFDB SQL access".

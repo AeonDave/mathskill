@@ -24,7 +24,7 @@ How to use the table: an adelic point with no rational point is evidence of an o
 
 ## Bombieri–Lang, Vojta, uniformity
 
-- **Conjectures**: Bombieri–Lang (on X of general type, X(k) is not Zariski dense) and Lang's stronger form (Poonen, Conj. 9.5.11–9.5.12). Faltings proved both for subvarieties of abelian varieties. Bombieri–Lang implies a uniform bound N(g, d) on #X(F) (Caporaso–Harris–Mazur, cited in [KRZB](https://arxiv.org/abs/1504.00694)). Vojta's conjectures are conjectures too. The unconditional uniformity results below use Vojta's *method*.
+- Separate the [December 2026 fixed-variety statements](exceptional-sets.md) from any deduction uniform over a family. For the additional fiber-power argument from Lang to uniformity see Caporaso–Harris–Mazur, cited in [KRZB](https://arxiv.org/abs/1504.00694). The following estimate uses a different parameter.
 - **Theorem** (Dimitrov–Gao–Habegger + Kühne; [Gao survey, Thm 1.1](https://arxiv.org/abs/2104.03431)): for every g ≥ 2 there is c(g) such that #(C(F) − P₀) ∩ Γ ≤ c(g)^(1+ρ) for every curve C of genus g over a field F of characteristic 0 and every subgroup Γ ⊂ Jac(C)(F) of finite rank ρ. Over a number field, #C(F) ≤ c(g)^(1+rank). [DGH](https://arxiv.org/abs/2001.10276) alone gives c(g, [F:Q]), and [Kühne](https://arxiv.org/abs/2101.10272) removes the dependence on the degree. [Yuan](https://arxiv.org/abs/2108.05625) gives another proof. The bound depends on the rank, so it gives no bound uniform over all curves of genus g.
 - Explicit uniform bounds for small rank (r ≤ g − 3, Stoll and KRZB) are in [rational-points-curves.md](rational-points-curves.md).
 
