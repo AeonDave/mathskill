@@ -1,6 +1,6 @@
 # Homology and cohomology computation
 
-Run versions: SageMath 10.10 (lab, 2026-12-09). GAP HAP, Kenzo, CHomP and Perseus were not installed in the lab: their calls are doc-verified only.
+The SageMath calls use 10.10. GAP HAP, Kenzo, CHomP and Perseus entries follow their documentation.
 
 ## Choose the pipeline
 
@@ -112,3 +112,26 @@ The Klein bottle over F₂ has the Betti numbers of the torus: a single-prime co
 - GAP HAP ([tutorial ch. 2](https://docs.gap-system.org/pkg/hap/tutorial/chap2.html)): `PureCubicalComplex(A)` from a 0/1 array, `ZigZagContractedComplex`, `RegularCWComplex`, `ContractedComplex`, then `Homology(K, n)` (abelian invariants) and `FundamentalGroup(W)`; the tutorial computes the Alexander polynomial of a knot complement this way.
 - Kenzo ([Sage interface](https://doc.sagemath.org/html/en/reference/interfaces/sage/interfaces/kenzo.html), optional package, not installed): effective homology of infinite simplicial objects, e.g. `EilenbergMacLaneSpace(ZZ, n)` homology, Serre and Eilenberg–Moore spectral sequences, `homotopy_group(n)` for simply connected spaces.
 - CHomP ([GitHub](https://github.com/shaunharker/CHomP), last push 2024-02-24): cubical homology by coreduction; no longer called by Sage 10.10.
+
+## Test an orientation convention before canceling double points
+
+For an immersion of a closed oriented n-manifold into an oriented 2n-manifold with only transverse double points, put the two **pushed-forward positive frames** side by side in positive ambient coordinates. For even n, sum the determinant signs once per unordered pair of preimages ([Cieliebak–Eliashberg, §4.1, p. 54](https://math.stanford.edu/~eliash/Public/Site/Eilenberg_Lectures_files/stein7.pdf#page=54)). Three checks distinguish conventions.
+
+- Exchanging blocks gives (−1)^(n²). For odd n an unordered pair has no such canonical sign.
+- Changing the orientation of just one source chart reverses the computed sign unless the frame is corrected. Reversing the entire source orientation reverses both frames and leaves the sign unchanged.
+- Under a parameter-dependent modification, propagate source orientations through both branches before comparing endpoints. An [October 2026 withdrawal](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Algebraicity-of-Weil-classes-on-split-abelian-eightfolds-September-18-2026/README.md) records how a branch sign made the intended cancellation `−m+m` become `−m−m`. All downstream steps requiring zero count then lose that input.
+
+**Calibration.** Use the unit sphere in coordinates (t,x,y), outward normal first, and `f(t,x,y)=(x,y,tx,ty)`. Only the poles coincide since away from them (x,y) determines t from the last two components. At the equator the t derivative contributes (0,0,x,y), independent of the equatorial tangent. Off the equator (x,y) are local coordinates. Their order is positive at the north pole and negative at the south pole.
+
+```python
+from sympy import eye, diag
+A = eye(2).col_join(eye(2))
+B = eye(2).col_join(-eye(2))
+R = diag(-1,1)
+def sign_test(U,V): return U.row_join(V).det()
+assert sign_test(A,B)==4                    # raw chart mismatch
+assert sign_test(A,B*R)==sign_test(B*R,A)==-4
+assert sign_test(A*R,B)==-4                 # both orientations reversed
+```
+
+For an independent check, intersect f with a small generic normal push-off. Near the diagonal the intersections are the signed zeros of the normal section. Each double point contributes twice, once from each ordered pair with equal signs for even n. Thus `(f_*[M])²=⟨e(ν_f),[M]⟩+2I(f)`, orienting tangent then normal as ambient. In the example the ambient homology class is zero and I=−1, forcing normal Euler number 2. A zero signed sum alone supplies neither a Whitney disk nor its framing.

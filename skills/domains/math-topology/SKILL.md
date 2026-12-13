@@ -1,6 +1,6 @@
 ---
 name: math-topology
-description: "Compute and certify algebraic-topological invariants (integral homology, cohomology rings, Steenrod squares, homotopy groups, rational models, persistence barcodes) and test point-set arguments against counterexamples, with the trust level of each tool's answer."
+description: "Compute and certify algebraic-topological invariants (signed intersections, integral homology, cohomology rings, Steenrod squares, homotopy groups, rational models, persistence barcodes) and test point-set arguments against counterexamples, with the trust level of each tool's answer."
 license: MIT
 metadata:
   author: AeonDave
@@ -40,7 +40,7 @@ Siblings, optional: `math-low-dimensional-topology` (knots, 3- and 4-manifolds, 
 
 ## Load on demand
 
-- Load [homology-computation.md](references/homology-computation.md) when computing homology, cohomology rings, torsion or Steenrod squares of a concrete complex, or choosing software for a large one.
+- Load [homology-computation.md](references/homology-computation.md) for homology, cohomology rings, torsion, Steenrod squares or an orientation and normal Euler check at a double point.
 - Load [homotopy-theory-tools.md](references/homotopy-theory-tools.md) when a homotopy group, Whitehead/Hurewicz step, obstruction, characteristic class, rational model or the Kervaire problem is at stake.
 - Load [point-set-and-continuum.md](references/point-set-and-continuum.md) when a point-set argument, a dimension statement or a fixed-point theorem needs its exact hypotheses, or a counterexample space is wanted.
 - Load [applied-and-computational-topology.md](references/applied-and-computational-topology.md) when computing or interpreting persistence, choosing a TDA package, using Mapper, or bounding topological complexity.
