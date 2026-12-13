@@ -39,7 +39,7 @@ How to check a claimed lower bound quickly:
 
 ## Cost a rectangular product before fixing a block size
 
-Use this branch if relying on the November 2026 [OpenAI rectangular exponent result](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean#L50-L68). Keep a second estimate using your independently accepted upper bound. See the [gate costs, correctness and quantifiers](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/MatrixExponent.lean#L13-L132).
+Use this branch if relying on the November 2026 [OpenAI rectangular exponent result](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean#L50-L61). Keep a second estimate using your independently accepted upper bound. See the [gate costs, correctness and quantifiers](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/MatrixExponent.lean#L13-L132).
 
 For dimensions `ceil(N^a) × ceil(N^b)` times `ceil(N^b) × ceil(N^c)`, call `formalOmega F b c a` in the source (wire order 12, 23, 31). For arithmetic, sort the **nonnegative parts** of the weights as x ≥ y ≥ z. The claimed exponent over each field is x+y until z exceeds xy/(x+y) (all zero gives 0). Thus for an asymmetric product one can sometimes increase the short dimension beyond a square-based batch size for free at exponent scale.
 
