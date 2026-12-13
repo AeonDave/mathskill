@@ -16,8 +16,8 @@ metadata:
 | Class inclusion or separation claim | Class map, Complexity Zoo entry, the cited theorem | Only hierarchy-theorem separations are unconditional among L, P, PSPACE, EXP; oracle results are not theorems about the real classes | classes |
 | Counting, #P, permanent | Parsimonious reductions, Toda, Valiant | A Karp reduction does not preserve the count | classes |
 | Explicit lower bound (circuits, formulas) | Random restrictions, approximation method, Williams' algorithmic method | Must evade relativization, natural proofs, algebrization; formula bounds stall near n³ | lower-bounds |
-| Permanent vs determinant, VP vs VNP, GCT | Partial-derivative and shifted-partials measures, set-multilinearisation | Best dc(perm_n) bound is quadratic; occurrence obstructions are ruled out | lower-bounds |
-| Faster algorithm for ω, time vs space | Laser method; tree evaluation | Records move yearly: ω < 2.371177 as of 2026-08 | lower-bounds |
+| Permanent vs determinant, VP vs VNP, GCT | Partial-derivative and shifted-partials measures, set-multilinearisation | Permanent equals determinant in characteristic 2. Separate exact arithmetic, border and Boolean models | lower-bounds |
+| Faster algorithm for ω, time vs space | Rectangular exponents, laser method, tree evaluation | Passing all inputs over a finite field can miss a formal identity | lower-bounds |
 | "Can this O(n²) / O(n³) be beaten?" | SETH, OV, 3SUM, APSP reductions | Rules out n^{c−ε}, never log-factor speedups | fine-grained |
 | Approximation ratio: is it optimal? | PCP, Håstad gadgets, Unique Games, 2-to-2 | NP-hard vs UG-hard vs integrality gap are different claims | fine-grained |
 | Running time in a parameter k | FPT, W[1]-hardness, ETH, kernel lower bounds | No f(k)·n^{o(k)} for k-Clique under ETH | fine-grained |
@@ -40,6 +40,6 @@ Siblings, optional: `math-logic` (decidability, computability), `math-provable-s
 ## Load on demand
 
 - Load [classes-and-reductions.md](references/classes-and-reductions.md) when writing or checking a hardness proof, placing a problem in a class, choosing a reduction type, or citing an inclusion or separation.
-- Load [lower-bounds-and-barriers.md](references/lower-bounds-and-barriers.md) when a circuit, formula or algebraic lower bound is claimed or attempted, when checking a barrier, or citing ω and time–space records.
+- Load [lower-bounds-and-barriers.md](references/lower-bounds-and-barriers.md) when a circuit, formula or algebraic lower bound is claimed or attempted, when checking a barrier, or choosing rectangular batch sizes and citing ω or time–space bounds.
 - Load [fine-grained-and-approximation.md](references/fine-grained-and-approximation.md) when stating a conditional polynomial lower bound, an inapproximability result, a parameterized bound, or reporting an algorithmic improvement.
 - Load [proof-and-algebraic-complexity.md](references/proof-and-algebraic-complexity.md) when certifying UNSAT or an optimum, or when proving or citing proof-system, Nullstellensatz, PC or SOS lower bounds.

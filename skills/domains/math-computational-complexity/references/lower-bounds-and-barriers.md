@@ -18,8 +18,9 @@
 
 ## Algebraic complexity
 
-- VP vs VNP (Valiant) is open and is a separate conjecture from P vs NP: neither is known to imply the other. Permanent vs determinant: if dc(perm_n) is superpolynomial then VP_ws ≠ VNP.
-- Best general bound: dc(perm_n) ≥ n²/2 over characteristic 0 (Mignon–Ressayre 2004), extended to every characteristic ≠ 2 (Cai–Chen–Li, [STOC 2008](https://doi.org/10.1145/1374376.1374446)). Exact small value: dc(perm_3) = 7 ([Alper–Bogart–Velasco, arXiv:1505.02205](https://arxiv.org/abs/1505.02205)). Quadratic is all anyone has; a superquadratic dc bound for any explicit polynomial would be new. A 2026 preprint claims a Lean-verified Θ(n²) bound for the border determinantal complexity of x₁ⁿ + … + xₙⁿ ([arXiv:2606.13628](https://arxiv.org/abs/2606.13628), v3 2026-10-10): unrefereed as listed; still quadratic.
+- The November 2026 OpenAI [strict inclusions](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Hierarchy/Strict.lean#L9-L13) concern VF, VBP, VP, VNP over each field. Inspect the [nonuniform family and verifier](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/VPVNP.lean#L22-L54) before importing the separation. Turning a Boolean circuit into a polynomial that agrees on the Boolean cube leaves higher powers of input variables unconstrained. This blocks a direct inference to Boolean P vs NP.
+- [Family 379, Hamiltonian cycle and permanent](https://github.com/openai/math/blob/0a7d702ba75d/lean/docs/379.md#hamiltonian-cycle-and-the-permanent) reports an eventual superpolynomial **exact** circuit lower bound for directed Hamiltonian cycle over every field and for permanent outside characteristic 2. In characteristic 2 the permanent equals the determinant. The threshold may depend on the characteristic. Keep the stronger quantitative approximation bound as a separate paper claim. A polynomial-size affine determinantal representation would yield polynomial-size exact circuits by division-free determinant computation.
+- For an independent finite lower bound on determinantal complexity use `dc(perm_n) ≥ n²/2` outside characteristic 2 ([Cai–Chen–Li, §§2–4](https://pages.cs.wisc.edu/~jyc/papers/per-det.pdf#page=5)). For a finite check `dc(perm_3) = 7` in those characteristics ([Alper–Bogart–Velasco, Cor. 1.4](https://arxiv.org/pdf/1505.02205#page=2)).
 - Constant depth: superpolynomial lower bounds for general algebraic circuits of every constant depth over characteristic 0 (or large), for iterated matrix multiplication IMM_{n,d} with d = o(log n) (Limaye–Srinivasan–Tavenas, [FOCS 2021](https://doi.org/10.1109/FOCS52979.2021.00083); [JACM 72 (2025)](https://doi.org/10.1145/3734215)). The bound is n^{d^{exp(−O(Δ))}} for depth Δ, so it degrades fast with depth; depth reduction (size-s, degree-d circuits become depth-4 circuits of size s^{O(√d)}) means a strong enough bound at depth 4 would separate VP and VNP — check the exponent before claiming consequences.
 - GCT: occurrence obstructions cannot separate the orbit closures of det_n and the padded permanent (Bürgisser–Ikenmeyer–Panova, [arXiv:1604.06431](https://arxiv.org/abs/1604.06431), JAMS 2019). Multiplicity obstructions are not ruled out. Do not propose "find a representation that occurs in one coordinate ring but not the other".
 
@@ -36,12 +37,34 @@ How to check a claimed lower bound quickly:
 2. Which barrier would it violate, and which step is the non-relativizing, non-natural, non-algebrizing one? Williams' ACC0 proof answers this with the ACC0-SAT algorithm plus a hierarchy theorem; a new claim must name its step.
 3. For algebraic claims: evaluate the measure (rank of partial derivatives, shifted partials) on the determinant or on IMM. If it is as large there as on the permanent, the argument cannot separate them.
 
+## Cost a rectangular product before fixing a block size
+
+Use this branch if relying on the November 2026 [OpenAI rectangular exponent result](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean#L50-L68). Keep a second estimate using your independently accepted upper bound. See the [gate costs, correctness and quantifiers](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/MatrixExponent.lean#L13-L132).
+
+For dimensions `ceil(N^a) × ceil(N^b)` times `ceil(N^b) × ceil(N^c)`, call `formalOmega F b c a` in the source (wire order 12, 23, 31). For arithmetic, sort the **nonnegative parts** of the weights as x ≥ y ≥ z. The claimed exponent over each field is x+y until z exceeds xy/(x+y) (all zero gives 0). Thus for an asymmetric product one can sometimes increase the short dimension beyond a square-based batch size for free at exponent scale.
+
+```python
+from fractions import Fraction as Q
+def exponent(a, b, c):                # integers or Fractions
+    x,y,z = sorted((max(Q(v), 0) for v in (a,b,c)), reverse=True)
+    if z == 0:
+        return x+y
+    return x+y + max((x+y)*z-x*y, 0)**2 / (4*x*y*z)
+
+assert exponent(1,1,1) == Q(9,4)
+assert exponent(2,1,Q(2,3)) == exponent(2,1,0) == 3
+assert exponent(2,1,Q(3,4)) == 3 + Q(1,96)
+# Multiply N by N with N² right-hand sides. Compare N square batches.
+assert exponent(1,1,2) == Q(25,8) < 1 + exponent(1,1,1)
+```
+
+This budgets additions, subtractions and multiplications with arbitrary field constants and fixed positive exponent slack. It supplies neither a practical crossover nor an algorithm generator. On F₂ replacing output f by f² passes **every** pointwise test and fails the required formal identity for nonconstant f. The [scope note, Matrix multiplication](https://github.com/openai/math/blob/0a7d702ba75d/lean/docs/379.md#matrix-multiplication) also separates the asymptotic result from the paper's per-size lower bound on *nonscalar* gates.
+
 ## Dated records (as of 2026-12; re-check before citing)
 
 | Quantity | Record | Source |
 |---|---|---|
-| Matrix multiplication exponent ω | ω < 2.371177 (2026-08) | Dupont et al., [arXiv:2608.16884](https://arxiv.org/abs/2608.16884) (optimization of the combination-loss laser method, with AlphaEvolve); also stated in [Alman–Duan–Vassilevska Williams–Xu–Xu–Zhou arXiv:2404.16349 v3](https://arxiv.org/abs/2404.16349) (2026-08-19) |
-| previous ω bounds | 2.371339 (ADVWXXZ, SODA 2025); 2.371552 (Vassilevska Williams–Xu–Xu–Zhou, SODA 2024, [arXiv:2307.07970](https://arxiv.org/abs/2307.07970)) | same |
+| Alternate square upper bound | ω < 2.371177 (2026-08) | [Dupont et al.](https://arxiv.org/abs/2608.16884), combination-loss laser method. Record the branch used when comparing algorithms. |
 | Laser-method limit | For CW₅, 2.3725 limits the canonical recursive analysis through the 16th power and higher recursive powers. The broader laser-with-merging bound at the base partition is 2.3078. Neither is a lower bound on ω | [Ambainis–Filmus–Le Gall, Thm. 5.3 and Table 3, q=5, r=4 vs r=0](https://arxiv.org/pdf/1411.5414#page=34). Compare [Alman et al. on combination loss](https://arxiv.org/pdf/2404.16349#page=5) before ruling out a new analysis |
 | Time vs space | TIME[t] ⊆ SPACE[O(√(t log t))] (2025) | Williams, [arXiv:2502.17779](https://arxiv.org/abs/2502.17779) |
 | Tree evaluation | in O(log n · log log n) space (Cook–Mertz, STOC 2024); a 2026 claim of poly-time almost-log-space was withdrawn for an error ([arXiv:2604.02606](https://arxiv.org/abs/2604.02606)) | as cited |
