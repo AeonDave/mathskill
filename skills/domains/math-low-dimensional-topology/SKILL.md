@@ -19,9 +19,9 @@ metadata:
 | Unknotting number | KnotInfo intervals, signature/HF bounds | Ten 10-crossing knots open in KnotInfo 2026-12; not additive (2025) | knots |
 | Is M hyperbolic; which manifold | `verify_hyperbolicity()`, `identify()`, `isometry_signature(verified=True)` | Interval-certified; equal volume does not mean isometric | three |
 | Is M = S³; prime decomposition; Haken | Regina `isSphere()`, `summands()`, `isIrreducible()`, `isHaken()` | Exact normal-surface algorithms; can be slow | three |
-| Dehn surgery, cosmetic surgery | SnapPy `M.dehn_fill`, then the two rows above; HF surgery formula | Purely cosmetic conjecture open (re-check) | three |
+| Dehn surgery, cosmetic surgery | SnapPy `M.dehn_fill`, then the two rows above; HF surgery formula | Check orientation, slope basis and number of cusps | three |
 | L-space ⇔ non-LO ⇔ no taut foliation | Status by class | Open in general | three |
-| Homeomorphic vs diffeomorphic 4-manifolds | Freedman, Donaldson, SW/HF; Regina `Triangulation4.intersectionForm()` | Smooth 4D Poincaré open; 11/8 open | four |
+| Homeomorphic vs diffeomorphic 4-manifolds | Freedman, Donaldson, SW/HF; Regina `Triangulation4.intersectionForm()` | H₁=0 permits a nontrivial perfect fundamental group | four |
 | Braid word/conjugacy; Nielsen–Thurston type | Sage `left_normal_form()`, `is_conjugated()`, `thurston_type()`; flipper; curver | Exact; polynomial conjugacy algorithm for B_n not known | braids |
 | Mapping torus volume | `snappy.twister.Surface(...).bundle(word)`, flipper `bundle` | Then verify as any 3-manifold | braids |
 
@@ -43,5 +43,5 @@ Siblings, optional: `math-topology` (homology, homotopy, persistence), `math-gro
 
 - Load [knots-and-invariants.md](references/knots-and-invariants.md) when distinguishing or identifying knots, choosing an invariant, querying KnotInfo, or bounding genus, slice genus, unknotting number or volume.
 - Load [three-manifolds.md](references/three-manifolds.md) when certifying hyperbolicity, recognising or identifying a 3-manifold, doing Dehn surgery, or citing geometrization, recognition complexity, virtual Haken or L-space status.
-- Load [four-manifolds.md](references/four-manifolds.md) when a smooth-versus-topological question, an intersection form, an exotic structure, SW/HF obstructions, Kirby calculus or trisections are at stake.
+- Load [four-manifolds.md](references/four-manifolds.md) when a smooth-versus-topological question, an intersection form, torus filling, a homotopy sphere, SW/HF obstructions, Kirby calculus or trisections are at stake.
 - Load [braids-mapping-class-groups.md](references/braids-mapping-class-groups.md) when solving word or conjugacy problems in braid or mapping class groups, classifying a mapping class, building a mapping torus, or citing problem lists.
