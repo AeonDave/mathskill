@@ -18,7 +18,7 @@ metadata:
 | Is f integrable, in which sense | Lebesgue vs Riemann vs Henstock–Kurzweil | Lebesgue criterion; HK FTC | Every derivative is HK-integrable, not always Lebesgue | measure |
 | Density, derivative of a measure, F' = f | Lebesgue differentiation, Radon–Nikodym, BV/AC | `VitaliFamily.ae_tendsto_rnDeriv` | a.e. statements; singular parts (Cantor) survive any a.e. argument | measure |
 | Change of variables with a rough map | Area formula (Lipschitz), Sobolev W^{1,n} with Lusin (N) | `integral_image_eq_integral_abs_det_fderiv_smul` | Needs injectivity or a multiplicity count; fails without Lusin (N) | measure |
-| Hausdorff dimension of a set | Covers above; mass distribution, Frostman below | Moran equation Σ r_i^s = 1 | Equality needs the open set condition | measure |
+| Hausdorff dimension or singularity | Frostman, exact affine collisions, block entropy | Compare signed slopes and offsets | Full dimension and Fourier decay allow singularity | measure, overlap |
 | Projection, image or "set of x such that ∃y" | Analytic sets, Suslin | — | Measurable (universally) but need not be Borel | measure |
 | Inequality with a sharp constant or equality case | Young (Beckner), Hardy, Sobolev (Aubin–Talenti), Brascamp–Lieb, interpolation | Evaluate on the extremiser exactly | Constant and extremisers; whether they are attained | inequalities |
 | Prove a polynomial/analytic inequality by computer | SOS/SDP with exact rounding; interval bisection with Arb | CVXPY SDP, then exact rational Gram check; `flint.arb` | Proof only after the exact or interval certificate is checked | inequalities |
@@ -39,6 +39,7 @@ Siblings, optional: `math-functional-analysis` (operators, weak topologies), `ma
 ## Load on demand
 
 - Load [interchange-and-convergence.md](references/interchange-and-convergence.md) when exchanging a limit, sum, integral, derivative or supremum, or comparing modes of convergence.
+- Load [self-similar-measures.md](references/self-similar-measures.md) for all-depth overlap tests, entropy bounds and singular measures with Fourier decay.
 - Load [measure-and-integration.md](references/measure-and-integration.md) when choosing an integral, differentiating a measure, changing variables with a Lipschitz or Sobolev map, computing a Hausdorff dimension, or handling projections and non-measurable sets.
 - Load [inequalities.md](references/inequalities.md) when stating an inequality with exact hypotheses, a sharp constant or equality case, or proving a polynomial or analytic inequality by computer.
 - Load [counterexamples.md](references/counterexamples.md) when testing whether a hypothesis is needed or a plausible lemma is false.

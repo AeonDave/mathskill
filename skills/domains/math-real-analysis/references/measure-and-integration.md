@@ -30,21 +30,53 @@ The FTC for a.e.-differentiable F holds iff F is absolutely continuous; the Cant
 | Upper | Explicit δ-covers; box-counting dimension ≥ Hausdorff dimension | None; box dimension can be strictly larger (ℚ ∩ [0,1]: box 1, Hausdorff 0) |
 | Lower | Mass distribution principle: μ(F) > 0 and μ(U) ≤ C\|U\|^s for all small U ⇒ H^s(F) ≥ μ(F)/C | A measure supported on F; construct it on the natural coding |
 | Lower, existence | Frostman: for Borel (indeed analytic) A ⊂ ℝⁿ, H^s(A) > 0 iff a Borel μ with μ(A) > 0 and μ(B(x,r)) ≤ r^s exists; dim A = sup\{s: some μ on A has finite s-energy\} ([Frostman lemma](https://en.wikipedia.org/wiki/Frostman_lemma); closed sets Frostman 1935, Borel sets via Suslin theory) | Borel or analytic A |
-| Exact, self-similar | Moran/Hutchinson: similitudes with ratios r_i and the open set condition ⇒ dim = the s with Σ r_i^s = 1 ([Hausdorff dimension, OSC](https://en.wikipedia.org/wiki/Hausdorff_dimension)) | OSC. With overlaps only ≤ holds; on ℝ, a dimension drop below min(1, similarity dimension) forces super-exponentially close cylinders, which settles algebraic parameters ([Hochman 2014, arXiv:1212.1873](https://arxiv.org/abs/1212.1873)) |
-| Graph of Weierstrass function | Σ λⁿ cos(2π bⁿ x) has graph dimension 2 + log λ / log b for every integer b ≥ 2, λ ∈ (1/b, 1) ([Shen 2018, Math. Z. 289, arXiv:1505.03986](https://arxiv.org/abs/1505.03986)) | Integer b; for general C² periodic profiles only when λb is close to 1 |
+| Similarities in ℝᵈ | [Hutchinson, §5.3(1)](https://maths-people.anu.edu.au/~john/Assets/Research%20Papers/fractals_self-similarity.pdf#page=19) gives dimension s and finite positive Hˢ for Σ rᵢˢ = 1. | Exhibit a nonempty open set containing all its images, pairwise disjoint. The closures may touch. |
+| Self-similar on the line | Solve Σ \|rᵢ\|ˢ = 1. Without exact overlaps the dimension is min(1,s) for algebraic data. | [Test complete maps and bound entropy](self-similar-measures.md) before inferring the dimension of a measure. |
+| Graph of Σₙ≥₀ λⁿ φ(bⁿx) | For b > 1, 1/b < λ < 1 and real analytic one-periodic φ, test for cancellation before using 2 + log_b λ. | [Ren–Shen, integer b](https://arxiv.org/pdf/2007.04312#page=1). [Liu’s 2026 preprint, Main Theorem](https://arxiv.org/pdf/2612.15169#page=2) claims the dichotomy on every nondegenerate interval for real b. |
+
+### Enumerate all exceptional λ for a finite Fourier profile
+
+The [Fourier test, Lemma 2.2](https://arxiv.org/pdf/2612.15169#page=4) groups positive frequencies by their orbits under multiplication by b. If no positive integer power of b is rational, each orbit contains at most one integer and a nonconstant trigonometric polynomial cannot cancel. Otherwise let s be the **least** positive integer with bˢ = u/v rational in reduced form. Then bʲ is rational for an integer j exactly when s divides j. For a supplied power that may not be minimal, remove common p-th powers of u,v whenever p divides the exponent. Replace each positive frequency k repeatedly by kv/u while u divides k. If i replacements give q, add its coefficient times z^(si) to the polynomial for q.
+
+All orbit polynomials must vanish at the **same** z = 1/λ in (1,b). Take their gcd and isolate its real roots. Vanishing kills each infinite tail because its coefficient at qbʲ for large j is λʲ times the corresponding evaluation. Then the graph has dimension 1. For a real profile with sine terms include both real and imaginary parts in the gcd.
 
 ```python
-from sympy import symbols, solve, log, simplify, Rational, sqrt
-# IFS x/2 and x/4 + 3/4 on [0,1]: OSC holds with V = (0,1) (images (0,1/2), (3/4,1) disjoint)
-u = symbols('u', positive=True)          # u = 2**(-s); Moran: u + u**2 = 1
-(root,) = solve(u + u**2 - 1, u)
-phi = (1 + sqrt(5)) / 2
-assert (root * phi).expand() == 1        # 2**(-s) = 1/phi, so s = log(phi)/log(2)
-s = log(phi) / log(2)
-assert abs(float(s) - 0.6942419136306174) < 1e-12
-# Cantor set: 2 * 3**(-s) = 1
-assert simplify(solve(2 * Rational(1, 3)**symbols('t') - 1, symbols('t'))[0] - log(2) / log(3)) == 0
+from math import gcd
+from sympy import Poly, Rational, symbols, QQ, factorint, integer_nthroot
+
+z = symbols("z")
+def exceptional(c,u,v,s):
+    # Positive frequencies of a nonconstant rational cosine polynomial.
+    assert all(type(k) is int for k in (u,v,s))
+    assert u>v>0 and gcd(u,v)==1 and s>0
+    assert any(c.values()) and all(type(k) is int and k>0 for k in c)
+    for p in factorint(s):
+        while s%p == 0:
+            x,x_ok = integer_nthroot(u,p)
+            y,y_ok = integer_nthroot(v,p)
+            if not (x_ok and y_ok):
+                break
+            u,v,s = x,y,s//p
+    blocks = {}
+    for k,a in c.items():
+        i = 0
+        while k%u == 0:
+            k = k//u*v
+            i += s
+        blocks[k] = blocks.get(k,0) + a*z**i
+    g = Poly(0,z,domain=QQ)
+    for f in blocks.values():
+        g = g.gcd(Poly(f,z,domain=QQ))
+    return g.monic()
+
+c = {1:1, 2:Rational(-9,16)}
+assert exceptional(c,2,1,2).real_roots() == [Rational(-4,3),Rational(4,3)]
+assert exceptional({**c,3:1},2,1,2).degree()==0
+assert exceptional({2:1,3:Rational(-3,4)},3,2,1).eval(Rational(4,3))==0
+assert exceptional({1:1,2:Rational(-3,4)},4,1,2).eval(Rational(4,3))==0
 ```
+
+At b = √2, λ = 3/4 the first example telescopes to cos(2πx) + λ cos(2π√2 x). The surviving frequency 3 after adding a third mode eliminates every exception. Using b² as the base without squaring λ would give a false cancellation test.
 
 ## Definability: what needs choice, what is Borel
 
