@@ -16,10 +16,8 @@ Consequences of the triangular-lattice results (arm exponents, θ(p) = (p − 1/
 
 ## Random graphs and thresholds
 
-- Every monotone property has a threshold (Bollobás–Thomason); a monotone property invariant under a transitive group has threshold window of length O(log(1/ε)/log n) in p (Friedgut–Kalai 1996); without symmetry no such sharpness follows. Friedgut's 1999 criterion (J. Amer. Math. Soc. 12) says a coarse threshold forces approximability by a local property; it gives a sharp threshold with a possibly n-dependent location, which is why "the 3-SAT threshold exists" is still open while "k-SAT has a sharp threshold sequence" is proved.
-- Expectation threshold: p_c(F) = O(q(F) log ℓ(F)) for every increasing F ([Park–Pham, arXiv:2203.17207](https://arxiv.org/abs/2203.17207), the Kahn–Kalai conjecture); the fractional version is [Frankston–Kahn–Narayanan–Park, arXiv:1910.13433](https://arxiv.org/abs/1910.13433). The log factor is sharp in general (perfect matchings), so the theorem locates thresholds only up to log ℓ; the constant is not explicit in a usable form.
-- Random k-SAT: the threshold exists and equals the 1RSB prediction for k ≥ k₀ with k₀ an unspecified absolute constant ([Ding–Sly–Sun, arXiv:1411.0650](https://arxiv.org/abs/1411.0650)). Small k, including k = 3, is not covered.
-- The combinatorial machinery (containers, spread lemmas, second moment, Janson) belongs to `math-extremal-and-probabilistic-combinatorics`.
+- For random SAT with proper clauses, use [random-constraint-thresholds.md](random-constraint-thresholds.md). A sharp window at a moving centre, a limiting density for each fixed k ≥ 3 (2026), a computable centre and a finite-size error estimate require different arguments.
+- For expectation thresholds, spread measures and the logarithmic loss in Park–Pham use `math-extremal-and-probabilistic-combinatorics`. A symmetry argument for a narrow window cannot locate the centre.
 
 ## SLE, self-avoiding walk, Ising
 

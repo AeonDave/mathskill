@@ -1,6 +1,6 @@
 ---
 name: math-probability-theory
-description: "Prove, bound or simulate a research-level probability statement: limit theorems with explicit rates, concentration and large deviations, martingales, Markov chain mixing, stochastic calculus and SDE numerics, percolation, random permutations, graphs, matrices and KPZ, and Monte Carlo output whose error bar is a claim."
+description: "Prove, bound or simulate a research-level probability statement: limit theorems with explicit rates, concentration and large deviations, martingales, Markov chain mixing, stochastic calculus and SDE numerics, percolation, random permutations, random SAT, graphs, matrices and KPZ, and Monte Carlo output whose error bar is a claim."
 license: MIT
 metadata:
   author: AeonDave
@@ -33,11 +33,11 @@ Siblings, optional: `math-extremal-and-probabilistic-combinatorics` (probabilist
 - SymPy `sympy.stats.P` returns an exact expression for finite and some continuous laws; a returned unevaluated `Integral` or `Sum` is not an answer. `.evalf()` is numeric.
 - A CLT-based confidence interval from simulation is asymptotic and probabilistic: its coverage holds only approximately and only with finite variance. Correlated (MCMC) output needs effective sample size or batch means; heavy tails (infinite variance) make the interval meaningless. Upgrade a simulated probability to a proof with an exact computation or a concentration bound with explicit constants.
 - MCMC diagnostics (R̂, ESS, trace plots) can detect non-convergence, never certify convergence. Only exact sampling (coupling from the past) or a proved mixing bound certifies the sample law.
-- numpy `default_rng(seed)` (PCG64) streams can change across numpy versions; only the legacy `RandomState` stream is frozen. Record numpy version and seed with any reported simulation.
 - A measured strong order of an SDE scheme is evidence for the tested coefficients only; explicit Euler moments diverge for superlinear drift although small runs look convergent. Use tamed or implicit schemes there.
 - Large-deviation rates are log-asymptotic: `exp(-n I(x))` is not a bound at finite n unless the theorem used is the Chernoff upper bound, which holds for every n.
 ## Load on demand
 
+- Load [random-constraint-thresholds.md](references/random-constraint-thresholds.md) for random SAT, hitting-time variance, repeated constraints or converting kill probabilities into a drift bound.
 - Load [conditioned-permutations.md](references/conditioned-permutations.md) to count or sample independent switches subject to a cycle constraint, or compute a next-visit probability.
 - Load [limit-theorems-and-concentration.md](references/limit-theorems-and-concentration.md) when a finite-n error, a tail bound, a large or moderate deviation rate, a Poisson/normal approximation or an extreme-value limit must be stated with exact constants and hypotheses.
 - Load [stochastic-processes.md](references/stochastic-processes.md) when using martingales, mixing times and cutoff, stochastic calculus, SDE well-posedness, Lévy or point processes, or SDE discretizations and MLMC.
