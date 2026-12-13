@@ -1,6 +1,6 @@
 # Open problems and records: current values to check a claim against
 
-Check the following dated bounds for updates before claiming a record. For rotations, repeated crossings or the measurability assumption use [geometric-graph-certificates.md](geometric-graph-certificates.md).
+Check the following dated bounds for updates before claiming a record. See [rotation costs](crossing-certificates.md) and [measurable conflicts](unit-distance-colourings.md).
 
 ## Benchmark table
 

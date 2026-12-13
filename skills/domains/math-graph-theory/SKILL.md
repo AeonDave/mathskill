@@ -41,5 +41,6 @@ Siblings, optional: `math-combinatorics` (enumeration, generating functions), `m
 - Load [generation-and-search.md](references/generation-and-search.md) when generating all graphs of a class, testing isomorphism, querying a graph database, estimating feasibility by order, or searching for a counterexample.
 - Load [structure-and-minors.md](references/structure-and-minors.md) when bounding clique minors by branch size, or using treewidth, Courcelle, perfect graphs, planarity, flows, cycle covers or reconstruction.
 - Load [colouring-spectra-and-invariants.md](references/colouring-spectra-and-invariants.md) when bounding or computing χ, ω, α, χ_f, θ, graph polynomials, eigenvalues, Ramanujan or strongly regular graphs.
-- Load [geometric-graph-certificates.md](references/geometric-graph-certificates.md) to reject rotations and price crossings, or turn a unit-distance graph into a density bound.
+- [Crossings](references/crossing-certificates.md) for rotation obstructions and exact costs.
+- [Unit distances](references/unit-distance-colourings.md) for measurable conflicts and finite obstructions.
 - Load [open-problems-and-records.md](references/open-problems-and-records.md) when a claimed improvement, record, new value or conjecture status must be checked, or a witness verified.

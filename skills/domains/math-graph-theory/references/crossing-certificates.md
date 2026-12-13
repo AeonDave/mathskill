@@ -1,4 +1,4 @@
-# Geometric graph certificates
+# Crossing certificates
 
 ## Reject a crossing pattern from the rotations alone
 
@@ -58,42 +58,65 @@ Each independent pair belongs to one four-set. With at most one crossing per pai
 
 For deletion bounds on normalized drawings every crossing survives exactly n−4 vertex deletions, yielding cr(Kₙ) ≥ ⌈n cr(Kₙ₋₁)/(n−4)⌉ for n > 4. This transfers [Hill at odd n−1 to even n](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-crossing-number-of-complete-graphs-September-23-2026/build/main.tex#L696-L705). Starting at cr(K₅) = 1 gives 3 at six and then only 7 at seven, short of 9. On K_{m,n}, deleting from the m-side replaces n/(n−4) by m/(m−2) for m > 2.
 
-### Spend the next two crossings
+### Certify the exact cost of a prescribed rotation
 
-At C = 7 the two extra crossings in `bad` must be an opposite-sign pair on the **same** pair of independent edges. Mark these crossings 5 and 6. The five forced ones are numbered 0 to 4. Enumerate the order of the three marks on each affected edge. Planarization is necessary even after forgetting orientations, rotations and parallel copies. Keeping labels of original vertices as strings separates them from integer crossing labels.
+For `bad` the minimum is **15**. Compare the exceptional semi-simple drawing in [Aichholzer et al., Fig. 1 left and §3](https://dmat.ua.es/en/egc17/documentos/book-of-abstracts.pdf#page=26). From the upper right, label the black vertices clockwise 0,2,1,3,4. The following independent lower test avoids guessing all orders of repeated crossings.
+
+1. Reserve one crossing of the required sign for each of the five forced pairs. The rest split into opposite-sign pairs on the same pair of edges. If C < 15, they involve at most four distinct edge pairs. Pad their support to four arbitrarily.
+2. For **every** way of deleting one edge from each of these four pairs, the residual drawing must exist. It has only the surviving reserved crossings. Each edge occurs in exactly one base pair here, so no order needs guessing. One failed deletion refutes the support. With multiple mandatory marks per edge try all their orders before declaring failure.
+3. At a positive crossing of oriented edges e,f the CCW order of outgoing half-edges is e,f,−e,−f. Restrict the original rotations to surviving edges. Discard isolated vertices. The remainder is connected here since separating two sets each of size ≥ 2 in K₅ costs six deletions. Count faces as orbits of reversal followed by one turn in the rotation. The [sphere test](https://jeffe.cs.illinois.edu/teaching/comptop/2023/notes/19-surface-maps.pdf#page=1) is exact for this connected map. Alternation at a mark lets us replace its disk by a proper crossing. Parallel segments retain distinct half-edges.
+
+Encode ij by 10i+j for i < j. The ordered pairs in `base` include the signs computed above (swap the two entries for a negative sign). Number the crossings from 5 in list order. A word along an edge lists these labels towards its larger endpoint.
 
 ```python
-from itertools import combinations, permutations, product
-import networkx as nx
+from functools import cache
+from itertools import combinations, product
 
-pairs = [("01","34"),("02","14"),("03","12"),("04","23"),("13","24")]
-hit = {e:i for i,pair in enumerate(pairs) for e in pair}
-tested = 0
-for e,f in combinations(hit,2):
-    if set(e) & set(f):
-        continue
-    for p,q in product(permutations((hit[e],5,6)), permutations((hit[f],5,6))):
-        H = nx.Graph()
-        order = {e:p, f:q}
-        for g,i in hit.items():
-            nx.add_path(H, [g[0], *order.get(g,(i,)), g[1]])
-        assert not nx.check_planarity(H)[0]
-        tested += 1
-assert tested == 540
+R = ["1234","0243","0314","0421","0132"]
+base = [(12,3),(2,14),(34,1),(23,4),(24,13)]  # positive ordered pairs
+edges = sorted(e for p in base for e in p)
+options = [(a,b) for a,b in combinations(edges,2)
+           if len(set(divmod(a,10)+divmod(b,10))) == 4]
+
+def sphere(X, drop, words):
+    E = set(edges) - set(drop)
+    rows = [[10*i+j if i<j else -10*j-i for j in map(int,row)]
+            for i,row in enumerate(R)]
+    rows = [[e for e in row if abs(e) in E] for row in rows]
+    rows += [[a,b,-a,-b] if {a,b} <= E else [] for a,b in X]
+    turn = {(v,a):(v,b) for v,row in enumerate(rows)
+            for a,b in zip(row,row[1:]+row[:1])}
+    rev = {}
+    for e in E:
+        marks = [i for i,row in enumerate(rows[5:],5) if e in row]
+        path = words.get(e,marks)
+        assert sorted(path) == marks
+        a,b = divmod(e,10)
+        for u,v in zip([a,*path],[*path,b]):
+            rev[u,e], rev[v,-e] = (v,-e), (u,e)
+    assert rev.keys() == turn.keys()
+    faces = 0
+    while rev:
+        x = next(iter(rev))
+        faces += 1
+        while x in rev:
+            x = turn[rev.pop(x)]
+    return sum(map(bool,rows)) - len(turn)//2 + faces == 2
+
+@cache
+def residual(drop):
+    return sphere(base,drop,{})
+
+assert len(options)==15
+for P in combinations(options,4):
+    assert any(not residual(frozenset(S)) for S in product(*P))
+
+P = [(1,23),(1,24),(3,14),(3,24),(14,23)]
+X = base + [p for a,b in P for p in ((a,b),(b,a))]
+words = {1:[11,13,7,10,12], 3:[14,16,5,15,17], 14:[15,18,6,14,19],
+         23:[18,11,8,19,10], 24:[16,12,9,17,13]}
+assert sphere(X,(),words)
+assert not sphere(X,(),{**words,1:list(reversed(words[1]))})
 ```
 
-Here every order fails, so C ≥ 9 even with repeated crossings, conditional on realization without adjacent crossings. For larger budgets distribute extra pairs over edge pairs and interleave their marks. A planar result still needs alternating strands at every crossing and the prescribed original rotations in the same embedding.
-
-## From a finite obstruction to a density of conflicts
-
-The [lower target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/EuclideanFiveColor.lean#L7-L11) rules out an arbitrary proper five-colouring of the plane. The [upper target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/PlaneColoring.lean#L9-L15) gives seven. Neither supplies a finite six-chromatic graph. The [manuscript transfer](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/introduction.tex#L79-L113) uses a measurable colouring avoiding conflicts for almost every **(base point, unit direction)** in product measure. A prescribed pair can be recoloured on a null set. Yet the avoidance holds for **every** direction at almost every base point for that direction. In fact the [density-one representatives](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/transfer.tex#L266-L304) are disjoint, conull in union and proper there. If x,y of the same colour had full density and |x−y| = 1, perturb x uniformly by less than h and the direction independently by less than h on the unit circle. Each endpoint misses the colour with probability o(1) by density in balls of radii h and 2h. This gives a positive-measure family of conflicts.
-
-For a measurable k-colouring put p(x) equal to the normalized angular fraction of u with c(x) = c(x+u). Let a finite unit-distance graph fit inside a disk of radius R. Weight its edges by nonnegative numbers summing to one. If every k-labelling leaves monochromatic weight at least β, then for any L > 0
-
-    average of p over B_{L+R} ≥ β · (L/(L+R))².
-
-Rotate the whole configuration uniformly and translate its centre over B_L. Every placement costs at least β. For each oriented edge and fixed rotation, enlarge the translated tail domain to B_{L+R} before averaging its direction. This removes the dependence between tail location and direction and costs just the disk area ratio. Use Borel representatives, since null changes affect a null family of placements.
-
-Thus the [Moser spindle check](open-problems-and-records.md) gives liminf conflict density ≥ 1/11 for three labels. Every edge occurs as the unique conflict in some labelling, so β can never exceed the smallest edge weight. Uniform weights are optimal here. For another graph maximize β subject to one inequality per labelling, adding the minimum-weight conflicting labelling whenever it violates the proposed bound. Check the final weights exactly. For k fixed, p = 0 almost everywhere would therefore preclude any finite obstruction (use uniform weights). This yields a proper colouring of every finite subset and hence an unrestricted colouring by compactness. The reverse bridge from an arbitrary colouring to a measurable condition is the substantive extra step in the manuscript.
-
-**Test a circle-density shortcut.** The [π/3 strict bound discussed in the introduction](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/introduction.tex#L69-L78) fails even more strongly. On the unit circle take alternating half-open arcs in the partition into six equal arcs. The union has angular measure π and no chord of length one. Rotation by π/3 sends it to its complement. More generally, for a forbidden angular step 2πa/b in lowest terms, b ≥ 2, the maximum measurable fraction is ⌊b/2⌋/b. Each orbit is a b-cycle (a pair for b = 2). Choose a maximum independent set of orbit positions above the transversal [0,2π/b), giving measurable half-open arcs.
+Every one of the 1,365 padded supports fails. At 15, `words` gives ten triangular, ten quadrilateral and two pentagonal faces, so 20−40+22 = 2. Merely reversing one word keeps every signed total and destroys this certificate. For a disconnected residual, test each component separately.
