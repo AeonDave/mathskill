@@ -20,7 +20,7 @@ print apply(1..5,b -> counts(M,coker gens ideal(y^b)))
 
 ## Track two filtrations in a flat local map
 
-For a flat local map (R,m) → (S,n) of nonzero Noetherian local rings the [2026 Lech manuscript, main theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Lechs-multiplicity-conjecture-September-23-2026/build/main.tex#L80-L101) claims e(m,R) ≤ e(n,S). The [Lean target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/DuttaDomain.lean#L62-L75) bounds multiplicity by Dutta multiplicity for specified complexes over complete local domains in characteristic p.
+For a flat local map (R,m) → (S,n) of nonzero Noetherian local rings the [2026 Lech manuscript, main theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Lechs-multiplicity-conjecture-September-23-2026/build/main.tex#L80-L101) claims e(m,R) ≤ e(n,S). The [Lean target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/DuttaDomain.lean#L34-L75) bounds e(D) by Dutta multiplicity over a complete Noetherian local domain D in characteristic p. It requires finite free terms in [−dim D,0], zero outside, finite-length homology and H⁰ ≠ 0.
 
 Test a proposed proof on k[[u]] → k[[t]], u ↦ tʳ, r > 1, free with basis 1 through tʳ⁻¹. For a finite-length closed fiber, flatness transports a composition series, giving
 
@@ -61,6 +61,7 @@ assert cover(5) is None
 assert cover(7) == (1, 341)
 assert cover(11) == (2, Fraction(17*11**3, 4))
 assert obstruction(1080, 1872, 4*1080) == (1, 99)
+assert obstruction(9*5*13**3, 53*13**3, 3*11*5*13**3) == (1, 2197)
 ```
 
-For the [prime-exponent covers](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-Complete-Local-Domain-Without-a-Small-Cohen-Macaulay-Module-September-23-2026/build/surface.tex#L12-L18), [the canonical and pullback formulas](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-Complete-Local-Domain-Without-a-Small-Cohen-Macaulay-Module-September-23-2026/build/surface.tex#L229-L267) give K ≡ (p−2)H. At p = 7 the endpoint lowers 343 to 341. At p = 11 q = 1 is inadmissible. For [Chen's exponent-six surface, Main claim 1.1 and Consequence 1.2](https://arxiv.org/abs/2609.24142), K ≡ 4H and χ = 1926 give σ = 1872 ≤ 2d, yet the slope test still excludes a finite maximal CM module. Infinite big CM modules evade the finite-rank argument.
+For the [prime-exponent covers](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-Complete-Local-Domain-Without-a-Small-Cohen-Macaulay-Module-September-23-2026/build/surface.tex#L12-L18), [the canonical and pullback formulas](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-Complete-Local-Domain-Without-a-Small-Cohen-Macaulay-Module-September-23-2026/build/surface.tex#L229-L334) give K ≡ (p−2)H. At p = 7 the endpoint lowers 343 to 341. At p = 11 q = 1 is inadmissible. For [Chen's exponent-six surface, Main claim 1.1 and Consequence 1.2](https://arxiv.org/abs/2609.24142), K ≡ 4H and χ = 1926 give σ = 1872 ≤ 2d, yet the slope test still excludes a finite maximal CM module. The last assertion changes the polarization at p = 13 to 3H. Scale d by 9 and k by 3, keeping σ fixed. Here again the slope test detects an obstruction missed by σ > 2d. Infinite big CM modules evade the finite-rank argument.
