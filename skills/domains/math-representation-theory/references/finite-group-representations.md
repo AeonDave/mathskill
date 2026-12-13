@@ -26,7 +26,7 @@ fail
 - Provenance: `InfoText(t)` names the source. The printed ATLAS and the ATLAS of Brauer Characters have published error lists (linked from the [Modular Atlas homepage](https://www.math.rwth-aachen.de/~MOC/)). For a proof-grade claim on a small group, recompute `Irr(CharacterTable(G))` and compare with `TransformingPermutationsCharacterTables(t1, t2)`; for large groups cite the table and its source.
 
 ## Indicators and Schur indices
-- Frobenius–Schur `Indicator(t, 2)`: 1 realizable over R, 0 not real-valued, −1 real-valued but not realizable over R (real Schur index 2). M11 above: three of the ten irreducibles are not real (one pair of degree 10, one of degree 16).
+- Frobenius–Schur `Indicator(t, 2)`: 1 realizable over R, 0 not real-valued, −1 real-valued but not realizable over R (real Schur index 2). In M11 the four zero indicators mark a non-real pair of degree 10 and another of degree 16.
 - The indicator decides only the real Schur index. The rational Schur index m_Q(χ) needs local indices at all primes: Brauer–Speiser gives m_Q(χ) ≤ 2 for real-valued χ, and indicator +1 does not imply m_Q = 1. wedderga provides `SchurIndex` ([manual](https://docs.gap-system.org/pkg/wedderga/doc/chap0_mj.html); not run). For simple groups take indices from the literature and cite them.
 
 ## Induction, restriction, Mackey as decision tools
@@ -58,7 +58,7 @@ assert frob(G.identity) == 24 * 5             # |G| * number of classes
 ```
 
 ## Brauer characters, decomposition matrices, blocks
-- `t mod p` (equivalently `BrauerTable(t, p)`) returns the stored p-modular table or `fail`. For a table built from a group, the lab returned a table for `CharacterTable(SymmetricGroup(4)) mod 2` (degrees `[ 1, 2 ]`, S4 is 2-solvable) and `fail` for S5 mod 2: GAP computes Brauer tables of groups automatically only in the p-solvable case; otherwise they come from the library or from MeatAxe and condensation work.
+- `t mod p` (equivalently `BrauerTable(t,p)`) may return `fail` even if the data exist. [GAP §71.3-2](https://docs.gap-system.org/doc/ref/chap71.html) distinguishes library lookup, computation and transfer from related tables. [The A₅ check](weights-and-blocks.md) contrasts a group table and a named library table in the same process. Verify the class and row correspondence before moving decomposition numbers across them.
 
 ```gap
 gap> b:=CharacterTable("M11") mod 2;; List(Irr(b), x->x[1]);
@@ -78,11 +78,9 @@ gap> DecompositionMatrix(b);
 |---|---|---|
 | McKay (number of p'-degree irreducibles equals that of N_G(P)) | Proved for all primes, using CFSG, completing the Isaacs–Malle–Navarro 2007 reduction | [Cabanes–Späth, arXiv:2410.20392](https://arxiv.org/abs/2410.20392) (2024) |
 | Brauer height zero | Proved; the last open implication (odd primes) settled | [Malle–Navarro–Schaeffer Fry–Tiep, arXiv:2209.04736](https://arxiv.org/abs/2209.04736) (2022) |
-| Alperin–McKay (blockwise) | Not covered by the McKay proof; open | scope of arXiv:2410.20392 |
-| Alperin weight | Open in general; reduced to inductive conditions on simple groups; active reductions for refinements | e.g. [Feng–Fu–Zhou, arXiv:2312.02594](https://arxiv.org/abs/2312.02594) |
+| Alperin–McKay | Compares height-zero counts in corresponding blocks. Neither the global McKay count nor a count of weights gives that refinement | [Chen, reduction of the Alperin–McKay–Navarro refinement](https://arxiv.org/abs/2609.33507) |
+| Alperin weight | The numerical blockwise claim counts simple modules, including contributions from Q=1. Use [the two independent counts](weights-and-blocks.md) even when `t mod p` fails | [2026 manuscript, main theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/build/sections/intro.tex#L24-L54) |
 | Broué abelian defect group | Open in general; proved for symmetric groups, many sporadic and Lie-type cases | [Chuang–Rouquier, arXiv:math/0407205](https://arxiv.org/abs/math/0407205); [Craven–Rouquier, arXiv:1010.1378](https://arxiv.org/abs/1010.1378); [Koshitani–Müller–Noeske, arXiv:1011.4429](https://arxiv.org/abs/1011.4429) (Co₃) |
-
-- Use: a counterexample search for these is a dead end for McKay and height zero; for a single group, check the conjecture's prediction (counts of p'-degree characters, weights) from tables as a consistency test on computed data. Re-check arXiv before calling any of the open ones open.
 
 ## MeatAxe for modules over finite fields
 - `GModuleByMats(gens, F)` or `PermutationGModule(G, F)`; then `MTX.CompositionFactors`, `MTX.IsIrreducible`, `MTX.IsAbsolutelyIrreducible`, `MTX.BasesSubmodules`, `MTX.Homomorphisms(M, N)`, `MTX.IsomorphismModules`.
