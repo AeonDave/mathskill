@@ -48,7 +48,16 @@ assert len(pts) == 240 and d2 >= max(map(n2, pts)) == 8   # kissing number of E8
 
 - Lattice covering: Schürmann–Vallentin ([math/0403272](https://arxiv.org/abs/math/0403272)) solve the lattice covering and packing-covering problems for d ≤ 5 algorithmically (Voronoi reduction theory + SDP), and found new best lattice coverings in d = 6, 7, 8; those are numerical with rigorous local-optimality proofs for some, not global optima.
 
-## Tilings
+## Translating a finite tile in the integer lattice
+
+For a single nonempty F⊂Zᵈ, dovetail two exact-cover searches. For each n try both tests.
+
+- **No tiling.** Impose `Σ_{f∈F} a_{x−f}=1` for x in the box [−n,n]ᵈ, with Boolean variables at **all** translates needed, including those outside the box. Infeasibility excludes a tiling. If every box is feasible, successive infinite subsequences stabilizing one translate at a time give a global solution.
+- **Periodic tiling.** Impose the same equations on (Z/nZ)ᵈ. Check `|F|` divides nᵈ first. A solution lifts periodically. Any finite-index period subgroup contains nZᵈ for some n, so the search covers skew period lattices too. Preserve **multiplicities** when reducing F modulo n. An offset collision makes a periodic solution impossible since a used translate would cover some point twice. For F={0,2} modulo 2, deduplication creates a false tiling. Modulo 4 the complement {0,1} works.
+
+The [September 2026 least-dimension declaration](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Geometry/PeriodicTiling/Counterexample.lean#L8-L33) gives termination in d=1,2. In d=3 it supplies an F for which both searches run forever. The failure concerns this pair of searches. Undecidability would require an additional argument. For a finite computation keep the full periodic bit vector or the local infeasibility certificate with its boundary variables.
+
+## Other tilings
 
 - Aperiodic monotiles: the "hat" polykite, a topological disk tiling only non-periodically, mixing reflected and unreflected copies (Smith–Myers–Kaplan–Goodman-Strauss, [arXiv:2303.10798](https://arxiv.org/abs/2303.10798), 2023); "Spectres", strictly chiral aperiodic monotiles that tile without reflections ([arXiv:2305.17743](https://arxiv.org/abs/2305.17743), Combinatorial Theory 4(2), 2024). The aperiodicity proofs are combinatorial (metatiles, substitution); a finite patch is not evidence of aperiodicity.
 - Keller's conjecture (every tiling of R^n by unit cubes has two cubes sharing a full face) is now settled in every dimension: true for n = 7 by SAT (Brakensiek–Heule–Mackey–Narváez, [arXiv:1910.03740](https://arxiv.org/abs/1910.03740), 2020), while a faceshare-free tiling of R^8 exists. Trust chain from the paper (experiments and conclusion): clique of size 128 in Keller graphs G_{7,3}, G_{7,4}, G_{7,6}; CaDiCaL with DRAT logging; proofs trimmed by DRAT-trim and certified by the formally verified ACL2check; 224 GB of binary DRAT for s = 6 alone. The initial symmetry breaking (fixing the first vertices) is the one step not mechanically checked; Clune (CPP 2023) formalized the reduction from tilings to cliques. Reuse the pattern: encode, break symmetry with clauses a checker can verify, emit DRAT/LRAT, check with a verified checker (`math-computational-complexity` and `math-combinatorics` own SAT tooling).

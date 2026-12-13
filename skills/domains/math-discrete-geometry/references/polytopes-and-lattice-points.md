@@ -1,6 +1,6 @@
 # Polytopes and lattice points: face numbers, Ehrhart data, diameters, exact backends
 
-Runs: SageMath 10.10, Normaliz 3.11.0 and cddlib (`lcdd_gmp`) in the lab, 2026-12-09. LattE, lrs and polymake were not installed; their lines are doc- or source-verified only.
+Versions for the examples include SageMath 10.10, Normaliz 3.11.0 and cddlib (`lcdd_gmp`). LattE, lrs and polymake entries follow the documentation or source.
 
 ## Choose an exact backend first
 
@@ -67,8 +67,30 @@ Polyhedron(vertices=[(0,0),(1/2,0),(0,1/2)], backend='normaliz').ehrhart_quasipo
 ## Diameter: Hirsch and polynomial Hirsch
 
 - Hirsch (diameter ≤ n − d for n facets) is false: Santos built a 43-dimensional polytope with 86 facets ([arXiv:1006.2814](https://arxiv.org/abs/1006.2814), Annals 176 (2012)) from a 5-prismatoid of width 6. Matschke–Santos–Weibel lowered this to dimension 20 using 5-prismatoids with 25 vertices ([arXiv:1202.4701](https://arxiv.org/abs/1202.4701)); prismatoids of dimension ≤ 4 have width ≤ d (Santos–Stephen–Thomas, cited there). A random or exhaustive search in small dimension will not meet these: the route needs a prismatoid of width > d, impossible for d ≤ 4.
-- Polynomial Hirsch is open as of 2026-12-09: the best general bounds are quasi-polynomial, n^{O(log d)}, from the Kalai–Kleitman recursion (1992), whose analysis Mizuno–Sukegawa simplify ([arXiv:1604.04338](https://arxiv.org/abs/1604.04338)). Bounded diameter results for special classes (0/1-polytopes, totally unimodular) do not transfer.
-- Computing: `P.graph().diameter()` on the vertex–edge graph is exact but needs all vertices (exponential); `polytopes.hypercube(4).graph().diameter()` → `4` = n − d.
+- For polynomial Hirsch, the [November 2026 declaration](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Geometry/Hirsch/Main.lean#L36-L64) takes **any prescribed** positive subpolynomial k(n), then gives a family of bounded simple rational polytopes with n facets eventually and subpolynomial dimension. In its [move graph](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/Hirsch.lean#L51-L57) one can cross any face of dimension ≤k(n). For each fixed 0<α<1, even vertices separated by ≥n^(−α) of the chosen objective's range are eventually farther apart than any fixed power of n. This rules out a polynomial move bound from a prescribed minimizing vertex to a maximizer. A solver allowed to start elsewhere, introduce variables or leave vertices needs a separate analysis. See `math-optimization` for the rational LP contract.
+- On small instances, compute distances on **vertices**, merging degenerate bases. For distinct vertices u,v of `Ax≤b` in ambient d, the smallest common face has dimension `d−rank A_I` for the rows tight at both. Include affine-hull equations. Their midpoint is strict on all remaining rows and admits small displacements along the kernel. Counting rows works for an irredundant full-dimensional simple polytope and can fail even without duplicate facets.
+
+```python
+from sympy import Matrix as M
+# Square pyramid |x|,|y| <= 1-z, z>=0, times [-1,1]^2
+A = M([[1,0,1,0,0],[-1,0,1,0,0],[0,1,1,0,0],[0,-1,1,0,0],
+       [0,0,-1,0,0],[0,0,0,1,0],[0,0,0,-1,0],[0,0,0,0,1],[0,0,0,0,-1]])
+b = M([1,1,1,1,0,1,1,1,1])
+def tight(v):
+    s = b-A*v
+    I = {i for i,t in enumerate(s) if t==0}
+    assert min(s)>=0 and A[sorted(I),:].rank()==A.cols
+    return I
+p,q,r = [tight(M([0,0,1,x,y])) for x,y in [(-1,-1),(1,1),(-1,1)]]
+def dim(I,J): return A.cols-A[sorted(I&J),:].rank()
+assert len(p&q)==4 and dim(p,q)==2
+assert dim(p,r)==dim(r,q)==1
+```
+
+Here the endpoints are two edge steps apart and one 2-face step apart. Two ways to preserve lower bounds in larger constructions follow from the [diameter argument](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/build/sections/diameter.tex#L82-L104).
+
+1. To sum local crossing costs despite backtracking, interpolate each move by a chord. For each disjoint open objective band traversed completely, stop at the first hit of its upper level and start at the last preceding hit of its lower level. These time interiors are disjoint. Charge **interior chord breaks**. One straight move may traverse many bands, so a lower bound of h pieces on a traversal contributes only h−1 interior breaks. Add one to the total for a nontrivial walk.
+2. To adjust facet count, take a product with a rational t-gon for any t≥3. This adds t facets and two dimensions. Projecting each product face onto the original factor never increases dimension, preserving the obstruction **for the same move size**. If the allowed size depends on the new facet count, budget for it before padding.
 
 ## Reflexive polytopes and the Kreuzer–Skarke data
 

@@ -1,7 +1,5 @@
 # Incidence and combinatorial geometry: incidences, distances, Tverberg-type and Ramsey-type configurations
 
-Statuses checked against the cited abstracts on 2026-12-09; re-check before calling any of them open or settled.
-
 ## Incidence bounds
 
 | Shape | Machinery | Bound and hypotheses | Where it stops |
@@ -10,7 +8,12 @@ Statuses checked against the cited abstracts on 2026-12-09; re-check before call
 | Same, short proof wanted | Crossing lemma (Székely) or polynomial partitioning | Polynomial partitioning reproves Szemerédi–Trotter and low-crossing spanning trees (Kaplan–Matoušek–Sharir, [arXiv:1102.5391](https://arxiv.org/abs/1102.5391)) | Partitioning needs real algebraic geometry (Stone–Tukey polynomial ham sandwich) |
 | Points and lines in R³ with few lines per plane or regulus | Guth–Katz polynomial partitioning + ruled-surface analysis | Drives the distinct-distance bound | The degree-reduction argument is specific to lines; curves and higher dimensions need separate theorems |
 | Distinct distances among N points in the plane | Elekes–Sharir reduction to line incidences in R³ + Guth–Katz | ≥ c N / log N ([arXiv:1011.4105](https://arxiv.org/abs/1011.4105), 2010) | The √N × √N grid has O(N/√log N): a √log N gap remains |
-| Unit distances among n points in the plane | Szemerédi–Trotter for unit circles, or the crossing lemma | O(n^{4/3}) | Grid lower bound n^{1+c/log log n}; the exponent gap 1 vs 4/3 is open |
+| Unit distances among n planar points | [2026 unit-pair bound](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Geometry/UnitDistances/Main.lean#L129-L136) | ≤ C n^β unordered pairs, absolute C>0 and 1≤β<4/3 | The existential exponent supplies no numerical finite-n cutoff |
+| Distinct distances, fixed d≥3 | [2026 manuscript, first theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-higher-dimensional-Erdos-distinct-distances-conjecture-September-23-2026/build/sections/introduction.tex#L18-L29) | ≥ c_d n^(2/d), n≥2 | Global statistic. No uniformity in d or choice of pin |
+
+**Which repetition count to compute.** For each pin x histogram squared distances to the other n−1 points. A bin of size k≥t contributes **k** ordered pairs to R(t). Pooling equal radii across centers changes the problem. The [pinned declaration](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Geometry/PinnedDistances/Main.lean#L12-L31) with its [normalization](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/PinnedDistances.lean#L12-L29) gives `R(n^s)/(n(n−1))→0` uniformly over planar n-point sets for fixed s>0.
+
+For integral t≥2 a pin with ≤D bins contributes at least `n−1−D(t−1)` rich pairs. Divide R(t) by that quantity when positive to cap the number of such pins. With t=⌈n^(ε/2)⌉ and D=⌊n^(1−ε)⌋ this excludes a positive fraction of poor pins for fixed 0<ε<1. A center plus points on its circle can still have a pin with a single bin. For finite data minimize the ratio over t. Only a value just above an observed bin size, or t=2, can improve it.
 
 - Finite-field witness: in AG(2, q) all q² points and q² + q lines give q³ + q² incidences, about N^{3/2} for N ≈ q² points and lines, far above N^{4/3}. A proof of a Szemerédi–Trotter-type bound that never uses the reals (pure double counting, Cauchy–Schwarz on the incidence matrix) proves too much; it can give only the N^{3/2} bound.
 - The polynomial method in general (joints, Kakeya over finite fields, cap sets) belongs to `math-extremal-and-probabilistic-combinatorics`; additive energy and sum-product to `math-additive-combinatorics`.
@@ -31,7 +34,30 @@ Statuses checked against the cited abstracts on 2026-12-09; re-check before call
 - Erdős–Szekeres: ES(n) ≥ 2^{n−2} + 1 (1960 construction) and ES(n) ≤ 2^{n+o(n)} (Suk, [arXiv:1604.08657](https://arxiv.org/abs/1604.08657), 2016). Exact values: ES(5) = 9; ES(6) = 17 by exhaustive search (Szekeres–Peters 2006, 1500 CPU hours), re-verified by SAT, now 8.53 CPU seconds; these and the following are quoted from Heule–Scheucher ([arXiv:2403.00737](https://arxiv.org/abs/2403.00737), §1). ES(7) is the next target; the conjecture predicts 33.
 - Empty hexagons: every 30 points in general position contain an empty convex hexagon, and the bound is exact (Heule–Scheucher 2024). Certificate chain: CaDiCaL 1.9.3 producing LRAT, checked by the verified checker cakeLPR (§6). Encode with orientation variables for triples of points (chirotope axioms) and break the symmetry of point relabeling; abstract order types can be non-realizable, so a SAT model is only a candidate configuration until coordinates are produced and checked exactly.
 
-## Diameter and colouring
+## Test which Borsuk obstruction survives sampling
 
-- Borsuk's conjecture (split any bounded set in R^n into n + 1 parts of smaller diameter) fails in high dimensions from Kahn–Kalai (1993); the lowest dimension with a known counterexample is 64, a two-distance set in R^64 needing at least 71 parts (Jenrich, [arXiv:1308.0206](https://arxiv.org/abs/1308.0206), with a computer-free version by Jenrich–Brouwer; Bondarenko had dimension 65). Check the current lowest dimension before claiming one. The original proof rests on a combinatorial computation shipped as a program (G24CHK, about a second), the certificate style to copy.
+The September 2026 [compact counterexample, Theorem 1](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-nine-dimensional-counterexample-to-Borsuks-covering-assertion-September-23-2026/build/sections/introduction.tex#L12-L33) uses **all** real lines in dimension 4. Map a representative u≠0 to `P_u=uuᵀ/(uᵀu)`. Trace-one symmetric matrices have affine dimension nine and
+
+`‖P_u−P_v‖²_F = 2(1−(uᵀv)²/((uᵀu)(vᵀv)))`.
+
+The [Euclidean declaration](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Geometry/Borsuk/Main.lean#L117-L128) excludes ten covering sets of diameter strictly below √2. This does not give a finite diameter graph needing eleven colors. On any **finite** sample rotate generically so no coordinate vanishes. Color by orthant modulo overall sign. Eight colors suffice to separate orthogonal pairs since same-color representatives can be signed to have positive dot product. If the sample contains an orthogonal pair, its diameter is √2 and the classes have strictly smaller diameter by finiteness. Without such a pair the sample's actual diameter must be recomputed.
+
+**Transfer with a margin.** Take integer vectors on `max |u_i|=m`, m≥3, identifying antipodes. For a unit direction x round `mx/‖x‖∞` to the nearest integer vector. One coordinate is exact, the error is at most √3/2, and the original length is ≥m. Distance to the rounded line gives sine of angle ≤1/m. Thus the projector sample is a √2/m-net.
+
+Connect distances **at least** `√2(1−2/m)`. A ten-coloring would extend by nearest samples to a forbidden cover because each finite color has a strict margin and moving two endpoints costs at most 2√2/m. Hence the compact result forces an eleven-color lower bound for this relaxed graph. The altered edges are essential. For example, with m=8 the vectors (8,1,1,1) and (1,8,1,1) share an orthant and are adjacent only under the relaxed test.
+
+```python
+def dot(x,y): return sum(a*b for a,b in zip(x,y))
+def near(u,v,m):
+    return m*m*dot(u,v)**2 <= 4*(m-1)*dot(u,u)*dot(v,v)
+
+u,v = (8,1,1,1),(1,8,1,1)
+assert dot(u,v)==18 and near(u,v,8) and not near(u,u,8)
+assert near((1,3,2,2),(3,3,3,3),3)  # exactly at the threshold
+```
+
+For SAT on a subgraph, an uncolorability certificate at the relaxed threshold still proves only the relaxed claim. To certify a finite Borsuk counterexample use edges at the **actual maximum**. Compare the finite [Jenrich configuration, arXiv:1308.0206](https://arxiv.org/abs/1308.0206).
+
+## Colouring the plane
+
 - Hadwiger–Nelson: χ(R²) ≥ 5 from a finite unit-distance graph that is not 4-colourable; de Grey's smallest had 1581 vertices ([arXiv:1804.02385](https://arxiv.org/abs/1804.02385), 2018). The upper bound 7 comes from a hexagonal tiling. Later work found smaller 5-chromatic unit-distance graphs: look up the current minimum before quoting one; colouring and SAT certificates belong to `math-graph-theory`.

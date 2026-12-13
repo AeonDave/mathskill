@@ -14,12 +14,13 @@ metadata:
 |---|---|---|---|---|
 | Vertices ↔ facets, face lattice, f/h/g-vector | Double description, reverse search; g-theorem | Sage `Polyhedron(...).f_vector()`, `lcdd_gmp`, polymake `F_VECTOR`/`H_VECTOR` | Exact over QQ; g-theorem characterizes simplicial polytopes, spheres via Adiprasito (check journal status) | polytopes |
 | Count lattice points in tP, volume, h* | Ehrhart theory, Barvinok, triangulation | Normaliz `polytope` + `EhrhartSeries`; Sage `ehrhart_polynomial(engine='normaliz')`; LattE `count` | Exact polynomial or quasi-polynomial; coefficients other than three can be negative | polytopes, convexity |
-| Diameter of a polytope graph | Hirsch counterexamples, Kalai–Kleitman | `P.graph().diameter()` (small cases) | Hirsch false (Santos 2012); polynomial Hirsch open | polytopes |
+| Diameter or pivot count | Minimum common face by active rank | Edge or bounded-face moves | Superpolynomial lower bounds (2026) depend on the allowed moves | polytopes |
+| Minimum volume product | Polar first moments | Rational supporting planes | An arbitrary center gives an upper bound | convexity |
 | Reflexive or Fano polytope classification | Kreuzer–Skarke lists | `ReflexivePolytope(3,k)`, PALP data | Complete lists for d ≤ 4 | polytopes |
 | Upper bound on packing density or kissing number | Cohn–Elkies LP, three-point SDP | SDP solver, then rational rounding | Numerical until a rounded certificate is checked | packing |
 | Lower bound: a packing or kissing configuration | Explicit construction | Exact integer check of distances | Proved once the coordinates check; compare with Cohn's tables first | packing |
-| Tiling, cube tiling, monotile | Substitution, SAT | CaDiCaL + DRAT-trim | Keller settled in all dimensions (2020) | packing |
-| Incidences, distinct or unit distances | Szemerédi–Trotter, polynomial partitioning | Brute-force small cases only | Unit-distance exponent 4/3 vs 1+o(1) open | incidence |
+| Translational tilings, unit cubes, monotiles | Finite window vs periodic quotient, SAT | Keep offset multiplicities | A single finite tile of Z³ can tile only aperiodically (2026) | packing |
+| Incidences, distinct or unit distances | Szemerédi–Trotter, polynomial partitioning | Brute-force small cases only | Global, pinned and fixed-radius counts differ | incidence |
 | Helly/Radon/Tverberg, Erdős–Szekeres, Borsuk | Topological method, SAT for small n | PySAT/CaDiCaL with proof | Topological Tverberg false for non-prime-powers | incidence |
 | Volume inequality, mixed volumes, ellipsoids | Brunn–Minkowski, Alexandrov–Fenchel, John | Exact Minkowski sums; CVXPY `log_det` | Equality cases known for polytopes (2020); slicing settled (2024) | convexity |
 
