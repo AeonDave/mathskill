@@ -35,12 +35,12 @@ Siblings, optional: `math-computational-complexity` (complexity classes, proof c
 - A finite-model search that finds nothing up to size n proves nothing about size n+1 or infinite models; a theory with only infinite models (dense order) shows every size fails.
 - A forcing argument shows independence from ZFC only given Con(ZFC); a large-cardinal hypothesis raises the needed consistency assumption and must be named.
 - An arithmetic statement (Collatz, Goldbach, RH in its Π⁰₁ form, twin primes) cannot be made independent by forcing, and AC or CH used in its proof is eliminable (Shoenfield). An independent Π⁰₁ sentence is true. Independence of such a statement needs a Gödel-type argument; SEP (2013) knows no Σ¹₂ statement in the interpretability degree of ZFC proved independent of ZFC.
-- Transfer results come with exceptional sets: Lefschetz and Ax–Kochen give "all but finitely many p", the compactness proof bounds no exceptional prime, and exceptions occur (Terjanian over Q_2). Bounds from compactness, ultraproducts, Pila–Wilkie or Breuillard–Green–Tao are ineffective unless redone.
+- Compactness first yields a finite menu. For one bound prove domination, for a computable bound justify termination of proof search. Keep characteristic exclusions from the proof.
 - Status lines (Skolem, Positivity, Hilbert 10 over Q, Cichoń hypotheses) change: quote year and source, recheck.
 
 ## Load on demand
 
 - Load [decidability.md](references/decidability.md) when a theory, problem or tool must be classified as decidable or undecidable, or a decision procedure chosen and run.
 - Load [independence-and-set-theory.md](references/independence-and-set-theory.md) when a statement may be independent of ZFC or PA, when choice or large cardinals are at stake, or when placing a theorem in reverse mathematics.
-- Load [model-theory-as-a-tool.md](references/model-theory-as-a-tool.md) when compactness, ultraproducts, o-minimality, stability/NIP or nonstandard analysis could settle a question in algebra, geometry, number theory or combinatorics.
+- Load [model-theory-as-a-tool.md](references/model-theory-as-a-tool.md) for extracting bounds by proof search, exceptional primes, ultraproducts, o-minimality, stability/NIP or nonstandard analysis.
 - Load [proof-theory-and-formal-systems.md](references/proof-theory-and-formal-systems.md) when incompleteness, consistency strength, conservativity, bound extraction or the logic behind Lean is at stake.
