@@ -49,7 +49,7 @@ Getting past it requires input outside the axioms, almost always a Type II estim
 - **x³ + 2y³**: [Heath-Brown, Acta Math. 186 (2001), §§2–3](https://doi.org/10.1007/BF02392715), sieve on ideals in the cubic field.
 - **p² + nq², p, q prime**: for fixed positive n ≡ 0, 4 mod 6, with an asymptotic for representations (prime pairs); Type II through Gowers-norm inverse theorems ([Green–Sawhney, arXiv 2410.04189](https://arxiv.org/abs/2410.04189)).
 - **Bounded gaps under GEH**: H₁ ≤ 6 is the best "purely sieve-theoretic" bound ([Polymath8b, §8](https://arxiv.org/abs/1407.4897)).
-- **Unrefereed, 2026**: the [openai/math](https://github.com/openai/math) collection claims infinitely many primes p with μ(p−1) = 1 (family 011) and the ordinary two-point Chowla conjecture (family 007). Both statements are parity-sensitive. Check refereeing status before citing either.
+- [Prime predecessors, September 2026, first theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Prime-Predecessors-with-an-Even-Number-of-Prime-Factors-September-17-2026/build/main.tex#L40-L63) claims infinitely many primes p with μ(p−1)=1. The squarefree condition makes both prime-factor counts agree. [Ordinary two-point cancellation](two-point-correlations.md) over all n does not itself isolate the sparse subsequence of primes.
 
 Test a planned argument: if it would also prove the statement for 1−λ replaced by 1+λ, it cannot detect primes.
 

@@ -8,8 +8,6 @@ metadata:
 
 # Analytic number theory
 
-Frontier figures checked 2026-12-09; the references distinguish published bounds from preprint claims.
-
 ## Triage
 
 | Must estimate or show | Machinery | Input it needs | Barrier or best exponent (recheck) | Load |
@@ -19,6 +17,7 @@ Frontier figures checked 2026-12-09; the references distinguish published bounds
 | Primes in APs on average over q | Bombieri–Vinogradov; Zhang/Maynard beyond 1/2 | Large sieve, Type I/II, Kloosterman | 1/2 with a log loss for all reduced classes; 5/8−ε for fixed a and triply well-factorable weights | [sieves](references/sieves.md) |
 | Bounded gaps, prime k-tuples in part | Maynard–Tao weights | Level θ | H₁ ≤ 246 with BV alone; 186 in a 2026 preprint; 12 under EH, 6 under GEH | [sieves](references/sieves.md) |
 | Representations as sums (Waring, Goldbach, forms) | Circle method | Minor-arc saving, s large vs degree | Binary problems: square-root barrier | [circle method](references/circle-method-exponential-sums.md) |
+| Liouville or Möbius on two linear forms | Ordinary correlations and periodic masks | Fixed nonproportional forms, local square obstructions | A growing modulus can lose the saving | [two-point](references/two-point-correlations.md) |
 | Cancellation in Σ e(f(n)), Σ n^{it} | Weyl, van der Corput, VMVT, exponent pairs | Derivative or degree structure | μ(1/2) ≤ 13/84 | [circle method](references/circle-method-exponential-sums.md) |
 | PNT error, primes in short intervals, zeros | Explicit formula + zero-free region + zero density | Zero data | Density exponent 30/13; asymptotic in [x, x+x^{17/30+ε}] | [zeta and L](references/zeta-l-functions.md) |
 | Uniformity in the modulus q | Siegel–Walfisz, Page, Linnik | Exceptional-zero analysis | Siegel's constant is ineffective | [zeta and L](references/zeta-l-functions.md) |
