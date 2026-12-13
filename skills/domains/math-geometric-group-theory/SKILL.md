@@ -14,8 +14,8 @@ metadata:
 |---|---|---|---|---|
 | Is this presentation hyperbolic? | Small cancellation; RSym/pregroup test; automatic structure + geodesics | Exact C'(1/6) or C'(1/4)–T(4) check; walrus `IsHyperbolic(P, 1/6)`; standalone kbmag `gpgeowa` | A success is a proof (linear Dehn function); kbmag `AutomaticStructure` alone proves only automaticity. Failure means nothing: hyperbolicity is undecidable in general | hyperbolicity, computation |
 | Word, conjugacy, isomorphism problem for a hyperbolic group | Dehn algorithm; Sela, Dahmani–Guirardel | Theorems; no general implementation of isomorphism | All solvable, torsion allowed (2011) | hyperbolicity |
-| Splittings, ends, JSJ | Stallings, Bass–Serre, JSJ deformation space | Stallings' ends theorem; Guirardel–Levitt | Infinitely many ends iff a splitting over a finite subgroup | hyperbolicity, qi |
-| Linear? residually finite? subgroup separable? | Cubulation → Agol → Haglund–Wise | Sageev construction from codimension-1 subgroups | Cubulated hyperbolic ⇒ virtually special ⇒ ℤ-linear, QCERF | hyperbolicity |
+| Splittings, ends, JSJ | Stallings, Bass–Serre, JSJ deformation space | Stallings' ends theorem; Guirardel–Levitt | More than one end iff a nontrivial splitting over a finite subgroup | hyperbolicity, qi |
+| Linear? residually finite? subgroup separable? | Cubulation → Agol → Haglund–Wise | Sageev construction from codimension-1 subgroups | Cubulated hyperbolic ⇒ virtually special. Hyperbolicity alone permits a nontrivial finite residual | hyperbolicity, qi |
 | "Random group" claim | Gromov density model | Ollivier, Thm 1 | d < 1/2 infinite hyperbolic, d > 1/2 trivial or ℤ/2, with probability → 1; says nothing about one group | hyperbolicity |
 | Quasi-isometry classification, rigidity | QI invariants: ends, growth type, hyperbolicity, amenability, boundary | Theorems | A differing invariant proves non-QI; agreement proves nothing | qi |
 | Polynomial / intermediate / exponential growth | Gromov, Milnor–Wolf, Grigorchuk group | BFS sphere counts; kbmag `GrowthFunction` | Counts on a ball are evidence; rational series only from a proved normal form | qi, computation |
@@ -38,5 +38,5 @@ Siblings, optional: `math-group-theory` (finite groups, GAP, coset enumeration, 
 ## Load on demand
 
 - Load [hyperbolicity-and-actions.md](references/hyperbolicity-and-actions.md) when proving or using hyperbolicity (relative, acylindrical), CAT(0) or cubical structure, a splitting or JSJ decomposition, a small cancellation condition, or a random-group statement.
-- Load [quasi-isometry-growth-and-amenability.md](references/quasi-isometry-growth-and-amenability.md) when comparing groups up to quasi-isometry, deciding growth type, amenability or property (T), invoking a rigidity theorem, or citing an open problem.
+- Load [quasi-isometry-growth-and-amenability.md](references/quasi-isometry-growth-and-amenability.md) when comparing groups up to quasi-isometry, deciding growth type, amenability or property (T), testing finite quotients by word actions and rectangle ranks, or invoking rigidity.
 - Load [computation-in-ggt.md](references/computation-in-ggt.md) when running kbmag, walrus, Sage Coxeter/Artin groups, a growth-series computation, a small cancellation check or a property (T) certificate, and judging what the output proves.

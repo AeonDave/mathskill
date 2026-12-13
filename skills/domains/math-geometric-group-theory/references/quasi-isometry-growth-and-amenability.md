@@ -6,7 +6,7 @@ Finitely generated groups G, H with finite generating sets; Švarc–Milnor make
 
 | Invariant | Values / test | Notes |
 |---|---|---|
-| Number of ends | 0 (finite), 1, 2 (virtually ℤ), ∞ | ∞ ⇔ splitting over a finite subgroup (Stallings); compute by counting components of Cay(G) − B(n) on growing balls only as a hint |
+| Number of ends | 0 (finite), 1, 2 (virtually ℤ), ∞ | [Stallings, Theorem 2.1](https://math.uchicago.edu/~dannyc/courses/3manifolds_2014/3_manifolds_notes.pdf#page=7) gives >1 iff a nontrivial splitting over a finite group. C₂∗C₂ splits but has two ends since it contains ℤ with index two |
 | Growth type | polynomial of degree d, intermediate, exponential | Polynomial degree d is a QI invariant and an integer (Bass–Guivarc'h, below) |
 | Hyperbolicity; Gromov boundary | hyperbolic or not; ∂G up to homeomorphism | Boundary S¹ ⇔ virtually a closed surface group (or Fuchsian) — classical (Tukia, Gabai, Casson–Jungreis) |
 | Amenability | Følner, Kesten | QI invariant |
@@ -64,9 +64,61 @@ KNO record a failed attempt for Aut(F₄) on the ball of radius 2 (spectral gap 
 - Bieberbach: a crystallographic group in dimension n contains ℤⁿ as a maximal abelian normal subgroup of finite index, and there are finitely many up to isomorphism in each dimension (219 space groups in dimension 3, 230 counting enantiomorphic pairs separately). A torsion-free one is the fundamental group of a flat manifold. GAP's `cryst`/`carat` packages handle these (not in the lab: doc-level only).
 - Superrigidity (Margulis) and QI rigidity of lattices are the tools for higher-rank lattices; they need the lattice to be irreducible and the real rank ≥ 2.
 
-## Open problems (status as recorded in the cited source; re-check)
+## A word invisible to every finite quotient
 
-- Is every hyperbolic group residually finite? Agol–Groves–Manning: a positive answer implies every quasiconvex subgroup of every hyperbolic group is separable ([G&T 13 (2009)](https://msp.org/gt/2009/13-2/gt-v13-n2-p13-p.pdf), abstract). Cubulated hyperbolic groups are covered by Agol (2012).
+The [September 2026 declaration](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/GroupTheory/Hyperbolic/Main.lean#L7-L16) exhibits a torsion-free word-hyperbolic group failing residual finiteness. Hyperbolicity alone therefore cannot justify a search for a separating finite quotient. The cubulated case has extra hypotheses. Separate two obligations about a candidate word. Prove that the relations kill it **in every finite image**, and exhibit an action, normal form or geometric criterion proving it survives in the group.
+
+Small independent test for `⟨a,t | ta²t⁻¹=a³⟩`. In a finite image a has order m with `m/gcd(m,2)=m/gcd(m,3)`, hence coprime to 6. Thus t normalizes ⟨a⟩, so the commutator of a and `b=tat⁻¹` dies. To prove it nontrivial, act on Z×N₀. Let a increment the first coordinate. Map the 2-step tracks to 3-step tracks by preserving the track number and the position q along the track.
+
+```python
+def a(x): return x[0]+1,x[1]
+def change(x,m,n):
+    z,i = x
+    q,r = divmod(z,m)
+    j,s = divmod(m*i+r,n)
+    return n*q+s,j
+def t(x): return change(x,2,3)
+def b(x): return t(a(change(x,3,2)))
+for z in range(-10,11):
+    x = z,4
+    assert change(t(x),3,2)==x and t(a(a(x)))==a(a(a(t(x))))
+x = (0,0)
+assert a(b(x))==(2,0) and b(a(x))==(3,0)
+```
+
+Swapping m,n inverts the change by uniqueness of the two divisions. Increasing z by 2 increments q and leaves the track fixed, proving the relator everywhere. This example tests the quotient argument independently of hyperbolicity.
+
+## From a rank bound to many invisible words
+
+Adapt the [rectangle trace calculation](https://github.com/openai/math/blob/0a7d702ba75d/preprints/a-torsion-free-hyperbolic-group-that-is-not-residually-finite-September-23-2026/build/sections/construction.tex#L175-L229). Put an r×s array of group labels into an action on D points, r,s≥2, yielding a block matrix Y of permutation matrices P_ij. For i≠k and j≠l let f be the **average fraction of fixed points** of `P_ij P_kj⁻¹ P_kl P_il⁻¹` over ordered rectangles. With G=YYᵀ,
+
+`tr G=rsD, tr(G²)=rsD [r+s−1+(r−1)(s−1)f]`.
+
+Expand the trace. Equal rows or columns contribute D each, with their intersection counted once. All other terms count fixed points. Cauchy–Schwarz on the nonzero eigenvalues gives
+
+`rank_R Y ≥ rsD / [r+s−1+(r−1)(s−1)f]`.
+
+In the regular action of a finite image f is exactly the fraction of collapsed rectangles. If a separate factorization proves `rank_R Y≤ρD` for **every** such image, at least the fraction `(rs/ρ−r−s+1)/((r−1)(s−1))` lies in the intersection of all finite-index normal subgroups. Indeed, take one separating quotient for each rectangle separable anywhere and use the finite image of their product. Count with multiplicity and verify which words were nonidentity in the original group before concluding non-residual finiteness.
+
+For a nonregular action even a faithful permutation representation can break the estimate with f set to zero. Take r=s=2, all blocks I₅ except the bottom right, a transposition P. Then `rank Y=5+rank(P−I)=6`. Every rectangle is nonidentity, but f=3/5. Omitting f would demand rank at least 7. For prime p>min(r,s), the [minor bound](https://github.com/openai/math/blob/0a7d702ba75d/preprints/a-torsion-free-hyperbolic-group-that-is-not-residually-finite-September-23-2026/build/sections/construction.tex#L183-L202) gives `rank_R Y≤2 rank_Fp Y`, transposing to use the smaller row norm. The trace estimate itself can fail for small p. Index i,j,x by F₄, use addition by XOR and take P_ij(x)=x+ij. Each genuine rectangle translates by (i−k)(j−l)≠0, so f=0.
+
+```python
+from sympy import Matrix, GF
+from sympy.polys.matrices import DomainMatrix
+
+def mul(x,y):  # nonzero elements 1,t,t² in that order, t²=t+1
+    return 0 if x*y==0 else 1+(x+y-2)%3
+
+ix = [(i,x) for i in range(4) for x in range(4)]
+Y = Matrix([[int(y == x^mul(i,j)) for j,x in ix] for i,y in ix])
+assert Y.rank()==13 and DomainMatrix.from_Matrix(Y).convert_to(GF(2)).rank()==9
+assert 9*7 < 64 <= 13*7
+```
+
+Here 9 falls below the real lower bound 64/7. See `math-number-theory` on simultaneous divisibility of minors.
+
+## Other questions
+
 - Gap conjecture on growth: open per [Grigorchuk 2012](https://arxiv.org/abs/1202.6044).
 - Amenability of Thompson's F: see `math-group-theory`.
 - Kourovka notebook problems: cite edition and arXiv version as described in `math-group-theory`.
