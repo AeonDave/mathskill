@@ -19,7 +19,7 @@ metadata:
 | "Random group" claim | Gromov density model | Ollivier, Thm 1 | d < 1/2 infinite hyperbolic, d > 1/2 trivial or ℤ/2, with probability → 1; says nothing about one group | hyperbolicity |
 | Quasi-isometry classification, rigidity | QI invariants: ends, growth type, hyperbolicity, amenability, boundary | Theorems | A differing invariant proves non-QI; agreement proves nothing | qi |
 | Polynomial / intermediate / exponential growth | Gromov, Milnor–Wolf, Grigorchuk group | BFS sphere counts; kbmag `GrowthFunction` | Counts on a ball are evidence; rational series only from a proved normal form | qi, computation |
-| Amenable? | Følner, Kesten, elementary amenable closure | Return probabilities, Følner ratios | Numerics never prove amenability or its failure | qi |
+| Amenable? | Følner, Kesten, recursive actions | Boundary or return bounds | A finite sample alone is inconclusive | qi |
 | Property (T) | Ozawa: Δ² − λΔ is a sum of squares in ℝG | SDP + interval-arithmetic residual bound (PropertyT.jl) | Exact proof only after the residual check; Aut(F_n) has (T) for n ≥ 4 (KNO 2019, Nitsche preprint 2020, KKN 2021; no for n ≤ 3) | qi, computation |
 | 3-manifold group, mapping class group | Geometrization, SnapPy/Regina | `snappy.Manifold(M).fundamental_group()` | Route to `math-low-dimensional-topology` | — |
 
@@ -38,5 +38,5 @@ Siblings, optional: `math-group-theory` (finite groups, GAP, coset enumeration, 
 ## Load on demand
 
 - Load [hyperbolicity-and-actions.md](references/hyperbolicity-and-actions.md) when proving or using hyperbolicity (relative, acylindrical), CAT(0) or cubical structure, a splitting or JSJ decomposition, a small cancellation condition, or a random-group statement.
-- Load [quasi-isometry-growth-and-amenability.md](references/quasi-isometry-growth-and-amenability.md) when comparing groups up to quasi-isometry, deciding growth type, amenability or property (T), testing finite quotients by word actions and rectangle ranks, or invoking rigidity.
+- Load [quasi-isometry-growth-and-amenability.md](references/quasi-isometry-growth-and-amenability.md) for quasi-isometry, growth, amenability, property (T), finite quotients or rigidity.
 - Load [computation-in-ggt.md](references/computation-in-ggt.md) when running kbmag, walrus, Sage Coxeter/Artin groups, a growth-series computation, a small cancellation check or a property (T) certificate, and judging what the output proves.

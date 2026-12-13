@@ -13,7 +13,7 @@ Finitely generated groups G, H with finite generating sets; Švarc–Milnor make
 | Finite presentability; Dehn function up to ≃ | | ℤ² has quadratic, hyperbolic linear, Baumslag–Solitar BS(1,2) exponential |
 | Asymptotic dimension, property A | | Coarse invariants used for Novikov/Baum–Connes |
 
-- Property (T) is **not** a QI invariant ([de Cornulier–Stalder–Valette, arXiv:1403.5446, intro](https://arxiv.org/abs/1403.5446)); do not transfer it along a QI. (The example usually quoted, a lattice in the universal cover of Sp(2n,ℝ), n ≥ 2, with (T) and QI to the base lattice times ℤ, was not source-checked here.) It does pass to quotients and to finite-index subgroups and overgroups.
+- Property (T) is **not** a QI invariant ([de Cornulier–Stalder–Valette, arXiv:1403.5446, intro](https://arxiv.org/abs/1403.5446)); do not transfer it along a QI. It does pass to quotients and to finite-index subgroups and overgroups.
 - Agreement of all invariants above proves nothing. Rigidity theorems that identify: QI to ℤⁿ ⇒ virtually ℤⁿ (Gromov + Bass–Guivarc'h); QI to a free group of rank ≥ 2 ⇒ virtually free (Stallings + Dunwoody accessibility).
 
 ## Growth
@@ -34,8 +34,7 @@ Finitely generated groups G, H with finite generating sets; Švarc–Milnor make
 
 - Criteria: Følner sets (|FS Δ F| < ε|F|); Kesten: the spectral radius of the simple random walk on a symmetric generating set equals 1 iff amenable; equivalently return probabilities p_{2n}(e,e) decay subexponentially. Containing F₂ ⇒ nonamenable.
 - Elementary amenable (closure of finite and abelian groups under subgroups, quotients, extensions, directed unions) is strictly smaller: the Grigorchuk group has intermediate growth, hence is amenable and not elementary amenable.
-- No F₂ does not imply amenable (Ol'shanskii, Adian; finitely presented examples by Ol'shanskii–Sapir). Thompson's group F: status, including a 2026 nonamenability preprint claim, is tracked in `math-group-theory` (infinite-groups reference); cite it as a claim until refereed.
-- Numerics: Følner ratios or return probabilities on a ball are evidence only. A proof of nonamenability is a paradoxical decomposition, a free subgroup, a spectral gap bound, or property (T) on an infinite group.
+- Absence of F₂ leaves amenability undecided. See `math-group-theory` for the recursive partition test on Thompson's F. A finite ball supplies only a candidate Følner ratio or return bound.
 
 ## Property (T)
 
