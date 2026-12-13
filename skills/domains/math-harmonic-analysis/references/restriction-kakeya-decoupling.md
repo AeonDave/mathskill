@@ -1,46 +1,64 @@
 # Restriction, Kakeya, decoupling, Bochner–Riesz, local smoothing, uncertainty
 
-Status lines below were read on 2026-12-09 from arXiv abstracts; re-check arXiv (listing sorted by date) before citing an exponent as the current record or claiming an improvement.
+## Read the two extension exponents separately
 
-## Implication chain: attack the weakest statement that suffices
-Local smoothing (d+1) ⇒ Bochner–Riesz (d) ⇒ restriction (d) (Tao 1999) ⇒ Kakeya maximal (d) ⇒ Kakeya set dimension (d). Decoupling is a separate square-function-type tool; the restriction conjecture for the paraboloid in R^d implies ℓ^p decoupling for the paraboloid in R^{2d−1} ([arXiv 2503.14276, 2025](https://arxiv.org/abs/2503.14276)). A counterexample to a weaker statement (a Kakeya set of dimension < d) would kill everything upstream; a Kakeya bound alone does not give restriction.
+Write E g(x) = ∫ exp(2πi x·ξ)g(ξ) dσ(ξ), data exponent a, output b. For the unit sphere in Rⁿ compare these independent tests.
 
-## Restriction (extension) conjecture
-Statement: for a compact C^2 hypersurface S ⊂ R^d with nonvanishing Gaussian curvature, ‖Ef‖_{L^p(R^d)} ≲ ‖f‖_{L^∞(S)} for all p > 2d/(d−1), E the extension operator ĝ dσ.
+- Constant data force b > 2n/(n−1) for finite b by stationary phase. A cap of radius r gives size ≳ r^(n−1) on a box of volume ≍ r^(−n−1), forcing b ≥ (n+1)a′/(n−1). For a = 2 **equality works** by [Stein–Tomas, Mattila Theorem 3.1](https://cms.dm.uba.ar/actividades/congresos/cimpa2017/course-notes-mattila.pdf#page=10).
+- The [2026 sphere target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LocalSmoothing.lean#L107-L118) takes 1 < a ≤ ∞, b finite, both inequalities strict. At n = 3 and b = 7/2 one needs a > 7/3 there. Asking only whether b > 3 would wrongly admit L² data. For other compact smooth surfaces in R³ the [diagonal manuscript](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Diagonal-Fourier-extension-for-positively-curved-surfaces-in-three-dimensions-September-24-2026/build/sections/00-introduction.tex#L9-L27) takes 3 < a = b < ∞ and a definite second fundamental form. A saddle patch misses this hypothesis.
 
-| d | Range proved | Source (check for newer) |
-|---|---|---|
-| 2 | full conjecture | Fefferman 1970, Zygmund 1974 |
-| any, L^2 data | L^2(S) → L^p iff p ≥ 2(d+1)/(d−1) (Stein–Tomas; Knapp cap shows sharpness) | classical |
-| 3 | p > 3.25, positive second fundamental form, polynomial partitioning | [Guth, arXiv 1407.1916](https://arxiv.org/abs/1407.1916) (2014; JAMS 2016) |
-| 3 | p > 22/7 ≈ 3.143; implies Wolff's 5/2 hairbrush bound | [Wang–Wu, arXiv 2411.08871](https://arxiv.org/abs/2411.08871) (2024) |
-| ≥ 4 | weak k-linear estimates, sharp in k and n, give improved ranges | [Guth, arXiv 1603.04250](https://arxiv.org/abs/1603.04250) (2016); Wang–Wu above also improve d ≥ 4 |
+The sphere target uses exp(i x·ξ), so the output norm in the displayed convention picks up (2π)^(−n/b). The six [solution declarations](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean#L82-L145) identify the precise scope to audit. For formal reliance inspect the imported proofs and run the matching comparator (`math-lean-formalization`). Lean challenge files state the obligations.
 
-Method map: bilinear/multilinear restriction (Bourgain–Guth reduction) → polynomial partitioning (cell/wall dichotomy, transverse vs tangent tubes) → two-ends Furstenberg estimates plus refined decoupling (Wang–Wu pose a two-ends Furstenberg conjecture that implies restriction and prove it in the plane). Data in L^∞ vs L^q: state which; L^2-data bounds stop at Stein–Tomas. The finite-field analogue is a different problem (`math-additive-combinatorics`).
+## Kakeya densities
 
-## Kakeya
-- R^2: dimension 2 (Davies 1971); the maximal conjecture holds (Córdoba 1977).
-- R^3: every Kakeya set has Minkowski and Hausdorff dimension 3 ([Wang–Zahl, arXiv 2502.17655](https://arxiv.org/abs/2502.17655), Feb 2025), via volume estimates for unions of δ-tubes not concentrated in convex sets. Expositions: [Bourbaki survey, arXiv 2604.03416](https://arxiv.org/abs/2604.03416); [streamlined proof, arXiv 2601.14411](https://arxiv.org/abs/2601.14411). The abstract claims the set statement: check the paper before asserting the R^3 Kakeya *maximal* conjecture or a restriction consequence. Refereed status: re-check.
-- R^d, d ≥ 4: open. Finite fields: Dvir's polynomial method (`math-additive-combinatorics`) does not transfer to R^d directly; that transfer is the documented dead end that led to polynomial partitioning.
+The [R⁴ set manuscript](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Every-four-dimensional-Kakeya-set-has-full-Hausdorff-dimension-September-24-2026/build/sections/01-introduction.tex#L8-L21) requires a unit segment in every direction, even for nonmeasurable sets. Full Hausdorff dimension alone gives no uniform control of **partial** tubes. The [R³ maximal argument](https://github.com/openai/math/blob/0a7d702ba75d/preprints/The-Kakeya-maximal-conjecture-in-three-dimensions-September-23-2026/build/sections/introduction.tex#L46-L64) needs a cubic density power beyond the [Wang–Zahl set result](https://arxiv.org/abs/2502.17655). For all n ≥ 2 the [maximal and set targets](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LocalSmoothing.lean#L120-L132) are separate.
+
+Stress test a bound for δ-separated directions and unit tubes T shaded on Y(T) of volume ≥ λ|T|. The maximal scale asks for
+
+    |⋃ Y(T)| ≳_ε δ^ε λ^n Σ |T|        uniformly for 0 < λ ≤ 1.
+
+Take ≍ δ^(1−n) tubes through the origin and shade only a common ball of radius δ/2. Then λ ≍ δ and Σ |T| ≍ 1. A smaller density exponent fails for small enough ε. A larger one loses a polynomial factor when λ = δ^c, c > 0. Testing only λ fixed misses both.
+
+For a finite incidence computation, assign weights w_T ≥ 0, m = Σ w_T 1_T and B = Σ w_T |Y(T)|. Integrate m over the union. For every τ > 0 this certifies
+
+    |⋃ Y(T)| ≥ (B − ∫(m−τ)₊)/τ.
+
+For fixed weights try positive cell multiplicities as τ (piecewise affine in 1/τ). With unit cells and required mass one each on {0,1,2}, {0,1,3}, {4,5,6}, equal weights give at best 3/2. Weights (1/2,1/2,1) and τ = 1 certify 2, attained by cells 0 and 4. In a voxel model keep cell volumes and certify which cells a tube can occupy. This checks a given family. The optimal bound over weights is the fractional covering LP dual (scale τ to 1). For {0,1},{0,2},{1,2} with unit demands it stops at 3/2, witnessed by half of each cell and weight 1/2 per pair, while whole cells cost 2.
 
 ## Decoupling
 - **ℓ^2 decoupling** ([Bourgain–Demeter, arXiv 1403.5335](https://arxiv.org/abs/1403.5335); Ann. of Math. 2015): for compact hypersurfaces with positive definite second fundamental form, and for the cone. For the paraboloid in R^d and Fourier support in its δ-neighbourhood split into δ^{1/2}-caps θ: ‖f‖_p ≲_ε δ^{−ε}(Σ_θ ‖f_θ‖_p²)^{1/2} for 2 ≤ p ≤ 2(d+1)/(d−1). Consequences in the abstract: discrete restriction and Strichartz estimates on rational and irrational tori up to N^ε losses; lattice points on spheres.
 - **Moment curve → Vinogradov.** Decoupling for (t, t², …, t^k) at p = k(k+1) gives the main conjecture J_{s,k}(X) ≪_ε X^{s+ε} + X^{2s−k(k+1)/2+ε} for k ≥ 4 ([Bourgain–Demeter–Guth, arXiv 1512.01565](https://arxiv.org/abs/1512.01565); Ann. of Math. 2016); k = 3 is Wooley's efficient congruencing. Route the number-theoretic use (Waring, Weyl sums, zero-density) to `math-analytic-number-theory`.
 - Trust: the δ^{−ε} (N^ε) constants come from induction on scales and are not usable for explicit numerical bounds. Decoupling is sharp only for ℓ^2 sums at the critical p; for p beyond the critical exponent the loss is polynomial (Knapp-type examples).
 
-## Bochner–Riesz
-Conjecture: S^λ f = (m_λ f̂)^∨, m_λ(ξ) = (1−|ξ|²)_+^λ, bounded on L^p(R^d) iff λ > max(d|1/p − 1/2| − 1/2, 0). Proved for d = 2 (Carleson–Sjölin 1972). λ = 0 is the ball multiplier, unbounded for p ≠ 2 (Fefferman 1971). For d ≥ 3 open; polynomial partitioning gives the sharp L^p range for Hörmander-type oscillatory integral operators with positive-definite phase ([Guth–Hickman–Iliopoulou, arXiv 1710.10349](https://arxiv.org/abs/1710.10349), 2017), the source of the current partial Bochner–Riesz ranges. Warning: that sharp range for general oscillatory operators is strictly smaller than the Bochner–Riesz conjecture (Bourgain's curved Kakeya examples), so this route alone cannot finish the conjecture.
+## Bochner–Riesz and local smoothing
 
-## Local smoothing
-Conjecture (spatial dim n): for p ≥ 2n/(n−1), ‖e^{it√−Δ}f‖_{L^p(R^n×[1,2])} ≲ ‖f‖_{W^{s,p}} for every s > (n−1)(1/2 − 1/p) − 1/p. For n = 2 it is a theorem: p ≥ 4, s > 1/2 − 2/p ([Guth–Wang–Zhang, arXiv 1909.10693](https://arxiv.org/abs/1909.10693), 2019; Ann. of Math. 2020, Thm 1.2). For n ≥ 3 decoupling gives p ≥ 2(n+1)/(n−1) (Bourgain–Demeter) and k-broad/FIO methods improve that range ([Gao–Liu–Miao–Xi, arXiv 2108.06870](https://arxiv.org/abs/2108.06870), 2021; [Gan–He–Li–Wu, arXiv 2502.05973](https://arxiv.org/abs/2502.05973), 2025; [Wang, arXiv 2609.34675](https://arxiv.org/abs/2609.34675), 2026). A Nov 2026 preprint ([Wang, arXiv 2611.30274](https://arxiv.org/abs/2611.30274)) presents a proof of the full conjecture via quaternionic Monge–Ampère equations; its status was not checked here — read it before calling the problem open or solved.
+For n ≥ 2 separate three claims.
+
+1. For the multiplier (1−|ξ|²/R²)₊^λ the [uniform target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LocalSmoothing.lean#L98-L106) takes Schwartz data, 1 ≤ p ≤ ∞ and λ > max(n|1/p−1/2|−1/2,0), including the [three-dimensional strict range](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Bochner-Riesz-Multipliers-in-Three-Dimensions-September-24-2026/build/sections/01-introduction.tex#L32-L45). At p = ∞ extension to every input requires an argument beyond Schwartz density. The constant may diverge as λ ↓ 0. At order zero specify the **indicator**. In the Lean [symbol](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LocalSmoothing.lean#L45-L51), substituting 0 gives 0⁰ = 1 (`Real.rpow_zero`) even outside the ball. The actual ball projection is an L² contraction and [fails for p ≠ 2, Fefferman](https://www.math.uni-bonn.de/ag/ana/SoSe2024/S4B1%20Polynomial%20Methods/Handout%20Zhang.pdf#page=1).
+2. A uniform norm over radii leaves the supremum *outside* Lᵖ. Moving it inside requires more. For example, on [R,2R], bound the variation from R by √(log 2) times the square function of r∂ᵣ in dr/r by Cauchy–Schwarz. This costs a derivative. The [Stein square function target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LocalSmoothing.lean#L133-L141) takes Schwartz data, finite p ≥ 2 and order α > max(1/2,n(1/2−1/p)).
+3. The [Euclidean half-wave target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LocalSmoothing.lean#L82-L97) for e^(−it|D|) on [1,2] takes Schwartz data, 2 ≤ p < ∞, Sobolev order s > max(0,(n−1)/2−n/p), also s = 0 at p = 2. See [Wang (2026), Theorem 1.1](https://arxiv.org/pdf/2611.30274#page=1) for an exposition. Variable coefficient phases need a new argument.
+
+### Extract a quantitative loss at critical p = 2n/(n−1)
+
+The [2026 critical annular estimate](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/build/sections/introduction.tex#L88-L116) is stronger than an unspecified ε loss. For a smooth shell at 2ʲ, j ≥ 1, use a cutoff equal to one on the shell to pay (1+j)^(2/p) on its Lᵖ norm. The focusing example there costs at least a logarithm to the power 1/p, leaving a gap.
+
+For high-frequency f, write fⱼ = Pⱼ f using smooth dyadic projections of bounded overlap. The wave preserves spatial frequency support. Apply spatial Littlewood–Paley at each t, then Minkowski in L^(p/2) and the annular estimate. This gives
+
+    ‖U f‖_{Lᵖ(x,t)} ≲ (Σ (1+j)^(4/p) ‖fⱼ‖_p²)^(1/2).
+
+To price 0 < s ≤ 1, use 1/q = 1/2−1/p and Hölder in j. The ℓᵖ norm of 2^(sj)‖fⱼ‖_p is bounded by the W^{s,p} square function (uniform smooth annular multipliers for s ∈ [0,1]). The other factor is
+
+    ‖(1+j)^(2/p) 2^(−sj)‖_{ℓ^q} ≲ s^(−2/p−1/q) = s^(−1/2−1/p).
+
+Thus in R³ this route pays s^(−5/6) as s ↓ 0. It does not sum the annuli at s = 0. Use the weighted square sum itself when the data give that information.
 
 ## Fourier uncertainty principles
 | Principle | Exact statement | Status |
 |---|---|---|
 | Benedicks–Amrein–Berthier; Nazarov (d=1) | f and f̂ supported on finite-measure sets ⇒ f = 0; quantitatively ‖f‖_2² ≤ Ce^{C|S||Σ|}(‖f‖²_{L²(S^c)} + ‖f̂‖²_{L²(Σ^c)}) | theorem (Nazarov 1993; Jaming in d ≥ 1 with a different exponent) |
 | Hardy | with f̂(ξ) = ∫f(x)e^{−2πixξ}dx: |f| ≲ e^{−πax²}, |f̂| ≲ e^{−πbξ²}: ab > 1 ⇒ f = 0; ab = 1 ⇒ f is a multiple of a Gaussian | theorem |
-| Bourgain–Clozel–Kahane (2010), +1 sign | f, f̂ real, integrable, f(0) ≤ 0, f̂(0) ≤ 0, f ≥ 0 for |x| ≥ r₁, f̂ ≥ 0 for |ξ| ≥ r₂ ⇒ r₁r₂ ≥ c_d > 0 | sharp constant r₁r₂ ≥ 2 only in d = 12 ([Cohn–Gonçalves, arXiv 1712.04438](https://arxiv.org/abs/1712.04438)); "no sharp bound known, or even conjectured, in any other dimension" (their abstract, 2017); high-d lower bound improved in [arXiv 2505.15994](https://arxiv.org/abs/2505.15994) (2025) |
+| Bourgain–Clozel–Kahane (2010), +1 sign | f, f̂ real, continuous, integrable, f nonzero, f(0) ≤ 0, f̂(0) ≤ 0, f ≥ 0 for |x| ≥ r₁, f̂ ≥ 0 for |ξ| ≥ r₂ ⇒ r₁r₂ ≥ c_d > 0 | sharp constant r₁r₂ ≥ 2 only in d = 12 ([Cohn–Gonçalves, arXiv 1712.04438](https://arxiv.org/abs/1712.04438)); "no sharp bound known, or even conjectured, in any other dimension" (their abstract, 2017); high-d lower bound improved in [arXiv 2505.15994](https://arxiv.org/abs/2505.15994) (2025) |
 | −1 sign (Cohn–Gonçalves) | same with the sign pattern of the Cohn–Elkies linear program | tied to sphere-packing LP bounds; expect sharpness exactly where the LP bound is sharp (d = 8, 24 via the Viazovska and CKMRV functions); read the paper's theorems before citing — `math-discrete-geometry` |
 | Generalised sign uncertainty | Fourier and Dini series, Hilbert transform, discrete Fourier and Hankel transforms, spherical harmonics, Jacobi polynomials | [Gonçalves–Oliveira e Silva–Ramos, arXiv 2003.10771](https://arxiv.org/abs/2003.10771) (2020); numerics there are evidence, not bounds |
 
-A numerically optimised test function for a sign-uncertainty or LP problem proves only the bound it attains (upper bound on the optimal r₁r₂ or on the LP value); a lower bound needs a dual certificate. Write both sides with the normalization f̂(ξ) = ∫ f(x)e^{−2πi⟨x,ξ⟩}dx, under which Cohn–Gonçalves state r₁r₂ ≥ 2.
+For an upper bound on the optimum, certify the signs on the full unbounded tails of the numerical candidate. A matching lower bound needs a separate argument. Write both sides with the normalization f̂(ξ) = ∫ f(x)e^{−2πi⟨x,ξ⟩}dx, under which Cohn–Gonçalves state r₁r₂ ≥ 2.

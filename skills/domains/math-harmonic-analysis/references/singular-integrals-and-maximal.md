@@ -34,7 +34,7 @@ assert H(1 + 1e-12) > 8                                        # log blow-up: no
 | Hardy–Littlewood M (balls or cubes) | L^p, p>1; weak (1,1); L^p constant for balls independent of d (Stein 1982) | not L^1 → L^1 |
 | Strong maximal (axis-parallel rectangles) | L^p, p>1 (Jessen–Marcinkiewicz–Zygmund) | not weak (1,1); local L log^{d−1} L endpoint (Córdoba–Fefferman) |
 | Rectangles in all directions (R^2) | unbounded on L^p, p<∞ | Besicovitch set; lacunary direction sets are bounded (Nagel–Stein–Wainger) |
-| Kakeya maximal f*_δ(e) = sup over δ-tubes in direction e | conjecture ‖f*_δ‖_{L^d(S^{d−1})} ≲_ε δ^{−ε}‖f‖_{L^d}; proved d = 2 (Córdoba 1977) | maximal conjecture ⇒ Kakeya set conjecture; see `restriction-kakeya-decoupling.md` |
+| Kakeya maximal | Lᵈ(Rᵈ) → Lᵈ(S^{d−1}) with δ^{−ε} loss | Test the density exponent in [restriction-kakeya-decoupling.md](restriction-kakeya-decoupling.md) |
 | Spherical maximal | L^p iff p > d/(d−1), d ≥ 3 (Stein 1976), d = 2 (Bourgain 1986) | fails at p = d/(d−1) |
 
 ## Littlewood–Paley and multipliers
@@ -45,10 +45,35 @@ assert H(1 + 1e-12) > 8                                        # log blow-up: no
 | Statement | Status |
 |---|---|
 | S_N f → f a.e. for f ∈ L^2(T) (Carleson 1966), L^p, p>1 (Hunt 1968) | theorem; proofs by Fefferman (1973), Lacey–Thiele (2000) via time-frequency tiles |
-| a.e. divergence | Kolmogorov: some f ∈ L^1 has a.e. (then everywhere) divergent Fourier series; Kahane–Katznelson: every null set is the divergence set of some continuous f |
-| Between L^1 and L^p | a.e. convergence for L log L log log log L (Antonov 1996); the sharp Orlicz space is open |
+| a.e. divergence | Kolmogorov examples in L¹. For continuous functions, every null set is **contained** in a divergence set ([Kahane, item 4](https://www.numdam.org/item/SB_1964-1966__9__491_0.pdf#page=2)). Equality would force a Borel set by the Cauchy criterion |
+| Between L¹ and Lᵖ | L log L for symmetric sums on the circle, see the layer test below |
 | Polynomial phases sup_P |∫ f(x−t)e^{iP(t)}dt/t| | bounded (Lie; Zorin-Kranich in higher d) |
-| Bilinear Hilbert transform | L^{p1}×L^{p2} → L^r for r > 2/3 (Lacey–Thiele 1997–99); 1/2 < r ≤ 2/3 open |
-| d ≥ 2 partial sums | square/rectangular partial sums: a.e. for L^p, p>1 (Fefferman, Sjölin); spherical partial sums fail on L^p, p ≠ 2 |
+| Bilinear Hilbert transform | Strong L^r for 1 < p₁,p₂ < ∞, 1/r = 1/p₁ + 1/p₂ < 3/2 (Lacey–Thiele). At r = 2/3 and 1 < pᵢ < 2 the [Hu preprint (2026), Theorem 1.1](https://arxiv.org/pdf/2611.13598#page=2) gives weak type |
+| d ≥ 2 partial sums | [Cubes converge a.e. for p > 1](https://doi.org/10.1007/BF02383638). With independent rectangular cutoffs even a continuous function on T² can diverge everywhere ([Fefferman 1971](https://doi.org/10.1090/S0002-9904-1971-12675-7), [comparison, p. 2](https://arxiv.org/pdf/2606.04119#page=2)). The ball multiplier obstruction concerns norm bounds alone |
 
-Lean status, read 2026-12-09 from the [project README](https://github.com/fpvandoorn/carleson): `classical_carleson` (a.e. convergence for continuous 2π-periodic f) and the metric-space Carleson theorem of Becker–van Doorn–Jamneshan–Srivastava–Thiele ([arXiv 2508.05563](https://arxiv.org/abs/2508.05563)) are proved with only the standard axioms; the L^p statement `carleson_hunt` still depends on `sorry`. Blueprint [arXiv 2405.06423](https://arxiv.org/abs/2405.06423); formalisation paper [arXiv 2609.31334](https://arxiv.org/abs/2609.31334). Verify yourself with `#print axioms classical_carleson` after `lake build`. Check mathlib separately before citing it as a library theorem.
+For boxes |kᵢ| ≤ N aᵢ with fixed positive integer ratios, assign each frequency to a maximizing |kᵢ|/aᵢ, breaking ties by index. After splitting signs the sectors are intersections of rational half-spaces. Their projections are Lᵖ bounded for 1 < p < ∞ by one-dimensional Riesz projections after integer coordinate changes (reduce a primitive normal to a coordinate). On sector i only |kᵢ| ≤ N aᵢ remains. Apply one-dimensional Carleson–Hunt on slices. Independent side lengths lose the fixed sector decomposition.
+
+### Transfer a good-set estimate to the whole Fourier series
+
+The [2026 bounded-density estimate](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Almost-everywhere-Fourier-convergence-in-L-log-L-September-23-2026/build/sections/01-introduction.tex#L60-L80) puts the L¹ cost of the maximal partial sum at O(d) off an exceptional set of measure O((log d)⁻⁴), for mass-one nonnegative data of height ≤ exp(d), d large. The [Lean conclusion](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Analysis/FourierLLogL/PaperMain.lean#L8-L19) is a.e. convergence over *all* symmetric sums. To reuse the [layer argument](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Almost-everywhere-Fourier-convergence-in-L-log-L-September-23-2026/build/sections/11-fourier.tex#L277-L349), test both series after normalization.
+
+Scale the nonnegative input to mass one. On exp(2ʲ) ≤ f < exp(2ʲ⁺¹), j ≥ 0, let aⱼ be the layer mass. Skip zeros. Normalizing costs dⱼ = 2ʲ⁺¹ + log(1/aⱼ). Then
+
+- Σ (log dⱼ)⁻⁴ converges, so almost every x belongs to only finitely many bad sets. Heights exp(j) and aⱼ ≍ j⁻³ make this series diverge despite finite L log L cost.
+- Σ aⱼ dⱼ converges from L log L since a log(1/a) ≤ ja + exp(−1−j). Tonelli now sums the maximal tails on the respective good sets.
+
+Each layer and the bounded remainder converge a.e. by Carleson. At almost every x the summable tail is uniform in the truncation, allowing interchange with the layer sum (fixed truncations are continuous on L¹ into L^∞). Split complex input into four nonnegative parts. No independence of exceptional sets is needed.
+
+The separate [Carleson project](https://github.com/fpvandoorn/carleson) reports (2026-12-13) that `classical_carleson` (a.e. convergence for continuous 2π-periodic f) and the metric-space Carleson theorem of Becker–van Doorn–Jamneshan–Srivastava–Thiele ([arXiv 2508.05563](https://arxiv.org/abs/2508.05563)) are proved with only the standard axioms; the L^p statement `carleson_hunt` still depends on `sorry`. Verify yourself with `#print axioms classical_carleson` after `lake build`. Check mathlib separately before citing it as a library theorem.
+
+## Read the order of truncation and integration
+
+- For the centered disk maximal function of a real W^{1,1}(R²) input the [2026 target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/DiskMaximal.lean#L12-L56) gives local W^{1,1} and global control of the gradient in L¹. A nonnegative bump in the unit disk with mass one forces Mf(x) ≥ 1/(π(1+|x|)²) far away. The value need not be globally integrable.
+- For ∫ F(x+t,y)G(x,y+t) dt/t the [triangular target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/TriangularHilbert.lean#L20-L52) controls the supremum **inside** L^{3/2}(R²) over all symmetric annuli ε < |t| < R for L³ inputs. The truncation is chosen after (x,y). Bounding a fixed annulus uniformly would leave this choice unjustified.
+- For ∫ f(x−tv(x)) dt/t along a planar K-Lipschitz unit field, K > 0, the [short-transform target](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Analysis/LipschitzHilbert/Main.lean#L23-L29) takes 0 < ε ≤ R ≤ 10⁻⁶/K for Schwartz inputs. Here the supremum is [outside the L² norm](https://github.com/openai/math/blob/0a7d702ba75d/preprints/A-uniform-Hilbert-transform-estimate-for-Lipschitz-directions-September-25-2026/build/sections/01-introduction.tex#L17-L41).
+
+**Extend the last outer radius to 1/K.** Assume the uniform short bound. For 0 < |t| < 1/K, Φₜ(x) = x−tv(x) is injective by the reverse triangle inequality. Almost everywhere vᵀDv = 0, so rank Dv ≤ 1 and |tr Dv| ≤ K. Hence det DΦₜ = 1−t tr Dv ≥ 1−K|t|. By [Rademacher and the area formula, Theorems 2.17 and 2.19](https://arismercier.github.io/GMT_Notes/GMT_Notes.pdf#page=7),
+
+    ‖f ∘ Φₜ‖₂ ≤ (1−K|t|)^(−1/2) ‖f‖₂.
+
+Minkowski bounds the absolute tail from 10⁻⁶/K to 1/K by 2∫_{10⁻⁶}¹ du/(u√(1−u)), finite independently of K. The cruder two-singular-value bound loses this integrability. For v(x) = (cos(Kx₂),sin(Kx₂)) the determinant is 1−Kt cos(Kx₂), and at t = π/(2K) the two points (0,±t) both map to zero. The tail argument leaves the inner maximal truncation question untouched.

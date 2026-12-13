@@ -28,7 +28,7 @@ assert not np.isclose(lhs, sum(np.sum(abs(F)**2) for d, F in hat)/6)     # abeli
 ```
 
 ## Poisson summation and packing bounds
-- For a lattice Λ ⊂ R^d with dual Λ*: Σ_{x∈Λ} f(x+v) = covol(Λ)^{−1} Σ_{y∈Λ*} f̂(y)e^{2πi⟨y,v⟩}, valid for Schwartz f, or when |f(x)|, |f̂(x)| ≲ (1+|x|)^{−d−δ}. Integrability of f and f̂ alone is not enough: both sides can converge to different values.
+- For a lattice Λ ⊂ R^d with dual Λ*: Σ_{x∈Λ} f(x+v) = covol(Λ)^{−1} Σ_{y∈Λ*} f̂(y)e^{2πi⟨y,v⟩}, valid for Schwartz f, or for continuous f with |f(x)|, |f̂(x)| ≲ (1+|x|)^{−d−δ}, δ > 0. Continuity fixes the representative. Changing f at one lattice point can otherwise change one side alone.
 - **Cohn–Elkies LP bound** ([arXiv math/0110009](https://arxiv.org/abs/math/0110009), Ann. of Math. 2003): f admissible, f(x) ≤ 0 for |x| ≥ r, f̂ ≥ 0, f(0) = f̂(0) > 0 ⇒ packing density ≤ vol(B(r/2)). Sharp in d = 8 ([Viazovska, arXiv 1603.04246](https://arxiv.org/abs/1603.04246)) and d = 24 ([Cohn–Kumar–Miller–Radchenko–Viazovska, arXiv 1603.06518](https://arxiv.org/abs/1603.06518)); universal optimality of E_8 and Leech via radial Fourier interpolation ([arXiv 1902.05438](https://arxiv.org/abs/1902.05438)). In other dimensions the numerically optimised LP value is not believed sharp; a numerically found f gives a valid bound only after its sign conditions are verified rigorously (interval arithmetic, `math-rigorous-numerics`). Packing records and SDP improvements: `math-discrete-geometry`.
 
 ## Fourier interpolation
@@ -81,3 +81,40 @@ assert abs(S.max() - limit) < 1e-3 and abs((limit - 1)/2 - 0.0895) < 1e-3
 | Agmon–Hörmander L² restriction on spheres | switches between constants and non-symmetric at Bessel zeros | [arXiv 2107.14273](https://arxiv.org/abs/2107.14273) |
 
 Numerical extremizer search (spherical-harmonic or Hermite coefficients, gradient ascent on the ratio) produces lower bounds for the sharp constant and evidence of local maximality. It does not prove a global maximizer; the theorems above use exact convolution identities of the surface measure (even exponents), which is why odd and non-integer exponents stay open.
+
+## Littlewood signs and a whole-circle certificate
+
+For N ≥ 2 signs (integers ±1) distinguish the [2026 manuscript's two-sided uniform band](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/build/sections/introduction.tex#L15-L29) from the Lean targets [one-sided maximum](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/AsymptoticallyMinimalLittlewood.lean#L12-L19) and [all fixed finite moments of the modulus error](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/LittlewoodFiniteFlatness.lean#L18-L34). Neither target supplies a signing algorithm, a usable threshold or a uniform lower bound.
+
+Prune candidates before sampling. Write cⱼ = Σᵢ aᵢ aᵢ₊ⱼ over *overlapping* indices, 1 ≤ j < N. Then S(cos t) = |P(eⁱᵗ)|² = N + 2Σ cⱼ Tⱼ(cos t) in Chebyshev polynomials. Orthogonality gives mean N and variance V = 2Σ cⱼ² under uniform angle. For a required squared band [L,U],
+
+    2 floor(N/2) ≤ V ≤ (U−N)(N−L).
+
+The left side counts correlations of odd length. The right follows by averaging (U−S)(S−L) ≥ 0. For the upper constraint alone use L = 0, so U ≥ N + V/N. The binary merit factor N²/V therefore gives an immediate rejection test, without controlling either extremum exactly.
+
+The N-point DFT folds cⱼ into cⱼ + c_{N−j}. All folded values can vanish even when S leaves [1,7] at N = 4. Certify a **strict** rational band by one interior sign and [no boundary root](https://docs.sympy.org/latest/modules/polys/reference.html#sympy.polys.polytools.count_roots) on the closed interval. Reserve this exact check for finalists, since monomial coefficients grow rapidly.
+
+```python
+from operator import index
+from numbers import Rational as Q
+from sympy import Poly, Rational, Symbol, chebyshevt
+
+def envelope(a, lo, hi):
+    a = tuple(map(index, a))    # widen fixed-width integers before summation
+    assert a and set(a) <= {-1, 1} and isinstance(lo,Q) and isinstance(hi,Q)
+    lo, hi = Rational(lo), Rational(hi)
+    assert lo < hi
+    n, x = len(a), Symbol("x")
+    c = [sum(u*v for u,v in zip(a, a[j:])) for j in range(1,n)]
+    S = Poly(n + 2*sum(v*chebyshevt(j,x) for j,v in enumerate(c,1)), x)
+    return all(g.eval(0) > 0 and g.count_roots(-1,1) == 0
+               for g in (S-lo, hi-S))
+
+a = [1,1,1,-1]
+assert all(sum(a[i]*a[(i+j)%4] for i in range(4)) == 0 for j in (1,2,3))
+assert not envelope(a, 1, 7)
+assert envelope(a, Rational(9,10), Rational(71,10))
+assert not envelope([1,1], 0, 5)       # touches zero at x = -1
+```
+
+Here S(x) = 4 + 8x(1−x²). Its excursions are ±16/(3√3). For a closed band, isolate the boundary roots and check signs on all complementary intervals so tangencies can pass.
