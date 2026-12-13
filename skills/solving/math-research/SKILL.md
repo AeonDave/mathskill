@@ -21,7 +21,7 @@ metadata:
 
 ## Load for the bottleneck
 
-- [Proof strategies and reductions](references/proof-strategies.md) when a deduction stalls, an estimate loses strength, or a method needs to extend across parameters.
+- [Change the order of the proof](references/proof-strategies.md) for a witness whose cost grows with precision, signed feedback, divergent log terms, or a residue tree that never closes.
 - [Discovery from data](references/discovery-from-data.md) when terms, numerical constants or generated examples suggest a formula or a reusable construction, when judging how far numerical evidence can be trusted, or when running an integer-relation or recurrence-guessing tool.
 - [Construction toolkit](references/construction-toolkit.md) when mining witnesses, choosing an ansatz or extending a construction with SAT cores, MaxSAT, local search and large neighbourhoods.
 - [Finite construction and extremal search](references/finite-search.md) when checking an encoding, counting projected models, proving coverage of a split search or comparing methods on matched starts.
