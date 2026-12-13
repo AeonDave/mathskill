@@ -85,6 +85,8 @@ def inventory(source, manifest=None, find=None):
         "theorem_entries": len(pairs),
         "distinct_names": len(counts),
         "repeated_names": sorted(t for t, n in counts.items() if n > 1),
+        "definition_holes": {p: c["definition_names"] for p, c in configs.items() if c.get("definition_names")},
+        "empty_theorem_lists": [p for p, c in configs.items() if not c["theorem_names"]],
         "extra_permitted_axioms": {p: sorted(set(c.get("permitted_axioms", [])) - USUAL)
                                    for p, c in configs.items() if set(c.get("permitted_axioms", [])) - USUAL},
         "unspecified_axiom_lists": [p for p, c in configs.items() if "permitted_axioms" not in c],
@@ -99,9 +101,11 @@ def inventory(source, manifest=None, find=None):
         }
     if find is not None:
         report["matches"] = []
+        query = find.casefold()
         for p, t in sorted(pairs):
             c = configs[p]
-            if find.casefold() in " ".join((p, t, c["challenge_module"], c["solution_module"])).casefold():
+            fields = (p, t, c["challenge_module"], c["solution_module"], *(c.get("definition_names") or []))
+            if any(query in item.casefold() for item in fields):
                 match = {k: v for k, v in c.items() if k not in ("theorem_names", "manifest_files")}
                 match.update(config=p, theorem=t)
                 if manifest:
@@ -115,10 +119,15 @@ def probe(source, theorem):
     if len(matches) != 1:
         raise ValueError(f"{len(matches)} exact targets for {theorem!r}, select one config and full name")
     module = matches[0]["solution_module"]
-    if not all(PLAIN_NAME.fullmatch(s) for s in (module, theorem)):
+    holes = matches[0].get("definition_names") or []
+    if not all(PLAIN_NAME.fullmatch(s) for s in (module, theorem, *holes)):
         raise ValueError("probe supports plain dotted ASCII identifiers only")
-    return (f"import {module}\n\nset_option pp.fullNames true\nset_option pp.universes true\n"
-            f"#check @{theorem}\n#print axioms {theorem}")
+    lines = [f"import {module}", "", "set_option pp.fullNames true", "set_option pp.universes true",
+             f"#check @{theorem}", f"#print axioms {theorem}"]
+    for hole in holes:
+        lines.extend([f"#check @{hole}", f"#print axioms {hole}",
+                      "set_option pp.proofs false in", f"#print {hole}"])
+    return "\n".join(lines)
 
 
 def main():
@@ -126,8 +135,8 @@ def main():
     parser.add_argument("source", type=Path, help="one config or a directory of Comparator configs")
     parser.add_argument("--manifest", type=Path, help="join status.main_results in formalization.yaml (PyYAML)")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--find", help="show matching configs, modules and theorem names (substring)")
-    group.add_argument("--probe", help="print Lean input for a unique exact theorem name")
+    group.add_argument("--find", help="match targets by config, module, theorem or definition hole (substring)")
+    group.add_argument("--probe", help="probe one exact theorem and its config’s definition holes")
     args = parser.parse_args()
     if args.probe is not None and args.manifest:
         parser.error("--probe uses only the Comparator config")

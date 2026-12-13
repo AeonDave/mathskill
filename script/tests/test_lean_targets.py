@@ -51,6 +51,21 @@ class LeanTargets(unittest.TestCase):
         self.assertIn("2 exact", self.cli("Challenges", "--probe", "Research.lower", error=True))
         self.assertIn("0 exact", self.cli("Challenges", "--probe", "lower", error=True))
 
+    def test_search_by_definition_reports_the_target_and_empty_lists(self):
+        self.save(definition_names=["Research.answer"])
+        other = self.path.with_name("definitions.json")
+        other.write_text(json.dumps({**self.config, "theorem_names": [],
+                                     "definition_names": ["Research.orphan"]}), encoding="utf-8")
+        data = json.loads(self.cli("Challenges", "--find", "RESEARCH.ANSWER"))
+        self.assertEqual(data["definition_holes"], {"Nested/main.json": ["Research.answer"],
+                                                    "Nested/definitions.json": ["Research.orphan"]})
+        self.assertEqual(data["empty_theorem_lists"], ["Nested/definitions.json"])
+        self.assertEqual([m["theorem"] for m in data["matches"]], self.config["theorem_names"])
+        self.assertIn("0 exact", self.cli(self.path, "--probe", "Research.answer", error=True))
+        self.save(definition_names=None)
+        self.assertEqual(json.loads(self.cli(self.path))["definition_holes"], {})
+        self.assertNotIn("#print Research.answer", self.cli(self.path, "--probe", "Research.lower"))
+
     def test_extra_config_fields_cannot_spoof_exact_match_or_provenance(self):
         self.save(config="other.json", theorem="Research", manifest_files=["Other.lean"])
         self.assertIn("0 exact", self.cli(self.path, "--probe", "Research", error=True))
@@ -95,6 +110,13 @@ class LeanTargets(unittest.TestCase):
         out = self.cli(self.path, "--probe", "Research.lower")
         self.assertTrue(out.startswith("import Proof.Entry\n"))
         self.assertIn("#check @Research.lower\n#print axioms Research.lower\n", out)
+        self.save(definition_names=["Research.answer", "Research.table"])
+        out = self.cli(self.path, "--probe", "Research.lower")
+        for hole in ("Research.answer", "Research.table"):
+            self.assertIn(f"#check @{hole}\n#print axioms {hole}\n", out)
+            self.assertIn(f"set_option pp.proofs false in\n#print {hole}\n", out)
+        self.save(definition_names=["Research.ok", "Research.bad\n#check True"])
+        self.assertIn("identifiers", self.cli(self.path, "--probe", "Research.lower", error=True))
         self.save(solution_module="Proof.Entry\n#check True")
         self.assertIn("identifiers", self.cli(self.path, "--probe", "Research.lower", error=True))
         self.save(theorem_names=["Research.quoted name"])
