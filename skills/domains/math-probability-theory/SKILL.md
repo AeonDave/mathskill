@@ -22,7 +22,7 @@ metadata:
 | How fast does a chain mix; is there cutoff | Coupling, spectral gap with t_mix bounds, product condition | Gap gives two-sided bounds up to log(1/π_min); product condition is necessary, not sufficient | processes |
 | SDE well-posedness, change of measure | Lipschitz/Yamada–Watanabe, Zvonkin–Veretennikov, Girsanov with Novikov | Strong vs weak solutions; Tanaka's SDE has no strong solution | processes |
 | Numerical SDE expectation | Euler–Maruyama, Milstein, MLMC | Orders need global Lipschitz; explicit Euler moments can blow up otherwise | processes |
-| Percolation, SAW, SLE, random graphs, RMT, KPZ | Exact critical values, sharp-threshold theorems, universality results | Status table with dates: exact p_c and conformal invariance only for special planar lattices; θ(p_c) = 0 on Z^d moved to 2026 preprints | structures |
+| Percolation, SAW, SLE, random graphs, RMT, KPZ | Exact critical values, sharp-threshold theorems, universality results | Match boundary wiring and crossing event separately. An interface limit need not preserve contact with a closed arc. | structures |
 | Simulation as evidence | Seeded generator, CI with ESS or batch means, Clopper–Pearson, CFTP | A probabilistic statement about the estimate, never a proof | simulation |
 
 Siblings, optional: `math-extremal-and-probabilistic-combinatorics` (probabilistic method, Lovász Local Lemma, containers, thresholds of combinatorial properties), `math-dynamical-systems` (ergodic theorems), `math-real-analysis` (measure, convergence modes), `math-functional-analysis` (free probability), `math-modeling` (statistical inference), `math-linear-algebra` (random matrices as tools: matrix Bernstein, sketching).
@@ -36,6 +36,8 @@ Siblings, optional: `math-extremal-and-probabilistic-combinatorics` (probabilist
 - Large-deviation rates are log-asymptotic: `exp(-n I(x))` is not a bound at finite n unless the theorem used is the Chernoff upper bound, which holds for every n.
 ## Load on demand
 
+- Load [tree-factors.md](references/tree-factors.md) for ℓ² percolation thresholds or to bound coding radii of factors of iid by their covariance.
+- Load [planar-interfaces.md](references/planar-interfaces.md) for FK boundary weights, Cardy crossings, SLE, arm exponents or quenched near-critical thresholds.
 - Load [percolation-gluing.md](references/percolation-gluing.md) to optimize connection bounds across possible contacts without conditioning on a first hit.
 - Load [random-constraint-thresholds.md](references/random-constraint-thresholds.md) for random SAT, hitting-time variance, repeated constraints or converting kill probabilities into a drift bound.
 - Load [conditioned-permutations.md](references/conditioned-permutations.md) to count or sample independent switches subject to a cycle constraint, or compute a next-visit probability.
