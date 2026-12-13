@@ -1,6 +1,6 @@
 ---
 name: math-differential-equations
-description: "Decide existence, uniqueness and continuation for ordinary and delay differential equations, decide whether an ODE has a closed-form or Liouvillian solution and check what a solver returns, and integrate an ODE numerically with a controlled, verified error."
+description: "Decide existence, uniqueness and continuation for ordinary and delay differential equations, decide whether an ODE has a closed-form or Liouvillian solution and check what a solver returns, and certify numerical integration and limit cycles of planar polynomial fields."
 license: MIT
 metadata:
   author: AeonDave
@@ -28,7 +28,7 @@ Run 2026-12-09: SymPy 1.14, SciPy 1.18.1; SageMath 10.10 (Maxima). Maple, Mathem
 | Theorem from a flow | Validated Taylor integration (CAPD, Taylor models) | Route to `math-rigorous-numerics` | numerical |
 | Periodic coefficients | Floquet, monodromy, Hill/Mathieu charts | Frozen eigenvalues decide nothing (Markus–Yamabe) | special |
 | Singular points, Fuchsian, Riccati/Abel | Frobenius, Fuchs relation, Heun, linearized Riccati | Integer exponent gap may (not must) give logs | special |
-| Limit cycles, integrability | Hilbert 16 status; Kovalevskaya exponents, Yoshida | H(2) finiteness open; counts from simulation are heuristic | special |
+| Limit cycles, integrability | Poincaré return bounds, Kovalevskaya exponents | The exact two-cycle target uses a quintic primitive and linear restoring force | cycles, special |
 
 Siblings, optional: `math-partial-differential-equations`, `math-dynamical-systems` (long-time behaviour, bifurcation, chaos), `math-numerical-methods`, `math-rigorous-numerics`, `math-asymptotics-and-special-functions` (special-function solutions, WKB), `math-complex-analysis`, `math-experimental` (guessing ODEs), `math-computer-algebra-systems`.
 
@@ -46,5 +46,6 @@ Siblings, optional: `math-partial-differential-equations`, `math-dynamical-syste
 - Load [existence-and-qualitative.md](references/existence-and-qualitative.md) when proving existence, uniqueness, blow-up, a Gronwall/comparison bound, Lyapunov/LaSalle stability, a Sturm–Liouville, oscillation or BVP claim, or a delay-equation fact.
 - Load [symbolic-solution.md](references/symbolic-solution.md) when deciding whether a closed form or Liouvillian solution exists, running a CAS solver, using Lie symmetries, Painlevé or D-finite tools, or checking a returned solution.
 - Load [numerical-integration.md](references/numerical-integration.md) when choosing an integrator or tolerances, integrating stiff, Hamiltonian, event-driven or DAE systems, or verifying a trajectory.
+- Load [limit-cycle-certificates.md](references/limit-cycle-certificates.md) for Hilbert bounds and rational existence and stability certificates at fixed perturbation size.
 - Load [special-classes.md](references/special-classes.md) for periodic coefficients, singular points, Fuchsian, Riccati or Abel equations, limit cycles of polynomial fields, or integrability tests.
 - Load [worked-checks.md](references/worked-checks.md) for runnable checks that refute common shortcuts.

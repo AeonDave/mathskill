@@ -45,19 +45,17 @@ assert abs(np.trace(monodromy(1.5, 0.1))) < 2                           # betwee
 
 ## Limit cycles of planar polynomial fields (Hilbert's 16th problem, second part)
 
-Status as of 2026-12-09; re-check before citing any count as a record.
+For degree-uniform bounds, quintic Liénard systems, large-degree constructions and a fixed-coefficient lower test, use [limit-cycle-certificates.md](limit-cycle-certificates.md).
 
 | Statement | Status and source |
 |---|---|
 | Each individual planar polynomial vector field has finitely many limit cycles | Proved independently by Ilyashenko (1991) and Écalle (1992); Dulac's 1923 proof had a gap (survey: Ilyashenko, [Bull. AMS 39 (2002) 301–354](https://doi.org/10.1090/S0273-0979-02-00946-1)) |
-| A uniform bound H(n) exists for degree n | Open for every n ≥ 2, including quadratic systems |
 | Quadratic systems: H(2) ≥ 4 | Examples with four limit cycles (Chen–Wang 1979, Shi 1980); check the survey literature before claiming more |
 | Cubic systems: H(3) ≥ 13 | Li–Liu–Yang, [J. Differential Equations 246 (2009) 3609–3619](https://doi.org/10.1016/j.jde.2009.01.038) |
-| Growth: H(n) grows at least like n² log n | Christopher–Lloyd, [Proc. R. Soc. Lond. A 450 (1995) 219–224](https://doi.org/10.1098/rspa.1995.0081) |
-| Tangential (infinitesimal) problem: limit cycles born from perturbing a degree-n Hamiltonian field | Bounded by a double exponential of n (Binyamini–Novikov–Yakovenko, [Invent. Math. 181 (2010) 227–289](https://doi.org/10.1007/s00222-010-0244-0), [arXiv:0808.2952](https://arxiv.org/abs/0808.2952)) |
+| Infinitesimal perturbation dH + εω = 0, deg H ≤ n+1 and deg ω ≤ n | [Binyamini–Novikov–Yakovenko, Theorem 1 and §1.3](https://arxiv.org/pdf/0808.2952#page=4) give a double-exponential bound in n for cycles born from nonsingular ovals. Require ∮ω not identically zero on the family. Separatrix polygons and identically vanishing first variations need other arguments. |
 
 - Lower bounds come from constructions: Hopf/Bautin focal values (Lyapunov quantities computed by normal forms; the variety of the focal-value ideal gives necessary centre conditions, and each component needs a sufficiency proof by an integrating factor or a symmetry), Melnikov functions / zeros of abelian integrals for near-Hamiltonian perturbations, and Hilbert numbers via reversible centres. Each step (independence of focal values, simple zeros of the Melnikov function) must be certified symbolically or by interval arithmetic.
-- A count from simulation is heuristic: cycles of very different sizes or near a separatrix are easy to miss, and a non-hyperbolic cycle looks like one cycle or none. Certify each cycle by a rigorous Poincaré map with a sign change of P(x) − x on a transversal interval (CAPD `poincare`), and non-existence by Dulac/Bendixson functions.
+- A sign change of a continuous Poincaré displacement forces a fixed point. To count an isolated cycle, also prove isolation (for example via analyticity on a connected transversal and nonzero displacement somewhere). Even-multiplicity zeros can escape a sign search.
 
 ## Integrability tests for quasi-homogeneous systems
 
