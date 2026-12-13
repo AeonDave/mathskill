@@ -16,14 +16,14 @@ metadata:
 | Branches over a parameter | AUTO-07p, MatCont, BifurcationKit.jl | Numerical branches; detections are sign changes between steps | bif |
 | "The system is chaotic" | Covering relations, Conley index, Shilnikov, entropy lower bound | A numerical positive Lyapunov exponent proves nothing | bif |
 | Strange attractor of a given flow | Tucker's template: rigorous return map + normal form near the equilibrium | A theorem only with enclosure code (`math-rigorous-numerics`) | bif |
-| Time averages, mixing, entropy | Birkhoff, von Neumann, Kac, variational principle, Ornstein | a.e. for a named invariant measure; no rates | ergodic |
+| Time averages, mixing, entropy | Check time collisions and gaps, then multiple mixing or a pointwise theorem | A positive-area hyperbolic component need not exhaust phase space | ergodic |
 | Orbits on G/Γ, quadratic forms, Diophantine approximation | Ratner, Margulis (Oppenheim), Einsiedler–Katok–Lindenstrauss | Unipotent: rigid, ineffective; diagonal: needs positive entropy (Littlewood open) | ergodic |
 | Szemerédi-type statement | Furstenberg correspondence + multiple recurrence | Qualitative, positive upper Banach density only | ergodic |
 | Julia/Mandelbrot sets, rational maps | Hyperbolicity, Thurston's characterization | Pictures prove nothing; MLC open | complex |
 | Preperiodic points, heights, orbit intersections | Sage `DynamicalSystem_projective`, Northcott, dynamical Mordell–Lang | Uniform boundedness is a conjecture | complex |
 | Collatz-type iteration | Tao 2019, verification records | "Almost all" is logarithmic density | complex |
 | Near-integrable Hamiltonian stability | KAM, Nekhoroshev, Arnold diffusion | KAM: a Cantor family of tori, not an open stable set | ham |
-| n-body orbits, central configurations, billiards, any periodic orbit | Variational methods, BKK counts, interval Newton/Krawczyk | A periodic orbit is proved only by a validated zero | ham |
+| n-body orbits, central configurations, billiards, any periodic orbit | Variational methods, BKK counts, interval Newton/Krawczyk | Separate an existence theorem from a certificate for a proposed orbit | ham |
 
 Siblings, optional: `math-differential-equations` (existence, integration, symplectic integrators), `math-partial-differential-equations`, `math-rigorous-numerics` (enclosures, CAPD, writing a computer-assisted proof), `math-probability-theory` (Markov chains), `math-number-theory` (Collatz arithmetic), `math-complex-analysis`, `math-additive-combinatorics` (quantitative recurrence), `math-arithmetic-geometry`, `math-analytic-number-theory` (Chowla).
 
@@ -36,11 +36,11 @@ Siblings, optional: `math-differential-equations` (existence, integration, sympl
 - Pictures of Julia sets, Mandelbrot set, attractors: heuristic. Escape of a critical orbit past max(2,\|c\|) is a proof; "inside" pixels are not.
 - Sage `all_preperiodic_points()`: complete by algorithm (period bounds from good reduction, then lifting), trust modulo implementation. `canonical_height()`: a numerical value; a small height does not prove preperiodicity, an exact orbit does.
 - Computer-assisted theorems (Lanford, Tucker, Kapela–Zgliczyński, Schwartz): proved as published, relative to the released code.
-- Ergodic theorems are a.e. statements: they say nothing about a specific point. Dated statuses (MLC, Arnold diffusion, Sarnak, Littlewood, Collatz bound, obtuse billiards, five-body finiteness) must be re-checked before quoting.
+- For individual points check for uniform convergence (unique ergodicity and continuous data on a compact system). A full-measure conclusion alone misses prescribed initial conditions. Dated statuses (MLC, Arnold diffusion, Sarnak, Littlewood, Collatz bound, obtuse billiards, five-body finiteness) must be re-checked before quoting.
 
 ## Load on demand
 
 - Load [bifurcations-and-chaos.md](references/bifurcations-and-chaos.md) when checking a local bifurcation and its nondegeneracy conditions, running continuation software, or proving chaos, a horseshoe or a strange attractor.
-- Load [ergodic-theory.md](references/ergodic-theory.md) when invoking an ergodic theorem, mixing or entropy, homogeneous dynamics (Ratner, Oppenheim, Littlewood), multiple recurrence, or Möbius disjointness.
+- Load [ergodic-theory.md](references/ergodic-theory.md) when invoking an ergodic theorem, repeated polynomial times, standard map entropy, homogeneous dynamics (Ratner, Oppenheim, Littlewood), multiple recurrence, or Möbius disjointness.
 - Load [complex-and-arithmetic-dynamics.md](references/complex-and-arithmetic-dynamics.md) when working with Julia/Mandelbrot sets, rational maps, Thurston's theorem, canonical heights and preperiodic points, or Collatz-type iterations.
-- Load [hamiltonian-and-celestial.md](references/hamiltonian-and-celestial.md) when applying KAM, Nekhoroshev or Arnold diffusion, studying n-body orbits or central configurations, billiards, or certifying a periodic orbit.
+- Load [hamiltonian-and-celestial.md](references/hamiltonian-and-celestial.md) when applying KAM, Nekhoroshev or Arnold diffusion, studying n-body orbits or central configurations, testing a triangle for irrational angles from squared lengths, or certifying a periodic orbit.

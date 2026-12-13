@@ -25,10 +25,33 @@
 - Counting central configurations numerically (homotopy continuation, Gröbner bases) for given masses gives a count only if the solver is certified: route to `math-algebraic-geometry` for certified polynomial-system solving.
 - Variational existence of a choreography needs exclusion of collisions in the minimizer; this is the hard part of every such proof, not the minimization.
 
-## Billiards
+## Triangle billiards
 
-- Every triangle whose angles are all at most 100° has a periodic billiard path ([Schwartz, Exp. Math. 18 (2009) 137–171](https://doi.org/10.1080/10586458.2009.10128891)); the proof covers parameter space by finitely many open sets, each carrying a stable periodic word, verified by computer. Acute and right triangles were classical (Fagnano orbit; reflection). Whether every obtuse triangle has a periodic path was open as of that paper; re-check before claiming.
-- Rational polygons (all angles in πℚ) unfold to translation surfaces, where periodic directions are studied with Teichmüller dynamics; irrational polygons, including generic obtuse triangles, have no such tool, which is why Schwartz's method is a parameter-space covering by computer.
+- For the **whole unit-speed flow** on a nondegenerate Euclidean triangle, normalized area times uniform direction, test whether at least one angle divided by π is irrational. The [2026 Lean target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/IrrationalTriangleBilliard.lean#L97-L121) gives ergodicity with the flow law a.e. The later [weak-mixing manuscript](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Weak-mixing-of-triangular-billiards-with-an-irrational-angle-October-5-2026/build/sections/introduction.tex#L3-L33) claims ergodicity of the product flow. A single direction has measure zero. In rational triangles the reflection group on directions is finite. Saturate a sufficiently short arc of positive length under this group to get a nonconstant invariant indicator, even when individual unfolded directional flows are ergodic.
+- For a **periodic trajectory**, [Forni (2026), introduction](https://arxiv.org/pdf/2606.10102#page=1) claims existence for every finite polygon. For an explicit word unfold along the specified reflections. Check that the straight segment hits the required open sides in order, never a corner, and returns after folding to the same position **and direction**. An almost-everywhere assertion does not settle this test.
+
+For rational squared side lengths, clear denominators by a common factor. Return a witness 2cos(2θ) = (b+c−a)²/(bc)−2 for the angle opposite squared length a. At a rational multiple of π it is a rational algebraic integer (sum of a root of unity and its inverse), hence integral. Conversely the only possible integers −2 through 2 all give rational angles in units of π. No numerical rational reconstruction is needed.
+
+```python
+from fractions import Fraction
+from operator import index
+
+def irrational_angle(squares):
+    x,y,z = map(index, squares)
+    assert min(x,y,z) > 0 and 4*y*z > (y+z-x)**2
+    for a,b,c in ((x,y,z), (y,z,x), (z,x,y)):
+        u = Fraction((b+c-a)**2,b*c) - 2
+        if u.denominator != 1:
+            return u
+    return None
+
+assert irrational_angle([1,1,1]) is None
+assert irrational_angle([1,3,4]) is None
+assert irrational_angle([9,16,25]) == Fraction(14,25)
+n = 10**20
+assert (n+1)/n == 1
+assert irrational_angle([n*n,(n+1)**2,n*n+(n+1)**2]) is not None
+```
 
 ## Certify a periodic orbit
 
