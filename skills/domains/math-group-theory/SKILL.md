@@ -1,6 +1,6 @@
 ---
 name: math-group-theory
-description: "Identify, enumerate, compare and compute with specific groups or classes of groups in GAP or Magma: finite-group databases and isomorphism, permutation, matrix and finitely presented groups, decidability and open problems for infinite groups, orbit counting, extensions and cohomology, with the trust level of each answer."
+description: "Identify, enumerate, compare and compute with specific groups or classes of groups in GAP or Magma: finite-group databases and isomorphism, permutation, matrix and finitely presented groups, group algebra certificates, decidability and open problems for infinite groups, orbit counting, extensions and cohomology, with the trust level of each answer."
 license: MIT
 metadata:
   author: AeonDave
@@ -19,6 +19,7 @@ metadata:
 | Order or membership, permutation group | Schreier–Sims: `Size`, `StabChain` | Proved by default in GAP; Magma needs `Verify` after `RandomSchreier` | computing |
 | Matrix group over a finite field | Composition tree: `RecognizeGroup` (recog), Magma `CompositionTree` | Monte Carlo unless verified | computing |
 | Finitely presented: finite? order? quotients? | `Size` (coset enumeration), `LowIndexSubgroupsFpGroup`, `EpimorphismPGroup`, `EpimorphismNilpotentQuotient` | A number is a proof; non-termination is no information | computing |
+| One-sided inverse or zero divisor in K[G] | Component sums for equations, protect one coefficient for nonvanishing | All finite quotients can erase the witness | group algebra |
 | Word, conjugacy or isomorphism problem for a class | Decidability table by class | Undecidable for finitely presented groups in general | infinite |
 | Burnside, growth, amenability, Tits alternative, "random group" | Status table; Kourovka notebook | Many statuses moved in 2025–2026: re-check | infinite |
 | Count orbits, colourings, G-sets | Burnside/Pólya, `CycleIndex`, `TableOfMarks` | Exact counts | actions |
@@ -41,4 +42,5 @@ Siblings, optional: `math-representation-theory` (character tables, ctbllib, Lie
 - Load [finite-groups.md](references/finite-groups.md) when identifying, enumerating or comparing finite groups, choosing a database, citing CFSG, or checking Sylow/Hall/complement hypotheses.
 - Load [computing-with-groups.md](references/computing-with-groups.md) when computing with permutation, matrix, polycyclic or finitely presented groups and judging whether the output is proved.
 - Load [infinite-groups-and-decidability.md](references/infinite-groups-and-decidability.md) when a decision problem, Burnside, growth, amenability, residual finiteness, profinite rigidity or a random-group statement is at stake, or an open problem must be cited.
+- Load [group-algebra-witnesses.md](references/group-algebra-witnesses.md) to verify sparse products or refute a finite-model or support-radius claim.
 - Load [actions-cohomology-extensions.md](references/actions-cohomology-extensions.md) when counting orbits, building extensions, computing H², Schur multipliers, cohomology rings, or using fusion and transfer.
