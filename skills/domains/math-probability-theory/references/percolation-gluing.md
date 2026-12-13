@@ -2,7 +2,7 @@
 
 ## Preserve the law after exploration
 
-Let Cᵢ be the open cluster of i and Rᵢ(S) = P(Cᵢ meets S), allowing paths of length zero. For independent bonds of arbitrary probabilities on a countable graph, nonempty A and any target T,
+Let Cᵢ be the open cluster of i and Rᵢ(S) = P(Cᵢ meets S), allowing paths of length zero. For independent bonds of arbitrary probabilities on a countable undirected graph, nonempty A and any target T,
 
     P(Cₒ meets both A and T) ≥ Rₒ(A) inf_{a∈A} Rₐ(T).
 
@@ -18,7 +18,7 @@ Suppose only gᵢ ≤ E F(Cᵢ) is known at i ∈ A, F nonnegative increasing. W
 
     w ≥ 0,     Σᵢ wᵢ Rᵢ(B) ≤ Rₒ(B)     for every B ⊆ A.                (1)
 
-These inequalities are necessary for weights to lower bound E[1_I F(Cₒ)] by Σ wᵢ E F(Cᵢ) simultaneously for every such F. Test F(C)=1_{C meets B}. They are also sufficient in this model. For increasing F of either sign, [Jorritsma §4, Prop. 2 and Lemma 4](https://arxiv.org/pdf/2612.12949#page=8) characterize the normalized polytope with **equality** of total mass to Rₒ(A) and give the prefix decomposition. Here F ≥ 0 lets us drop that equality and truncate the order when g is loose. To recover the signed case run the whole order, allowing the last coefficient on Rᵢ(A) to be negative because mass is fixed.
+These inequalities are necessary for weights to lower bound E[1_I F(Cₒ)] by Σ wᵢ E F(Cᵢ) simultaneously for every such F. Test F(C)=1_{C meets B}. They are also sufficient in this model. For increasing F of either sign, [Jorritsma §4, Prop. 2 and Lemma 4](https://arxiv.org/pdf/2612.12949#page=8) characterize the normalized polytope with **equality** of total mass to Rₒ(A) and give the prefix decomposition. Here F ≥ 0 lets us drop that equality and truncate the order when g is loose. To recover the signed case run the whole order, allowing the last coefficient on Rᵢ(A) to be negative because mass is fixed. Shift F by a constant to make it nonnegative before applying the argument. Its contribution cancels exactly at full mass.
 
 Use the [conditional cluster columns and inverse](https://github.com/openai/math/blob/0a7d702ba75d/preprints/No-percolation-at-criticality-on-quasi-transitive-graphs-September-24-2026/build/sections/gluing.tex#L66-L90) in the 2026 argument. The optimization below uses only O(|A|²) oracle calls and arithmetic, excluding the cost of computing each R.
 
@@ -36,7 +36,7 @@ Maintain residuals rᵢ initially gᵢ. At step j choose a remaining x maximizin
 
 For **all** i ∈ A, gᵢ ≤ Σⱼ zⱼΔᵢⱼ = Σⱼ (zⱼ−zⱼ₊₁) Rᵢ(Pⱼ), with equality for the selected contacts. The residual inequality at stopping handles omitted contacts. Multiplying the prefix constraints by these nonnegative differences bounds every feasible objective by Σⱼ zⱼΔₒⱼ. Back substitution attains it. This proves sufficiency too, by applying the optimization with the actual expectation vector of any one F. Optimality is within (1). The joint probability can still be higher.
 
-If o is also a contact, take the larger of gₒ and the optimum on A∖{o} (zero for the empty set). Indeed (1) gives total mass at most one. For wₒ<1, dividing the remaining weights by 1−wₒ gives feasible weights on A∖{o}. Conversely, these weights extended by zero or the unit mass at o are feasible. With gₒ=0, g_b=1 and a single fair bond ob, the optimum is 1/2.
+If o is also a contact and F ≥ 0, take the larger of gₒ and the optimum on A∖{o} (zero for the empty set). Indeed (1) gives total mass at most one. For wₒ<1, dividing the remaining weights by 1−wₒ gives feasible weights on A∖{o}. Conversely, these weights extended by zero or the unit mass at o are feasible. With gₒ=0, g_b=1 and a single fair bond ob, the optimum is 1/2. With signed F and fixed mass one, (1) on B=A∖{o} forces 1−wₒ ≤ (1−wₒ)Rₒ(B), hence wₒ=1 after sure edges have been contracted.
 
 ```python
 from fractions import Fraction as Q
