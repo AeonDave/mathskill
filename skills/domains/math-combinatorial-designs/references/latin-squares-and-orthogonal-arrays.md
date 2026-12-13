@@ -94,21 +94,22 @@ for j in range(6):
         if k!=j and L[i][k]!=j:
             assert obstruction(L,[(0,j),(i,k)]) is not None
 assert all(len({L[i][p[i]] for i in range(6)})<6 for p in permutations(range(6)))
-O = [[(i+j)%11 for j in range(11)] for i in range(11)]
-fixed = [(0,0),(1,2),(2,4),(3,1),(4,9)]
-assert obstruction(O,[]) is None
-assert obstruction(O,fixed)[0]==2
-used = [set(V) for V in zip(*[(i,j,O[i][j]) for i,j in fixed])]
-rest = [(i,j,O[i][j]) for i,j in product(range(11),repeat=2)
+O = [[(i+j)%15 for j in range(15)] for i in range(15)]
+fixed = [(0,0),(1,4),(3,9),(5,8),(7,3),(9,10),(10,13),(12,14),(13,5)]
+assert obstruction(O,[]) is None and obstruction(O,fixed) is not None
+used = list(map(set,zip(*[(i,j,O[i][j]) for i,j in fixed])))
+rest = [(i,j,O[i][j]) for i,j in product(range(15),repeat=2)
         if i not in used[0] and j not in used[1] and O[i][j] not in used[2]]
-assert len(rest)==16 and all(t not in U for t,U in zip((7,5,10),used))
+assert len(rest)==12 and all(t not in U for t,U in zip((14,2,6),used))
 for axis in range(3):
-    for a in set(range(11))-used[axis]:
-        assert sum(t[axis]==a for t in rest)>=2
-assert all(((i==7)+(j==5)+(s==10))%2==0 for i,j,s in rest)
+    for a in set(range(15))-used[axis]:
+        assert sum(t[axis]==a for t in rest)==2
+assert all(((i==14)+(j==2)+(s==6))%2==0 for i,j,s in rest)
 ```
 
-The order-six square L passes both the whole-lattice test (seven positive cells minus one negative) and the nonnegative LP (put 1/6 on every cell). To discover the branching rule, fix row 0 at column j. Test each other row i for a compatible column surviving the residual lattice test. For i=4 the surviving j are {0,1,3,5}. For i=5 they are {2,4}. Their intersection is empty. The 24 failures above therefore exclude every transversal, independently checked against all 720 permutations. On the odd square O every remaining label still occurs at least twice. Yet assigning weight one modulo 2 just to row 7, column 5 and symbol 10 gives three units in total and an even sum on every available cell. No choice in this branch can extend to a full transversal.
+The order-six square L passes both the whole-lattice test (seven positive cells minus one negative) and the nonnegative LP (put 1/6 on every cell). To discover the branching rule, fix row 0 at column j. Test each other row i for a compatible column surviving the residual lattice test. For i=4 the surviving j are {0,1,3,5}. For i=5 they are {2,4}. Their intersection is empty. The 24 failures above therefore exclude every transversal, independently checked against all 720 permutations.
+
+On the cyclic square O of order 15 even the residual LP has a **strictly positive** solution (1/2 everywhere). When every remaining label occurs twice, join the two cells bearing each label. A completion exists exactly when this graph is bipartite, since each edge requires opposite choices (two per connected component). Row 14, column 2 and symbol 6 form a triangle. Equivalently their weights sum to three while each cell sees an even sum.
 
 ### Prime-order MOLS control
 
