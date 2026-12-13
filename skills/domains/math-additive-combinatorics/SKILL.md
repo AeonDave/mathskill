@@ -12,7 +12,7 @@ metadata:
 
 | Shape | Machinery and call | What the answer certifies, or the barrier | Load |
 |---|---|---|---|
-| Largest k-AP-free subset of [N], F_p^n, G×G; "best bound for r_k(N)" | Dated bounds table; Kelley–Meka for k=3, Green–Tao (k=4), Leng–Sah–Sawhney (k≥5) | Upper bounds with exact shape; lower bounds from Behrend-type constructions (Elsholtz et al. 2024 for k = 3); the gap is open | density |
+| Largest k-AP-free subset or weighted harmonic mass | Pull short interval bounds back to arbitrary steps, then price the windows | Separate the quasipolynomial manuscript rate, the weaker Lean density bound and the qualitative reciprocal target | density |
 | Pattern count controlled by Fourier coefficients? | Cauchy–Schwarz complexity, then true complexity (Gowers–Wolf) | Complexity 1 (3-AP, x+y=2z): linear Fourier suffices. 4-APs: provably not; need U^3 and nilsequences | fourier |
 | Small doubling \|A+A\| ≤ K\|A\| → structure | Plünnecke–Ruzsa, Ruzsa covering, BSG, Freiman, Sanders' Bogolyubov–Ruzsa, PFR | Polynomial structure proved in bounded torsion (GGMT 2023–24); over Z only quasi-polynomial (Sanders) or weak PFR | sumsets |
 | Sum-product, Kakeya, expanders | Best exponent tables over R and F_p | 4/3 + 2/951 over R (Bloom 2025); 5/4 over F_p for \|A\| ≪ p^{1/2} | sumsets |

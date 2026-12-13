@@ -1,13 +1,11 @@
 # Density theorems: current bounds and open cases
 
-All statuses as of 2026-12-09; every row is a moving target. Before quoting a bound as "best known", search arXiv for the problem name sorted by date and read the newest abstract.
-
 ## Roth: r_3(N) = max |A|, A ⊂ [N] with no non-trivial 3-AP
 
 | Bound | Shape | Source, status |
 |---|---|---|
 | Upper | N / (log N)^{1+c} | [Bloom–Sisask 2020](https://arxiv.org/abs/2007.03528), first to pass the log barrier |
-| Upper | N · 2^{-O((log N)^β)} for some β > 0 | [Kelley–Meka 2023](https://arxiv.org/abs/2302.05537): quasipolynomial, method first built in F_q^n then adapted to Z |
+| Upper | N · 2^{-c (log N)^β} for some β > 0 | [Kelley–Meka 2023](https://arxiv.org/abs/2302.05537): quasipolynomial, method first built in F_q^n then adapted to Z |
 | Upper | N · exp(-c (log N)^{1/12}) | [Bloom–Sisask exposition 2023](https://arxiv.org/abs/2302.07211), with Bohr-set simplifications |
 | Upper | N · exp(-c (log N)^{1/9}) | [Bloom–Sisask 2023](https://arxiv.org/abs/2309.02353), abstract |
 | Upper | N · exp(-c (log N)^{1/6} / log log N) | [Raghavan 2026](https://arxiv.org/abs/2603.27045), arXiv preprint (v3); check refereeing before relying on it |
@@ -15,18 +13,58 @@ All statuses as of 2026-12-09; every row is a moving target. Before quoting a bo
 | Lower, formal | N · exp(-4 √(log N)) ≤ r_3(N) | mathlib `Behrend.roth_lower_bound` |
 
 - The gap is exp(-c(log N)^{1/9}) (refereed) or exponent 1/6 (preprint) against Behrend's exp(-C √log N). A claimed upper bound N exp(-c (log N)^{1/2+ε}) contradicts Behrend and is wrong.
-- Erdős sum-of-reciprocals conjecture: if Σ_{a∈A} 1/a = ∞ then A contains k-APs. The k = 3 case follows from any bound r_3(N) ≪ N/(log N)^{1+c}, so Bloom–Sisask 2020 settled it (abstract: "the first non-trivial case of a conjecture of Erdős"). For k ≥ 4 it is open: the best bounds below do not beat N/log N.
-- The non-trivial 3-AP convention matters: x, x+d, x+2d with d ≠ 0. For x + y = 2z in other groups, trivial solutions are x = y = z only.
 
-## Szemerédi for k ≥ 4
+## Fixed lengths and reciprocal weights
 
-| k | Upper bound on r_k(N) | Source |
+For fixed k≥3 and positive step, separate three September 2026 inputs before inverting a bound. Constants may depend on k.
+
+| Source | Claim | What it licenses |
 |---|---|---|
-| 4 | N (log N)^{-c} | [Green–Tao 2017](https://arxiv.org/abs/1705.01703), "appears to be the limit of our methods" |
-| ≥ 5 | N exp(-(log log N)^{c_k}) | [Leng–Sah–Sawhney 2024](https://arxiv.org/abs/2402.17995), from the quasipolynomial U^k inverse theorem ([LSS 2024](https://arxiv.org/abs/2402.17994)) plus the Heath-Brown–Szemerédi density increment as reformulated by Green–Tao |
+| [Manuscript, first theorem](https://github.com/openai/math/blob/0a7d702ba75d/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex#L7-L30) | `r_k(N) ≤ C N exp(−c (log N)^ε)` for N≥2 | A quasipolynomial threshold in inverse density for fixed k |
+| [Lean density declaration](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Combinatorics/Progressions/Results/Conclusions.lean#L26-L39) with [its actual definition](https://github.com/openai/math/blob/0a7d702ba75d/lean/OAI/Combinatorics/Progressions/Model.lean#L31-L38) | `r_k(N) ≤ C N exp(−c (log log N)^(1+η))` for N≥3 | Beats each fixed power of 1/log N in density. The extra log prevents quoting the manuscript's rate from this declaration |
+| [Comparator target](https://github.com/openai/math/blob/0a7d702ba75d/lean/ComparatorChallenges/ErdosReciprocal.lean#L7-L32) | Divergence of the reciprocal sum implies progressions of every finite length | Qualitative only. No explicit cutoff or prescribed growth rate in N follows from this target |
 
-- Lower bounds for k ≥ 4 come from Behrend-type constructions (Rankin); the Elsholtz et al. improvement is stated for 3-APs. Look up the current k-AP lower bound before quoting a shape or constant.
-- For k = 4 the U^3 inverse theorem is the bottleneck; Fourier analysis alone cannot work (fourier reference).
+For a k-AP-free positive integer set, a dyadic block [2ʲ,2ʲ⁺¹) has at most r_k(2ʲ) elements by translation. The **weaker** rate already makes its harmonic mass eventually ≤1/j², since `(log j)^(1+η)/log j → ∞`. It even handles weights `(log n)^B/n` for every fixed B by demanding j^(−B−2) for B≥0. For `exp((log n)^δ)/n` the same test needs the first rate with 0<δ<ε. Neither existential estimate supplies numerical constants for a finite instance.
+
+### Turn finite capacities into a checkable weighted bound
+
+Replace disjoint dyadic blocks by overlapping arithmetic progressions P of any positive step. A k-AP-free set meets each P in at most `r_k(|P|)` by pulling back its indices. Give P nonnegative price λ_P. If every point i receives price at least w_i, summing the capacity inequalities proves `Σ_{i∈A} w_i ≤ Σ_P λ_P r_k(|P|)`. Minimize the right side by LP. Check only the nonzero rational prices and the short capacity proofs. Singletons can pay residual deficits after rounding.
+
+Here k=3 and w_i=1/i. Every triple constraint admits the fractional vector f/6 below, with score above 2. A single additional length-eight window suffices to certify 143/72.
+
+```python
+from fractions import Fraction as Q
+from itertools import combinations
+def free(S):
+    return all(2*b-a not in S for a,b in combinations(sorted(S),2))
+
+assert not any(free(S) for S in combinations(range(1,9),5))
+f = [0,6,4,2,3,4,5,3,4,2]
+assert all(f[a]+f[a+d]+f[a+2*d]<=12
+           for d in range(1,5) for a in range(1,10-2*d))
+assert sum(Q(f[i],6*i) for i in range(1,10)) > 2
+assert sum(f[1:9])>6*4
+v = [0]*18                     # dilate onto the odd positions in [17]
+v[1::2] = f[1:]
+assert max(sum(v[i:i+8]) for i in range(1,11))==16
+assert sum(v[1:17:2])==31>6*4
+
+# (first, step, length, price times 2520)
+rows = [(1,1,1,875), (1,1,3,931), (2,2,3,105), (4,2,3,91),
+        (1,3,3,210), (1,4,3,280), (1,1,8,224)]
+paid = [0]*10
+cost = 0
+for a,d,m,p in rows:
+    assert a>=1 and d>0 and p>=0 and a+(m-1)*d<=9
+    for j in range(m):
+        paid[a+j*d] += p
+    cost += p*{1:1,3:2,8:4}[m]
+assert all(i*paid[i]>=2520 for i in range(1,10))
+A = {1,2,4,8,9}
+assert free(A) and sum(Q(1,i) for i in A)==Q(cost,2520)==Q(143,72)
+```
+
+To find a violated length-m window in a fractional candidate, scan each residue class modulo d with a running sum. Check all d≤(N−1)/(m−1) for m≥2. Using only step 1 misses concentrations on sparse progressions.
 
 ## Finite-field model: cap sets and r_3(F_p^n)
 
@@ -55,10 +93,9 @@ All statuses as of 2026-12-09; every row is a moving target. Before quoting a bo
 
 - Beyond corners, quantitative multidimensional Szemerédi goes through hypergraph regularity and removal (owner: `math-extremal-and-probabilistic-combinatorics`); expect very weak bounds and check the latest before quoting one.
 
-## Open, as of 2026-12-09 (re-check)
+## Gaps to check against newer results
 
 - Polynomial-type gap for Roth: is r_3(N) ≤ N exp(-c √log N)? Upper exponent 1/9 (refereed) or 1/6 (preprint) against Behrend's 1/2.
-- Erdős–Turán reciprocals for k ≥ 4; any bound r_4(N) ≪ N/(log N)^{1+c}.
 - Exact cap-set constant Λ ∈ [2.2292, 2.7552]; whether the slice-rank bound is sharp for cap sets.
 - Quantitative multidimensional Szemerédi with reasonable (quasipolynomial) bounds beyond corners.
 - Sárközy: whether a square-difference-free A ⊂ [N] must satisfy |A| ≪ N^{1-c} (Green–Sawhney call it a major open question); constructions reach N^{0.7334}.
@@ -67,4 +104,4 @@ All statuses as of 2026-12-09; every row is a moving target. Before quoting a bo
 
 - A claimed upper bound r_3(N) ≤ N^{1-ε}: contradicts Behrend; reject.
 - A claimed cap set larger than the Ellenberg–Gijswijt bound in some dimension n: compute the EG bound numerically first.
-- A density-increment argument claimed to give exp(-c √log N) or better for 3-APs: check the Bohr-set rank loss per step; Kelley–Meka-type sifting is the only route that has reached quasipolynomial.
+- In an iterated density increment, record the old widths as well as the new rank. Even a single loss of a fixed fraction of **log width** per step gives exponential deterioration in the number of steps. For example, `L_{j+1}=√L_j` gives `log L_t=2^(−t) log L_0`. A polynomial cost for each new direction alone cannot keep `L_t≥2` unless `log L_0≥2^t log 2`.
